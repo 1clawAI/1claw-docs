@@ -150,10 +150,10 @@ Per router key you can set `spend_cap_usd` (the key stops at the cap; other keys
 
 If you do **not** send `X-Shroud-Api-Key`, Shroud looks up the provider key in the vault:
 
-- **Paths tried, in order:** `providers/{provider}/api-key`, then `api-keys/{provider}`, in each vault the agent can read (e.g. grant the agent read access to `providers/openai/*` or `providers/google/*`).
+- **Paths tried, in order:** `providers/{provider}/api-key`, then `api-keys/{provider}`, in each vault the agent has a policy on (e.g. grant the agent `use` on `providers/openai/*` or `providers/google/*`).
 - There is no vault-reference syntax for the header: any non-empty `X-Shroud-Api-Key` is sent upstream as the provider key itself (BYOK), and the vault lookup is skipped.
 
-The agent must have read access to that vault path.
+The agent needs `use` or `read` on that path. Prefer `use`: Shroud can spend the key, and the agent still gets `403` if it tries to GET the value itself.
 
 ### Supported providers
 
@@ -388,7 +388,7 @@ const data = await res.json();
 | 400 | `missing X-Shroud-Provider header` | Send `X-Shroud-Provider` with a supported provider name. |
 | 401 | `missing X-Shroud-Agent-Key or Authorization Bearer` | Send a credential in `X-Shroud-Agent-Key` or `Authorization: Bearer` (see [Auth](#auth)). |
 | 401 | `invalid agent key` | The credential is not one of the accepted forms: an `sk-shroud-v1` router key, an `ocv_` key, or `agent_id:api_key` with the agent UUID on the left. |
-| 401 | `Store your {provider} API key in the vault at providers/{provider}/api-key ...` | No provider key was found. Provide `X-Shroud-Api-Key` or store the key in the vault at `providers/{provider}/api-key` (or `api-keys/{provider}`) and grant the agent read access. |
+| 401 | `Store your {provider} API key in the vault at providers/{provider}/api-key ...` | No provider key was found. Provide `X-Shroud-Api-Key` or store the key in the vault at `providers/{provider}/api-key` (or `api-keys/{provider}`) and grant the agent `use` (or `read`) access. |
 | 502 | `provider X has no client pool` | Provider name is not supported or is misspelled. Use a value from the [supported providers](#supported-providers) table (e.g. `google` or `gemini` for Gemini). |
 
 ---
