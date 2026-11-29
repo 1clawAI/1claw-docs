@@ -31,7 +31,7 @@ Client                     1Claw Edge                    Your Runtime Container
 2. The edge resolves the slug to a running runtime
 3. Inbound auth is enforced (if configured)
 4. The request is forwarded to the container's HTTP port
-5. Between requests the instance scales to zero and the next request cold-starts it (a few seconds). A runtime that was *stopped* (idle timeout or a stop call) has no address until it is started again; see below.
+5. Between requests the instance scales to zero and the next request cold-starts it (a few seconds). That request is held until your app is listening on its port (up to 30 seconds), so it gets your app's answer rather than an error. A runtime that was *stopped* (idle timeout or a stop call) has no address until it is started again; see below.
 
 ## Enable hosting
 
