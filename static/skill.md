@@ -351,7 +351,7 @@ Partner-key secret engine for short-lived Bankr wallet API keys. Store the long-
 
 ## MCP Tools Reference
 
-The server ships 162 tools grouped into **toolsets**, and a session is only offered the toolsets its agent is entitled to. If a tool below is missing from `tools/list`, the agent is not entitled to its toolset — do not retry it by name; the server refuses hidden tools.
+The server ships 165 tools grouped into **toolsets**, and a session is only offered the toolsets its agent is entitled to. If a tool below is missing from `tools/list`, the agent is not entitled to its toolset — do not retry it by name; the server refuses hidden tools.
 
 | Toolset | Offered when |
 | --- | --- |
@@ -1123,6 +1123,20 @@ Stream recent logs from a cloud runtime.
 | `lines`      | number | no       | 100     | Number of recent lines         |
 | `follow`     | boolean| no       | false   | Stream new logs in real-time   |
 
+### Runtime options (API)
+
+Set these on `POST /v1/runtimes` / `PATCH /v1/runtimes/{id}` (or the platform connection routes). Changes to `keep_warm` and `persistent_volume` apply from the next start, so restart afterwards (`POST /v1/runtimes/{id}/restart`).
+
+| Field | Meaning | Requires |
+| ----- | ------- | -------- |
+| `keep_warm` | Keep the one instance alive between requests (no scale to zero); in-memory state and background work survive | Preset with at least 1 vCPU (`medium`+), else 400 |
+| `persistent_volume` | Persistent folder at `/data`; survives restarts, redeploys, image updates; deleted with the runtime. Object-storage backed: fine for files and caches, not a database disk | Paid plan (Free: 403) and preset with at least 1 vCPU (400) |
+| `startup_command` | Shell command run at start | At most 8192 bytes, no NUL byte |
+
+**Inbound `Authorization`.** On a runtime with `inbound_auth: "public"` the caller's `Authorization` header reaches the container unchanged, so the app can run its own auth. With `api_key` or `jwt` it is removed (it carries the 1Claw credential), and runtime chat never forwards it.
+
+**Claude Code headless.** Template `claude-code` with `env_public.ONECLAW_CHAT_BRIDGE = "0"` skips the chat bridge. `startup_command` is then required: it must listen on `$PORT` (`USER_PORT`, default 8000) and answer 2xx on `GET /health` or `/healthz`, and it is restarted if it exits or stops answering. The `claude` CLI is preinstalled; runtime chat is not served in this mode.
+
 ### Runtime Tool Registry (v0.45)
 
 Cloud Runtimes include 12 pluggable tool modules that can be enabled/disabled per runtime template:
@@ -1565,6 +1579,12 @@ Agent signing mode is configured per-agent via `agents.treasury_signing_mode` (`
 | `POST`   | `/v1/shroud/inspect-content`                     | Standalone content threat scan (plt_ / agent / user JWT) |
 | `POST`   | `/v1/platform/connections/{id}/runtimes`         | Create runtime for connection agent (plt_ auth)        |
 | `GET`    | `/v1/platform/connections/{id}/runtimes/{rid}`   | Get connection-scoped runtime (plt_ auth; not `/v1/runtimes/{id}`) |
+| `PATCH`  | `/v1/platform/connections/{id}/runtimes/{rid}`   | Update name, env, idle timeout, startup command, hosting, `keep_warm`, `persistent_volume` (plt_ auth; not image/source/shell) |
+| `DELETE` | `/v1/platform/connections/{id}/runtimes/{rid}`   | Stop and delete connection-scoped runtime (plt_ auth) |
+| `POST`   | `/v1/platform/connections/{id}/runtimes/{rid}/start`   | Start (plt_ auth; 200, or 202 while starting) |
+| `POST`   | `/v1/platform/connections/{id}/runtimes/{rid}/stop`    | Stop (plt_ auth) |
+| `POST`   | `/v1/platform/connections/{id}/runtimes/{rid}/restart` | Restart (plt_ auth; 200, or 202 while starting) |
+| `GET`    | `/v1/platform/connections/{id}/runtimes/{rid}/logs`    | Sanitized logs `?tail=N` (plt_ auth; no step-up; each read audited) |
 | `POST`   | `/v1/platform/connections/{id}/passkeys/enroll/begin`   | Start WebAuthn registration for connected end-user (plt_ auth) |
 | `POST`   | `/v1/platform/connections/{id}/passkeys/enroll/complete`  | Complete passkey registration for connected end-user |
 | `POST`   | `/v1/platform/connections/{id}/agents/{aid}/chat`  | Chat with connection agent (plt_ auth; `system`, `system_prompt`, `messages[]`; 402 on billing errors) |

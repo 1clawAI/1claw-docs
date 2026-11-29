@@ -6836,10 +6836,10 @@ Per router key you can set `spend_cap_usd` (the key stops at the cap; other keys
 
 If you do **not** send `X-Shroud-Api-Key`, Shroud looks up the provider key in the vault:
 
-- **Paths tried, in order:** `providers/{provider}/api-key`, then `api-keys/{provider}`, in each vault the agent can read (e.g. grant the agent read access to `providers/openai/*` or `providers/google/*`).
+- **Paths tried, in order:** `providers/{provider}/api-key`, then `api-keys/{provider}`, in each vault the agent has a policy on (e.g. grant the agent `use` on `providers/openai/*` or `providers/google/*`).
 - There is no vault-reference syntax for the header: any non-empty `X-Shroud-Api-Key` is sent upstream as the provider key itself (BYOK), and the vault lookup is skipped.
 
-The agent must have read access to that vault path.
+The agent needs `use` or `read` on that path. Prefer `use`: Shroud can spend the key, and the agent still gets `403` if it tries to GET the value itself.
 
 ### Supported providers
 
@@ -7074,7 +7074,7 @@ const data = await res.json();
 | 400 | `missing X-Shroud-Provider header` | Send `X-Shroud-Provider` with a supported provider name. |
 | 401 | `missing X-Shroud-Agent-Key or Authorization Bearer` | Send a credential in `X-Shroud-Agent-Key` or `Authorization: Bearer` (see [Auth](#auth)). |
 | 401 | `invalid agent key` | The credential is not one of the accepted forms: an `sk-shroud-v1` router key, an `ocv_` key, or `agent_id:api_key` with the agent UUID on the left. |
-| 401 | `Store your {provider} API key in the vault at providers/{provider}/api-key ...` | No provider key was found. Provide `X-Shroud-Api-Key` or store the key in the vault at `providers/{provider}/api-key` (or `api-keys/{provider}`) and grant the agent read access. |
+| 401 | `Store your {provider} API key in the vault at providers/{provider}/api-key ...` | No provider key was found. Provide `X-Shroud-Api-Key` or store the key in the vault at `providers/{provider}/api-key` (or `api-keys/{provider}`) and grant the agent `use` (or `read`) access. |
 | 502 | `provider X has no client pool` | Provider name is not supported or is misspelled. Use a value from the [supported providers](#supported-providers) table (e.g. `google` or `gemini` for Gemini). |
 
 ---
@@ -16665,6 +16665,12 @@ The full skill package in the [1claw-skill repo](https://github.com/1clawAI/1cla
 
 Reference these in your workflow if you want Claude to use examples and config details; the main instructions are in `SKILL.md`.
 
+## Run Claude Code in a Cloud Runtime
+
+The `claude-code` [runtime template](/docs/runtimes/overview#templates) runs the Claude Code CLI in a managed container with the 1Claw sidecar and a pre-authenticated agent. You bring your own Claude subscription or `ANTHROPIC_API_KEY`.
+
+By default the runtime serves a chat bridge. To use Claude Code as a headless worker behind your own HTTP server, set `env_public.ONECLAW_CHAT_BRIDGE` to `"0"` and give a `startup_command` that starts your server on `$PORT` (default 8000). The server must answer 2xx on `GET /health` or `GET /healthz`. The `claude` CLI is preinstalled. See [Claude Code headless mode](/docs/runtimes/overview#claude-code-headless-mode).
+
 ## Summary
 
 | Step | Action |
@@ -16676,6 +16682,7 @@ Reference these in your workflow if you want Claude to use examples and config d
 ## See also
 
 - [MCP Setup](/docs/vaults/mcp/setup) — Claude Desktop, Cursor, and Claude Code MCP config.
+- [Cloud Runtimes](/docs/runtimes/overview): run Claude Code in a managed container, with chat or headless.
 - [Using 1claw with OpenClaw](/docs/integrations/openclaw) — Same skill, installed via ClawHub for OpenClaw.
 - [Skill source](https://github.com/1clawAI/1claw-skill) — SKILL.md, EXAMPLES.md, CONFIG.md.
 
@@ -19246,7 +19253,7 @@ Or auto-configure: `1claw setup --local --client cursor`. The model gets `list_s
 
 ## Toolsets — what a session actually sees
 
-The server ships 162 tools, but a session is only offered the **toolsets its agent is entitled to**. A vault-only agent sees 28 tools; an agent with intents and execution enabled sees 55. The MCP configuration is unchanged — the shaping comes from the agent's own flags in the dashboard.
+The server ships 165 tools, but a session is only offered the **toolsets its agent is entitled to**. A vault-only agent sees 28 tools; an agent with intents and execution enabled sees 55. The MCP configuration is unchanged — the shaping comes from the agent's own flags in the dashboard.
 
 | Toolset | Offered when | What's in it |
 | --- | --- | --- |
@@ -20013,7 +20020,7 @@ when {
 | Execution intents (HTTP/GraphQL/DB bindings) | — | Built-in with SSRF protection |
 | Hash-chained audit with verify API | — | `GET /v1/audit/verify` |
 | Mobile companion (approval inbox, step-up) | — | Built-in (Expo, passkey + biometric) |
-| MCP server for AI tools | — | `@1claw/mcp` with 162 tools |
+| MCP server for AI tools | — | `@1claw/mcp` with 165 tools |
 
 ### 5. API Mapping
 
@@ -22601,6 +22608,8 @@ After bootstrap, create additional runtimes with **`POST /v1/platform/connection
 
 Inspect and remove them through the same scope: **`GET /v1/platform/connections/{id}/runtimes/{runtimeId}`** and **`DELETE /v1/platform/connections/{id}/runtimes/{runtimeId}`** (v0.61.15). The DELETE stops a running runtime at the provider, cancels any runtime add-on, removes the record and trims the connection's runtime list; it is the cleanup path for a runtime your app provisioned by mistake. `GET`/`PATCH`/`DELETE /v1/runtimes/{id}` never accept a plt_ key. MCP: `platform_delete_connection_runtime`.
 
+Run the full lifecycle through the same scope: **start**, **stop**, **restart**, **PATCH** and **logs** under `/v1/platform/connections/{id}/runtimes/{runtimeId}` (2026-11-29). See [Manage a connection-scoped runtime](#manage-a-connection-scoped-runtime). MCP: `platform_update_connection_runtime` (PATCH), `platform_manage_connection_runtime` (`action`: `start`, `stop` or `restart`) and `platform_get_connection_runtime_logs`.
+
 Bootstrapped runtime and automation IDs are tracked on the connection record (`runtime_ids`, `automation_ids`) and returned by `GET /v1/platform/connections/{id}`.
 
 ### `automations` (v0.44+)
@@ -22668,6 +22677,8 @@ curl -X POST "https://api.1claw.co/v1/platform/connections/CONNECTION_ID/runtime
   }'
 ```
 
+The body also accepts `env_public`, `idle_timeout_secs`, `expose_http`, `slug`, `inbound_auth`, `startup_command` (up to 8192 bytes), `keep_warm` and `persistent_volume`. `preset` defaults to `"medium"` here. `keep_warm` and `persistent_volume` both need a preset with at least 1 vCPU, and `persistent_volume` needs the end user's org to be on a paid plan. See [Keep warm and persistent storage](/docs/runtimes/overview#keep-warm-and-persistent-storage).
+
 ### Chat with a provisioned agent
 
 ```bash
@@ -22692,6 +22703,43 @@ curl "https://api.1claw.co/v1/platform/connections/CONNECTION_ID/runtimes/RUNTIM
 ```
 
 Do **not** use `GET /v1/runtimes/{id}` with a plt_ key — that resolves to the platform org.
+
+### Manage a connection-scoped runtime
+
+Your app can run the whole lifecycle of a runtime it created for a connection. Every route below takes the `plt_` key and answers 404 `Runtime not found` unless the connection belongs to your app, the connection lists the runtime, and the runtime is in the end user's org. Each call is audited in the end user's org.
+
+| Method | Path | Response |
+|---|---|---|
+| `POST` | `/v1/platform/connections/{id}/runtimes/{runtimeId}/start` | 200, or 202 while it is starting. The runtime must be stopped or failed. |
+| `POST` | `/v1/platform/connections/{id}/runtimes/{runtimeId}/stop` | 200 |
+| `POST` | `/v1/platform/connections/{id}/runtimes/{runtimeId}/restart` | 200, or 202 while it is starting |
+| `PATCH` | `/v1/platform/connections/{id}/runtimes/{runtimeId}` | 200 |
+| `GET` | `/v1/platform/connections/{id}/runtimes/{runtimeId}/logs?tail=N` | 200 `{ "entries": [...] }` |
+
+Start, stop, restart and PATCH return the runtime object, the same shape as `GET`. It always includes `keep_warm` and `persistent_volume`.
+
+```bash
+curl -X POST "https://api.1claw.co/v1/platform/connections/CONNECTION_ID/runtimes/RUNTIME_ID/restart" \
+  -H "Authorization: Bearer plt_YOUR_KEY"
+```
+
+**PATCH** accepts any of `name`, `env_public`, `idle_timeout_secs`, `startup_command`, `expose_http`, `slug`, `inbound_auth`, `keep_warm` and `persistent_volume`. Omitted fields are unchanged. The image, source repo and shell settings are not changeable by your app: they belong to the end user, who changes them with their own credentials. `keep_warm` and `persistent_volume` changes apply from the next start, so follow them with a restart.
+
+```bash
+curl -X PATCH "https://api.1claw.co/v1/platform/connections/CONNECTION_ID/runtimes/RUNTIME_ID" \
+  -H "Authorization: Bearer plt_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "keep_warm": true, "idle_timeout_secs": 0 }'
+```
+
+**Logs** returns the same sanitized entries as the human route (secrets and tokens redacted). Unlike the human route there is no step-up unlock; instead every read is recorded in the end user's audit log as `platform.connection.runtime_logs_read`.
+
+```bash
+curl "https://api.1claw.co/v1/platform/connections/CONNECTION_ID/runtimes/RUNTIME_ID/logs?tail=200" \
+  -H "Authorization: Bearer plt_YOUR_KEY"
+```
+
+The audit actions for these routes are `platform.connection.runtime_started`, `_stopped`, `_restarted`, `_updated` and `_logs_read`.
 
 ### Passkey enrollment for connected end-users
 
@@ -23660,6 +23708,12 @@ policy = client.platform.create_spend_policy(
 | POST | `/v1/platform/siwe/challenge` | `plt_` key | SIWE nonce + message for wallet upsert |
 | POST | `/v1/platform/connections/{id}/runtimes` | `plt_` key | Create runtime for connection agent |
 | GET | `/v1/platform/connections/{id}/runtimes/{rid}` | `plt_` key | Get connection-scoped runtime |
+| PATCH | `/v1/platform/connections/{id}/runtimes/{rid}` | `plt_` key | Update name, env, idle timeout, startup command, hosting, `keep_warm`, `persistent_volume` |
+| DELETE | `/v1/platform/connections/{id}/runtimes/{rid}` | `plt_` key | Stop and delete a connection-scoped runtime |
+| POST | `/v1/platform/connections/{id}/runtimes/{rid}/start` | `plt_` key | Start (200, or 202 while starting) |
+| POST | `/v1/platform/connections/{id}/runtimes/{rid}/stop` | `plt_` key | Stop |
+| POST | `/v1/platform/connections/{id}/runtimes/{rid}/restart` | `plt_` key | Restart (200, or 202 while starting) |
+| GET | `/v1/platform/connections/{id}/runtimes/{rid}/logs` | `plt_` key | Sanitized logs (`?tail=N`), audited, no step-up |
 | POST | `/v1/platform/connections/{id}/passkeys/enroll/begin` | — | **Always 403.** A platform app cannot enroll a login passkey; the user enrolls in their own session. |
 | POST | `/v1/platform/connections/{id}/passkeys/enroll/complete` | — | **Always 403.** See above. |
 | POST | `/v1/platform/connections/{id}/agents/{aid}/chat` | `plt_` key | Chat (`system`, `system_prompt`, `messages[]`; 402 on billing errors) |
@@ -26171,12 +26225,15 @@ Managed containers with lifecycle management, hosting, idle auto-stop, and inter
 | DELETE | `/v1/runtimes/:id`                              | Delete runtime                               |
 | POST   | `/v1/runtimes/:id/start`                        | Start a runtime                              |
 | POST   | `/v1/runtimes/:id/stop`                         | Stop a runtime                               |
+| POST   | `/v1/runtimes/:id/restart`                      | Stop and start again (applies `keep_warm` / `persistent_volume` changes) |
 | GET    | `/v1/runtimes/:id/logs`                         | Get runtime logs                             |
 | GET    | `/v1/runtimes/slug-check/:slug`                 | Check slug availability for hosting          |
 | POST   | `/v1/runtimes/:id/shell/session`                | Create interactive shell session (human-only) |
 | POST   | `/v1/runtimes/:id/shell/passkey/begin`          | Begin passkey auth for shell access          |
 | POST   | `/v1/runtimes/:id/chat`                         | Chat with runtime agent (SSE streaming)      |
 | POST   | `/v1/runtimes/:id/chat/unlock`                  | Step-up auth to unlock runtime chat          |
+
+Runtime create and update accept `keep_warm` (keep the one instance alive between requests) and `persistent_volume` (a persistent folder at `/data`; paid plans). Both default to false, need a preset with at least 1 vCPU (`medium` or larger), apply from the next start, and are always present on the runtime response. `startup_command` can be up to 8192 bytes. See [Keep warm and persistent storage](/docs/runtimes/overview#keep-warm-and-persistent-storage).
 
 ## Agent Chat
 
@@ -26501,6 +26558,14 @@ Build applications on top of 1Claw. Requires Pro or higher plan. Authenticate wi
 | POST   | `/v1/platform/users/upsert`                   | Provision or find user (platform-only)                           |
 | POST   | `/v1/platform/connections/:id/bootstrap`      | Bootstrap resources from template                                |
 | POST   | `/v1/platform/connections/:id/reissue-claim`  | Reissue expired claim URL (no re-provisioning)                   |
+| POST   | `/v1/platform/connections/:id/runtimes`       | Create a runtime for a connection agent (accepts `keep_warm`, `persistent_volume`) |
+| GET    | `/v1/platform/connections/:id/runtimes/:rid`  | Get a connection-scoped runtime                                  |
+| PATCH  | `/v1/platform/connections/:id/runtimes/:rid`  | Update name, env, idle timeout, startup command, hosting, `keep_warm`, `persistent_volume` |
+| DELETE | `/v1/platform/connections/:id/runtimes/:rid`  | Stop and delete a connection-scoped runtime                      |
+| POST   | `/v1/platform/connections/:id/runtimes/:rid/start`   | Start (200, or 202 while starting)                        |
+| POST   | `/v1/platform/connections/:id/runtimes/:rid/stop`    | Stop                                                      |
+| POST   | `/v1/platform/connections/:id/runtimes/:rid/restart` | Restart (200, or 202 while starting)                      |
+| GET    | `/v1/platform/connections/:id/runtimes/:rid/logs`    | Sanitized logs (`?tail=N`); audited, no step-up           |
 | GET    | `/v1/platform/claim/:token`                   | Preview claim token (public)                                     |
 | POST   | `/v1/platform/claim/:token`                   | Redeem claim token (public)                                      |
 | GET    | `/v1/platform/apps/:id/users`                 | List connected users                                             |
@@ -26600,6 +26665,22 @@ sidebar_label: "2026"
 ## 2026 {#2026}
 
 ### 2026-11 (latest)
+
+### 2026-11-29 {#2026-11-29}
+
+**Keep warm and persistent storage for runtimes.** Runtimes take two new options, on create and update, for the human API and platform connections alike. `keep_warm: true` keeps the runtime's one instance alive between requests, so in-memory state and background work survive. `persistent_volume: true` mounts a folder at `/data` that survives restarts, redeploys and image updates; deleting the runtime deletes its contents. Both need a preset with at least 1 vCPU (`medium` or larger), `persistent_volume` needs a paid plan, and both apply from the next start. Every runtime response now includes both fields. In the dashboard they are the **Keep warm** and **Persistent storage at /data** switches. See [Keep warm and persistent storage](/docs/runtimes/overview#keep-warm-and-persistent-storage).
+
+**Platform apps can run a connection's runtime end to end.** New `plt_` routes under `/v1/platform/connections/{id}/runtimes/{runtimeId}`: `POST .../start`, `POST .../stop`, `POST .../restart`, `PATCH` (name, env, idle timeout, startup command, hosting, `keep_warm`, `persistent_volume`; not the image, source repo or shell settings) and `GET .../logs?tail=N`. Logs need no step-up for an app, and every read is audited in the end user's org. See [Manage a connection-scoped runtime](/docs/platform-api/overview#manage-a-connection-scoped-runtime).
+
+**Longer startup commands.** `startup_command` can now be up to 8192 bytes (previously 2048). The error for a longer one says the limit and suggests moving the script into `source_repo` or `env_public`.
+
+**Public runtimes receive the caller's `Authorization` header.** With `inbound_auth: "public"`, the `Authorization` header now reaches your container unchanged, so your app can run its own auth. It is still removed in `api_key` and `jwt` mode, and on runtime chat. Restart a running runtime to pick this up. See [Inbound authentication](/docs/runtimes/hosting#public).
+
+**Claude Code headless mode.** On the `claude-code` template, `env_public.ONECLAW_CHAT_BRIDGE = "0"` skips the chat bridge and makes your `startup_command` the server on the runtime's port. It must answer 2xx on `/health` or `/healthz` and is restarted if it stops. The Claude Code CLI is now preinstalled in the image. See [Claude Code headless mode](/docs/runtimes/overview#claude-code-headless-mode).
+
+**MCP server 0.64.3.** Three new platform tools for a connection's runtime: `platform_update_connection_runtime`, `platform_manage_connection_runtime` (`start`, `stop` or `restart`) and `platform_get_connection_runtime_logs`. The hosted server now has 165 tools (51 in the `platform` toolset).
+
+**Sign-up needs a permanent email address.** Sign-ups and email changes with a disposable email address are refused with "Please sign up with a permanent email address".
 
 ### 2026-11-19 {#2026-11-19}
 
@@ -29823,7 +29904,7 @@ If you add or rename models in production, update those TOML files first, then r
 - Set **`X-Shroud-Provider`** to the provider name (see [Shroud guide](/docs/agents/shroud/overview#supported-providers)).
 - Pass the model as **`model` in the JSON body** (OpenAI-style chat) or **`X-Shroud-Model`**, using the exact strings in the tables below.
 - For **`google`** / **`gemini`**, IDs are the short Gemini model names (e.g. `gemini-2.5-pro`).
-- For **`openrouter`**, the allowlist is empty in config, meaning **any OpenRouter model slug** is accepted (e.g. `anthropic/claude-3.5-sonnet`). OpenRouter’s catalog is authoritative.
+- For **`openrouter`**, the allowlist is empty in config, meaning **any OpenRouter model slug** is accepted (e.g. `anthropic/claude-sonnet-4.6`). OpenRouter’s catalog is authoritative.
 
 ---
 
@@ -29831,6 +29912,22 @@ If you add or rename models in production, update those TOML files first, then r
 
 | Model ID |
 |----------|
+| `gpt-6.2-astra` |
+| `gpt-6.2-sol` |
+| `gpt-6.1-sol` |
+| `gpt-6.1-terra` |
+| `gpt-6-astra` |
+| `gpt-6-sol` |
+| `gpt-6-luna` |
+| `gpt-5.6-sol` |
+| `gpt-5.6-terra` |
+| `gpt-5.6-luna` |
+| `gpt-5.5` |
+| `gpt-5.4` |
+| `gpt-5.4-mini` |
+| `gpt-5.4-nano` |
+| `gpt-5.2` |
+| `gpt-5.1` |
 | `gpt-5` |
 | `gpt-5-mini` |
 | `gpt-5-nano` |
@@ -29838,14 +29935,8 @@ If you add or rename models in production, update those TOML files first, then r
 | `gpt-4o-mini` |
 | `gpt-4.1` |
 | `gpt-4.1-mini` |
-| `gpt-4.1-nano` |
-| `o1` |
-| `o1-mini` |
-| `o1-pro` |
 | `o3` |
-| `o3-mini` |
 | `o3-pro` |
-| `o4-mini` |
 
 ---
 
@@ -29853,18 +29944,21 @@ If you add or rename models in production, update those TOML files first, then r
 
 | Model ID |
 |----------|
+| `claude-fable-5-2` |
+| `claude-fable-5-1` |
 | `claude-fable-5` |
+| `claude-opus-5-5` |
+| `claude-opus-5` |
 | `claude-opus-4-8` |
+| `claude-opus-4-7` |
 | `claude-opus-4-6` |
-| `claude-opus-4-1` |
-| `claude-opus-4` |
+| `claude-sonnet-5-5` |
 | `claude-sonnet-5` |
 | `claude-sonnet-4-6` |
-| `claude-sonnet-4` |
-| `claude-3-7-sonnet` |
 | `claude-sonnet-4-5-20250929` |
+| `claude-haiku-5-5` |
+| `claude-haiku-4-5` |
 | `claude-haiku-4-5-20251001` |
-| `claude-3-5-haiku-20241022` |
 
 ---
 
@@ -29872,11 +29966,17 @@ If you add or rename models in production, update those TOML files first, then r
 
 | Model ID | Notes |
 |----------|--------|
+| `gemini-4-carbon` | |
+| `gemini-4-argon` | |
+| `gemini-4-neon` | |
+| `gemini-4-hydrogen` | |
+| `gemini-3.8-flash` | |
+| `gemini-3.6-flash` | |
+| `gemini-3.5-flash-lite` | |
+| `gemini-3.1-flash-lite` | |
 | `gemini-2.5-pro` | |
 | `gemini-2.5-flash` | Default called out in Shroud provider config comments |
 | `gemini-2.5-flash-lite` | |
-| `gemini-2.0-flash` | Still on the allowlist; Google may deprecate or return errors for some accounts |
-| `gemini-2.0-flash-lite` | Still on the allowlist; Google may deprecate or return errors for some accounts |
 
 ---
 
@@ -29895,9 +29995,8 @@ If you add or rename models in production, update those TOML files first, then r
 
 | Model ID |
 |----------|
-| `command-r-plus` |
-| `command-r` |
-| `command-light` |
+| `command-a-plus-05-2026` |
+| `command-a-03-2025` |
 
 ---
 
@@ -29950,9 +30049,11 @@ Store your LLM Gateway key at `providers/bankr/api-key` in the vault (or pass `X
 
 When your org has [LLM Token Billing](/docs/guides/billing-and-usage#llm-token-billing-optional-add-on) enabled, Shroud can route traffic through the Stripe AI Gateway instead of your provider API key. You still send the same **`X-Shroud-Provider`** (`openai`, `anthropic`, `google`, `mistral`, `cohere`, etc.).
 
-Shroud rewrites the request body so Stripe receives **`provider/model`** (e.g. `openai/gpt-4o-mini`, `google/gemini-2.5-pro`) when the body’s `model` has no `/`. If you already pass a qualified id (contains `/`), it is left unchanged.
+Shroud rewrites the request body so Stripe receives **`provider/model`** (e.g. `openai/gpt-5.1`, `google/gemini-2.5-pro`) when the body’s `model` has no `/`. If you already pass a qualified id (contains `/`), it is left unchanged.
 
-The **`stripe`** provider entry in Shroud also uses an empty model allowlist; gateway-side availability follows Stripe’s documentation, not the fixed tables above.
+Token Billing can only route models that Stripe's AI Gateway carries, which is a subset of the tables above. As of November 2026 that includes GPT-5.4, 5.2 and 5.1, Claude Sonnet 4.6, Opus 4.6 and Haiku 4.5, and Gemini 2.5 and 3.1 previews, but not yet GPT-6.x, Claude 5.x or Gemini 4; use your own provider key for those. The dashboard's model picker shows the live Stripe catalog in Token Billing mode.
+
+For the GPT-5 and GPT-6 families and the o-series, OpenAI rejects `max_tokens`; Shroud renames it to `max_completion_tokens` for those models, so older clients keep working.
 
 ---
 
@@ -30297,6 +30398,9 @@ No authentication. Use for:
 - Webhook receivers
 - Health check endpoints
 - Public-facing agent UIs
+- Apps that run their own auth
+
+In public mode the caller's `Authorization` header reaches your container unchanged, so your app can check its own bearer tokens or basic auth. In `api_key` and `jwt` mode that header carries the 1Claw credential and is removed before the request is forwarded. Runtime chat (`POST /v1/chat/completions`) never forwards it, even on a public runtime. `X-Forwarded-*`, `X-Real-Ip` and `X-Shroud-*` headers are removed in every mode. A running runtime picks this up on its next restart.
 
 :::warning
 Public endpoints are accessible to anyone on the internet. Rate limiting is applied at the edge, but you should implement application-level auth if the endpoint handles sensitive data.
@@ -30333,6 +30437,8 @@ To avoid cold starts for latency-sensitive endpoints, disable idle timeout:
 1claw runtime update <id> --idle-timeout 0
 ```
 
+Set `keep_warm: true` as well if the instance must stay up between requests (for in-memory state or background work). It needs a preset with at least 1 vCPU and applies from the next start. See [Keep warm and persistent storage](/docs/runtimes/overview#keep-warm-and-persistent-storage).
+
 ## Custom port
 
 By default, the edge forwards to port 8000. If your application listens on a different port, set `http_port`:
@@ -30353,7 +30459,8 @@ All `*.run.1claw.co` subdomains are automatically covered by a wildcard TLS cert
 | Method | Path | Description |
 |--------|------|-------------|
 | `POST` | `/v1/runtimes` | Create runtime (with hosting config) |
-| `PATCH` | `/v1/runtimes/{id}` | Update hosting settings |
+| `PATCH` | `/v1/runtimes/{id}` | Update hosting settings, `keep_warm`, `persistent_volume` |
+| `POST` | `/v1/runtimes/{id}/restart` | Restart (applies `keep_warm` and `persistent_volume` changes) |
 | `GET` | `/v1/runtimes/slug-check/{slug}` | Check slug availability |
 
 ## Dashboard
@@ -30466,6 +30573,30 @@ Source: [github.com/1clawAI/runtime-base](https://github.com/1clawAI/runtime-bas
 
 "Chat" means `POST /v1/runtimes/{id}/chat` is available for that template.
 
+### Claude Code headless mode
+
+By default the `claude-code` image serves the chat bridge on the runtime's HTTP port. To run Claude Code as a worker behind your own HTTP server instead, set `env_public.ONECLAW_CHAT_BRIDGE` to `"0"`:
+
+- `startup_command` is required. It becomes the process that must listen on `USER_PORT` (also exported as `PORT`, default 8000). Without it the container exits at start.
+- Your server must answer 2xx on `GET /health` or `GET /healthz`. It is restarted if it exits or stops answering.
+- The sidecar, the pre-authenticated agent environment (`ONECLAW_AGENT_TOKEN` and friends), `/app/workspace` and `CLAUDE_CODE_CONFIG_DIR` work as in the default mode. The `claude` CLI is preinstalled, so your server can call it straight away.
+- 1Claw does not serve the runtime's chat endpoint in this mode.
+
+```json
+{
+  "name": "claude-worker",
+  "template": "claude-code",
+  "preset": "medium",
+  "env_public": { "ONECLAW_CHAT_BRIDGE": "0" },
+  "startup_command": "node /app/workspace/server.js",
+  "expose_http": true,
+  "slug": "claude-worker",
+  "inbound_auth": "public"
+}
+```
+
+With `inbound_auth: "public"` your server receives the caller's `Authorization` header, so it can run its own auth (see [Inbound authentication](#inbound-authentication)).
+
 :::note Open source and "no subscription" are different questions
 
 The image ships the CLI, never a credential. The Codex CLI is Apache-2.0 **and**
@@ -30521,7 +30652,9 @@ adds a Runtime Options step and the model/tool tuning.
    grant in the same call), the chat channel for framework templates, and a
    system prompt.
 4. *(Advanced only)* **Runtime options** — source repo and startup command,
-   public HTTP endpoint and auth mode, env vars, shell access, idle timeout.
+   public HTTP endpoint and auth mode, env vars, shell access, idle timeout,
+   **Keep warm** and **Persistent storage at /data** (see
+   [Keep warm and persistent storage](#keep-warm-and-persistent-storage)).
 5. **Review & create** — the review lists the defaults in use with a
    **Customise** button that jumps to the options step.
 
@@ -30565,6 +30698,10 @@ Runtimes support git-based deployment. Specify a repo URL and the runtime clones
 
 The container runs `pip install -r requirements.txt` (Python) or `npm install` (Node.js) then executes the entrypoint.
 
+### Startup command
+
+`startup_command` runs via `/bin/sh -c` after the clone. It can be up to **8192 bytes**. A longer value is refused with 400 `startup_command is N bytes; the limit is 8192. Put a longer script in source_repo or env_public and run it from a short command.` A command containing a NUL byte is refused too.
+
 ### Agent pre-auth at start
 
 When a runtime starts, Vault mints a short-lived agent JWT and mounts it into the container via **Secret Manager** (`secretKeyRef`) as `ONECLAW_AGENT_TOKEN` / `ONECLAW_TOKEN` — so CreateService audit logs never embed plaintext JWTs. Do not put long-lived API keys in `env_public`.
@@ -30597,6 +30734,8 @@ https://{slug}.run.1claw.co
 | `api_key` | Require `Authorization: Bearer <key>` header |
 | `jwt` | Validate 1Claw JWT (agent or user) |
 | `public` | No authentication (use with caution) |
+
+With `api_key` or `jwt`, the `Authorization` header carries your 1Claw credential, so it is removed before the request reaches the container. With `public`, the caller's `Authorization` header reaches your container unchanged, so your app can check its own tokens. The one exception is runtime chat (`POST /v1/chat/completions` on the runtime URL), which never forwards it. `X-Forwarded-*`, `X-Real-Ip` and `X-Shroud-*` headers are always removed. Runtimes pick this up on their next restart after the image update.
 
 ### Slug rules
 
@@ -30754,6 +30893,31 @@ policy can require it:
 
 Only tokens from a runtime running one of the listed images pass; a bare API key
 or a token with no runtime image is refused. Exact match — pin the digest.
+
+## Keep warm and persistent storage
+
+Every runtime runs at most one instance. Two options change how that instance behaves. Both are off by default, can be set on create (`POST /v1/runtimes`) or update (`PATCH /v1/runtimes/{id}`), and are always returned on the runtime as `keep_warm` and `persistent_volume`. A change on update applies from the next start, so restart a running runtime to pick it up.
+
+| Field | What it does | Requires |
+|---|---|---|
+| `keep_warm` | Keeps the instance alive while the runtime is running, instead of scaling to zero between requests. In-memory state and background work survive between requests. | A preset with at least 1 vCPU (`medium` or larger) |
+| `persistent_volume` | Mounts a persistent folder at `/data` that survives restarts, redeploys and image updates. Each runtime gets its own folder, isolated to your organization. | A paid plan and a preset with at least 1 vCPU |
+
+```bash
+curl -X PATCH "https://api.1claw.co/v1/runtimes/$RUNTIME_ID" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"keep_warm": true, "persistent_volume": true}'
+```
+
+Presets of 1 vCPU or more already keep CPU allocated between requests. Presets below 1 vCPU (`small`, `small-cc`) only get CPU while a request is in flight, so background work stalls between requests. That is why both options need `medium` or larger:
+
+- `keep_warm` on a smaller preset: 400 `keep_warm needs a preset with at least 1 vCPU ...`
+- `persistent_volume` on a smaller preset: 400. On the Free plan: 403 `Persistent volumes need a paid plan`. On a deployment without volume support: 501 `Persistent volumes are not enabled on this deployment`.
+
+**About `/data`.** It is backed by object storage and mounted as a file system. It suits files, caches, model downloads and light SQLite use. It is not a block device: random writes are slow and file locking is not guaranteed, so do not run a database server on it. Turning `persistent_volume` off keeps the files until the runtime is deleted. Deleting the runtime deletes the folder's contents.
+
+`keep_warm` does not change idle auto-stop. A runtime with `keep_warm` still stops after `idle_timeout_secs` without inbound requests unless you set it to 0.
 
 ## Idle auto-stop
 
@@ -38736,7 +38900,7 @@ Set `ONECLAW_LOCAL_ONLY=true` to start the server with only the `inspect_content
 
 ## Toolsets — what a session actually sees
 
-The server ships 162 tools, but a session is only offered the **toolsets its agent is entitled to**. A vault-only agent sees 28 tools; an agent with intents and execution enabled sees 55. The MCP configuration is unchanged — the shaping comes from the agent's own flags in the dashboard.
+The server ships 165 tools, but a session is only offered the **toolsets its agent is entitled to**. A vault-only agent sees 28 tools; an agent with intents and execution enabled sees 55. The MCP configuration is unchanged — the shaping comes from the agent's own flags in the dashboard.
 
 | Toolset | Offered when | What's in it |
 | --- | --- | --- |
@@ -39250,7 +39414,7 @@ A session is only offered the toolsets its agent is entitled to (see the [overvi
 | `runtimes` | opt-in | `list_runtimes`, `manage_runtime`, `runtime_status`, `runtime_logs`, `runtime_env` |
 | `notification` | opt-in | `list_notification_targets` |
 | `admin` | never on an agent (human JWT over stdio only) | `create_binding`, `create_sub_org`, `list_sub_orgs`, `approve_pending_approval`, `execute_pending_approval`, `migrate_agent_to_safe`, `deprecate_agent_eoa`, `sync_org_safe_allowances`, `list_cedar_policies`, `test_cedar_policy`, `list_opa_policies`, `test_opa_policy`, `get_policy_backend_settings`, `update_policy_backend_settings`, `get_shadow_report`, `get_guardrail_shadow_report`, `list_guardrail_revisions`, `replay_agent_guardrails`, `upload_contract_abi`, `list_contract_abis` |
-| `platform` | never (plt_ keys are rejected) | `platform_list_apps`, `platform_create_app`, `platform_delete_app`, `platform_rotate_key`, `platform_rotate_webhook_secret`, `platform_app_stats`, `platform_list_users`, `platform_bootstrap_user`, `platform_siwe_challenge`, `platform_reissue_claim`, `platform_transfer_ownership`, `platform_grant_access`, `platform_list_grants`, `platform_marketplace`, `platform_list_templates`, `platform_create_template`, `platform_get_template`, `platform_preview_template`, `platform_list_entitlements`, `platform_get_spend_policy`, `platform_get_connection`, `platform_connection_usage`, `platform_get_connection_spend_policy`, `platform_set_connection_spend_policy`, `platform_list_connection_approvals`, `platform_get_connection_approval`, `platform_decide_connection_approval`, `platform_list_connection_pending_approvals`, `platform_create_connection_pending_approval`, `platform_decide_connection_pending_approval`, `platform_create_connection_runtime`, `platform_get_connection_runtime`, `platform_delete_connection_runtime`, `platform_connection_agent_chat`, `platform_list_connection_signing_keys`, `platform_get_connection_signing_key`, `platform_deactivate_connection_signing_key`, `platform_patch_connection_agent`, `platform_connection_passkey_enroll_begin`, `platform_connection_passkey_enroll_complete`, `platform_get_connection_portfolio`, `platform_list_connection_automations`, `platform_get_connection_otel_summary`, `platform_get_connection_otel_threats`, `platform_get_connection_otel_topology`, `platform_get_fleet`, `platform_list_fleet_agents`, `platform_plan_fleet_rollout` |
+| `platform` | never (plt_ keys are rejected) | `platform_list_apps`, `platform_create_app`, `platform_delete_app`, `platform_rotate_key`, `platform_rotate_webhook_secret`, `platform_app_stats`, `platform_list_users`, `platform_bootstrap_user`, `platform_siwe_challenge`, `platform_reissue_claim`, `platform_transfer_ownership`, `platform_grant_access`, `platform_list_grants`, `platform_marketplace`, `platform_list_templates`, `platform_create_template`, `platform_get_template`, `platform_preview_template`, `platform_list_entitlements`, `platform_get_spend_policy`, `platform_get_connection`, `platform_connection_usage`, `platform_get_connection_spend_policy`, `platform_set_connection_spend_policy`, `platform_list_connection_approvals`, `platform_get_connection_approval`, `platform_decide_connection_approval`, `platform_list_connection_pending_approvals`, `platform_create_connection_pending_approval`, `platform_decide_connection_pending_approval`, `platform_create_connection_runtime`, `platform_get_connection_runtime`, `platform_delete_connection_runtime`, `platform_update_connection_runtime`, `platform_manage_connection_runtime`, `platform_get_connection_runtime_logs`, `platform_connection_agent_chat`, `platform_list_connection_signing_keys`, `platform_get_connection_signing_key`, `platform_deactivate_connection_signing_key`, `platform_patch_connection_agent`, `platform_connection_passkey_enroll_begin`, `platform_connection_passkey_enroll_complete`, `platform_get_connection_portfolio`, `platform_list_connection_automations`, `platform_get_connection_otel_summary`, `platform_get_connection_otel_threats`, `platform_get_connection_otel_topology`, `platform_get_fleet`, `platform_list_fleet_agents`, `platform_plan_fleet_rollout` |
 
 Under `execution_require_tee`, `get_secret`, `get_env_bundle` and `resolve_env` are hidden; writes and metadata stay. Human-only tools (`admin`) exist for a user JWT over stdio and are never offered to an agent, even with `X-1Claw-Toolsets: all`.
 
@@ -41494,7 +41658,7 @@ Patterns use glob rules: `*` matches one segment, `**` matches zero or more segm
 ## Permissions
 
 - **read** — Can GET secret value and list (metadata).
-- **use** — Lets the vault inject the secret into an Execution Intent through a `vault_ref` binding, without the agent being able to GET its value. Grant `use` instead of `read` when an agent only needs to act with a credential.
+- **use** — Lets the vault inject the secret into an Execution Intent through a `vault_ref` binding, and lets Shroud send a provider key (`providers/{provider}/api-key` or `api-keys/{provider}`) with model requests, without the agent being able to GET its value. Grant `use` instead of `read` when an agent only needs to act with a credential.
 - **write** — Can PUT (create/update) secrets at matching paths.
 - **delete** — Can DELETE secrets at matching paths.
 - **rotate** — Can trigger server-side secret rotation.

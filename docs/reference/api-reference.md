@@ -403,12 +403,15 @@ Managed containers with lifecycle management, hosting, idle auto-stop, and inter
 | DELETE | `/v1/runtimes/:id`                              | Delete runtime                               |
 | POST   | `/v1/runtimes/:id/start`                        | Start a runtime                              |
 | POST   | `/v1/runtimes/:id/stop`                         | Stop a runtime                               |
+| POST   | `/v1/runtimes/:id/restart`                      | Stop and start again (applies `keep_warm` / `persistent_volume` changes) |
 | GET    | `/v1/runtimes/:id/logs`                         | Get runtime logs                             |
 | GET    | `/v1/runtimes/slug-check/:slug`                 | Check slug availability for hosting          |
 | POST   | `/v1/runtimes/:id/shell/session`                | Create interactive shell session (human-only) |
 | POST   | `/v1/runtimes/:id/shell/passkey/begin`          | Begin passkey auth for shell access          |
 | POST   | `/v1/runtimes/:id/chat`                         | Chat with runtime agent (SSE streaming)      |
 | POST   | `/v1/runtimes/:id/chat/unlock`                  | Step-up auth to unlock runtime chat          |
+
+Runtime create and update accept `keep_warm` (keep the one instance alive between requests) and `persistent_volume` (a persistent folder at `/data`; paid plans). Both default to false, need a preset with at least 1 vCPU (`medium` or larger), apply from the next start, and are always present on the runtime response. `startup_command` can be up to 8192 bytes. See [Keep warm and persistent storage](/docs/runtimes/overview#keep-warm-and-persistent-storage).
 
 ## Agent Chat
 
@@ -733,6 +736,14 @@ Build applications on top of 1Claw. Requires Pro or higher plan. Authenticate wi
 | POST   | `/v1/platform/users/upsert`                   | Provision or find user (platform-only)                           |
 | POST   | `/v1/platform/connections/:id/bootstrap`      | Bootstrap resources from template                                |
 | POST   | `/v1/platform/connections/:id/reissue-claim`  | Reissue expired claim URL (no re-provisioning)                   |
+| POST   | `/v1/platform/connections/:id/runtimes`       | Create a runtime for a connection agent (accepts `keep_warm`, `persistent_volume`) |
+| GET    | `/v1/platform/connections/:id/runtimes/:rid`  | Get a connection-scoped runtime                                  |
+| PATCH  | `/v1/platform/connections/:id/runtimes/:rid`  | Update name, env, idle timeout, startup command, hosting, `keep_warm`, `persistent_volume` |
+| DELETE | `/v1/platform/connections/:id/runtimes/:rid`  | Stop and delete a connection-scoped runtime                      |
+| POST   | `/v1/platform/connections/:id/runtimes/:rid/start`   | Start (200, or 202 while starting)                        |
+| POST   | `/v1/platform/connections/:id/runtimes/:rid/stop`    | Stop                                                      |
+| POST   | `/v1/platform/connections/:id/runtimes/:rid/restart` | Restart (200, or 202 while starting)                      |
+| GET    | `/v1/platform/connections/:id/runtimes/:rid/logs`    | Sanitized logs (`?tail=N`); audited, no step-up           |
 | GET    | `/v1/platform/claim/:token`                   | Preview claim token (public)                                     |
 | POST   | `/v1/platform/claim/:token`                   | Redeem claim token (public)                                      |
 | GET    | `/v1/platform/apps/:id/users`                 | List connected users                                             |

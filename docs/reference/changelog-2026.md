@@ -8,6 +8,22 @@ sidebar_label: "2026"
 
 ### 2026-11 (latest)
 
+### 2026-11-29 {#2026-11-29}
+
+**Keep warm and persistent storage for runtimes.** Runtimes take two new options, on create and update, for the human API and platform connections alike. `keep_warm: true` keeps the runtime's one instance alive between requests, so in-memory state and background work survive. `persistent_volume: true` mounts a folder at `/data` that survives restarts, redeploys and image updates; deleting the runtime deletes its contents. Both need a preset with at least 1 vCPU (`medium` or larger), `persistent_volume` needs a paid plan, and both apply from the next start. Every runtime response now includes both fields. In the dashboard they are the **Keep warm** and **Persistent storage at /data** switches. See [Keep warm and persistent storage](/docs/runtimes/overview#keep-warm-and-persistent-storage).
+
+**Platform apps can run a connection's runtime end to end.** New `plt_` routes under `/v1/platform/connections/{id}/runtimes/{runtimeId}`: `POST .../start`, `POST .../stop`, `POST .../restart`, `PATCH` (name, env, idle timeout, startup command, hosting, `keep_warm`, `persistent_volume`; not the image, source repo or shell settings) and `GET .../logs?tail=N`. Logs need no step-up for an app, and every read is audited in the end user's org. See [Manage a connection-scoped runtime](/docs/platform-api/overview#manage-a-connection-scoped-runtime).
+
+**Longer startup commands.** `startup_command` can now be up to 8192 bytes (previously 2048). The error for a longer one says the limit and suggests moving the script into `source_repo` or `env_public`.
+
+**Public runtimes receive the caller's `Authorization` header.** With `inbound_auth: "public"`, the `Authorization` header now reaches your container unchanged, so your app can run its own auth. It is still removed in `api_key` and `jwt` mode, and on runtime chat. Restart a running runtime to pick this up. See [Inbound authentication](/docs/runtimes/hosting#public).
+
+**Claude Code headless mode.** On the `claude-code` template, `env_public.ONECLAW_CHAT_BRIDGE = "0"` skips the chat bridge and makes your `startup_command` the server on the runtime's port. It must answer 2xx on `/health` or `/healthz` and is restarted if it stops. The Claude Code CLI is now preinstalled in the image. See [Claude Code headless mode](/docs/runtimes/overview#claude-code-headless-mode).
+
+**MCP server 0.64.3.** Three new platform tools for a connection's runtime: `platform_update_connection_runtime`, `platform_manage_connection_runtime` (`start`, `stop` or `restart`) and `platform_get_connection_runtime_logs`. The hosted server now has 165 tools (51 in the `platform` toolset).
+
+**Sign-up needs a permanent email address.** Sign-ups and email changes with a disposable email address are refused with "Please sign up with a permanent email address".
+
 ### 2026-11-19 {#2026-11-19}
 
 **MCP server 0.64.2.** Security release: `POST /mcp` is now rate limited (429 with `RateLimit-*` headers), a proxy-supplied client IP is trusted only with the shared proxy secret, and hono, @hono/node-server, follow-redirects and qs are updated. No tool changes. `@1claw/mcp-vault` and `@1claw/mcp-guard` follow in lockstep.

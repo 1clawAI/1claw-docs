@@ -406,6 +406,8 @@ After bootstrap, create additional runtimes with **`POST /v1/platform/connection
 
 Inspect and remove them through the same scope: **`GET /v1/platform/connections/{id}/runtimes/{runtimeId}`** and **`DELETE /v1/platform/connections/{id}/runtimes/{runtimeId}`** (v0.61.15). The DELETE stops a running runtime at the provider, cancels any runtime add-on, removes the record and trims the connection's runtime list; it is the cleanup path for a runtime your app provisioned by mistake. `GET`/`PATCH`/`DELETE /v1/runtimes/{id}` never accept a plt_ key. MCP: `platform_delete_connection_runtime`.
 
+Run the full lifecycle through the same scope: **start**, **stop**, **restart**, **PATCH** and **logs** under `/v1/platform/connections/{id}/runtimes/{runtimeId}` (2026-11-29). See [Manage a connection-scoped runtime](#manage-a-connection-scoped-runtime). MCP: `platform_update_connection_runtime` (PATCH), `platform_manage_connection_runtime` (`action`: `start`, `stop` or `restart`) and `platform_get_connection_runtime_logs`.
+
 Bootstrapped runtime and automation IDs are tracked on the connection record (`runtime_ids`, `automation_ids`) and returned by `GET /v1/platform/connections/{id}`.
 
 ### `automations` (v0.44+)
@@ -473,6 +475,8 @@ curl -X POST "https://api.1claw.co/v1/platform/connections/CONNECTION_ID/runtime
   }'
 ```
 
+The body also accepts `env_public`, `idle_timeout_secs`, `expose_http`, `slug`, `inbound_auth`, `startup_command` (up to 8192 bytes), `keep_warm` and `persistent_volume`. `preset` defaults to `"medium"` here. `keep_warm` and `persistent_volume` both need a preset with at least 1 vCPU, and `persistent_volume` needs the end user's org to be on a paid plan. See [Keep warm and persistent storage](/docs/runtimes/overview#keep-warm-and-persistent-storage).
+
 ### Chat with a provisioned agent
 
 ```bash
@@ -497,6 +501,43 @@ curl "https://api.1claw.co/v1/platform/connections/CONNECTION_ID/runtimes/RUNTIM
 ```
 
 Do **not** use `GET /v1/runtimes/{id}` with a plt_ key — that resolves to the platform org.
+
+### Manage a connection-scoped runtime
+
+Your app can run the whole lifecycle of a runtime it created for a connection. Every route below takes the `plt_` key and answers 404 `Runtime not found` unless the connection belongs to your app, the connection lists the runtime, and the runtime is in the end user's org. Each call is audited in the end user's org.
+
+| Method | Path | Response |
+|---|---|---|
+| `POST` | `/v1/platform/connections/{id}/runtimes/{runtimeId}/start` | 200, or 202 while it is starting. The runtime must be stopped or failed. |
+| `POST` | `/v1/platform/connections/{id}/runtimes/{runtimeId}/stop` | 200 |
+| `POST` | `/v1/platform/connections/{id}/runtimes/{runtimeId}/restart` | 200, or 202 while it is starting |
+| `PATCH` | `/v1/platform/connections/{id}/runtimes/{runtimeId}` | 200 |
+| `GET` | `/v1/platform/connections/{id}/runtimes/{runtimeId}/logs?tail=N` | 200 `{ "entries": [...] }` |
+
+Start, stop, restart and PATCH return the runtime object, the same shape as `GET`. It always includes `keep_warm` and `persistent_volume`.
+
+```bash
+curl -X POST "https://api.1claw.co/v1/platform/connections/CONNECTION_ID/runtimes/RUNTIME_ID/restart" \
+  -H "Authorization: Bearer plt_YOUR_KEY"
+```
+
+**PATCH** accepts any of `name`, `env_public`, `idle_timeout_secs`, `startup_command`, `expose_http`, `slug`, `inbound_auth`, `keep_warm` and `persistent_volume`. Omitted fields are unchanged. The image, source repo and shell settings are not changeable by your app: they belong to the end user, who changes them with their own credentials. `keep_warm` and `persistent_volume` changes apply from the next start, so follow them with a restart.
+
+```bash
+curl -X PATCH "https://api.1claw.co/v1/platform/connections/CONNECTION_ID/runtimes/RUNTIME_ID" \
+  -H "Authorization: Bearer plt_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "keep_warm": true, "idle_timeout_secs": 0 }'
+```
+
+**Logs** returns the same sanitized entries as the human route (secrets and tokens redacted). Unlike the human route there is no step-up unlock; instead every read is recorded in the end user's audit log as `platform.connection.runtime_logs_read`.
+
+```bash
+curl "https://api.1claw.co/v1/platform/connections/CONNECTION_ID/runtimes/RUNTIME_ID/logs?tail=200" \
+  -H "Authorization: Bearer plt_YOUR_KEY"
+```
+
+The audit actions for these routes are `platform.connection.runtime_started`, `_stopped`, `_restarted`, `_updated` and `_logs_read`.
 
 ### Passkey enrollment for connected end-users
 
@@ -1465,6 +1506,12 @@ policy = client.platform.create_spend_policy(
 | POST | `/v1/platform/siwe/challenge` | `plt_` key | SIWE nonce + message for wallet upsert |
 | POST | `/v1/platform/connections/{id}/runtimes` | `plt_` key | Create runtime for connection agent |
 | GET | `/v1/platform/connections/{id}/runtimes/{rid}` | `plt_` key | Get connection-scoped runtime |
+| PATCH | `/v1/platform/connections/{id}/runtimes/{rid}` | `plt_` key | Update name, env, idle timeout, startup command, hosting, `keep_warm`, `persistent_volume` |
+| DELETE | `/v1/platform/connections/{id}/runtimes/{rid}` | `plt_` key | Stop and delete a connection-scoped runtime |
+| POST | `/v1/platform/connections/{id}/runtimes/{rid}/start` | `plt_` key | Start (200, or 202 while starting) |
+| POST | `/v1/platform/connections/{id}/runtimes/{rid}/stop` | `plt_` key | Stop |
+| POST | `/v1/platform/connections/{id}/runtimes/{rid}/restart` | `plt_` key | Restart (200, or 202 while starting) |
+| GET | `/v1/platform/connections/{id}/runtimes/{rid}/logs` | `plt_` key | Sanitized logs (`?tail=N`), audited, no step-up |
 | POST | `/v1/platform/connections/{id}/passkeys/enroll/begin` | — | **Always 403.** A platform app cannot enroll a login passkey; the user enrolls in their own session. |
 | POST | `/v1/platform/connections/{id}/passkeys/enroll/complete` | — | **Always 403.** See above. |
 | POST | `/v1/platform/connections/{id}/agents/{aid}/chat` | `plt_` key | Chat (`system`, `system_prompt`, `messages[]`; 402 on billing errors) |

@@ -53,6 +53,30 @@ Source: [github.com/1clawAI/runtime-base](https://github.com/1clawAI/runtime-bas
 
 "Chat" means `POST /v1/runtimes/{id}/chat` is available for that template.
 
+### Claude Code headless mode
+
+By default the `claude-code` image serves the chat bridge on the runtime's HTTP port. To run Claude Code as a worker behind your own HTTP server instead, set `env_public.ONECLAW_CHAT_BRIDGE` to `"0"`:
+
+- `startup_command` is required. It becomes the process that must listen on `USER_PORT` (also exported as `PORT`, default 8000). Without it the container exits at start.
+- Your server must answer 2xx on `GET /health` or `GET /healthz`. It is restarted if it exits or stops answering.
+- The sidecar, the pre-authenticated agent environment (`ONECLAW_AGENT_TOKEN` and friends), `/app/workspace` and `CLAUDE_CODE_CONFIG_DIR` work as in the default mode. The `claude` CLI is preinstalled, so your server can call it straight away.
+- 1Claw does not serve the runtime's chat endpoint in this mode.
+
+```json
+{
+  "name": "claude-worker",
+  "template": "claude-code",
+  "preset": "medium",
+  "env_public": { "ONECLAW_CHAT_BRIDGE": "0" },
+  "startup_command": "node /app/workspace/server.js",
+  "expose_http": true,
+  "slug": "claude-worker",
+  "inbound_auth": "public"
+}
+```
+
+With `inbound_auth: "public"` your server receives the caller's `Authorization` header, so it can run its own auth (see [Inbound authentication](#inbound-authentication)).
+
 :::note Open source and "no subscription" are different questions
 
 The image ships the CLI, never a credential. The Codex CLI is Apache-2.0 **and**
@@ -108,7 +132,9 @@ adds a Runtime Options step and the model/tool tuning.
    grant in the same call), the chat channel for framework templates, and a
    system prompt.
 4. *(Advanced only)* **Runtime options** — source repo and startup command,
-   public HTTP endpoint and auth mode, env vars, shell access, idle timeout.
+   public HTTP endpoint and auth mode, env vars, shell access, idle timeout,
+   **Keep warm** and **Persistent storage at /data** (see
+   [Keep warm and persistent storage](#keep-warm-and-persistent-storage)).
 5. **Review & create** — the review lists the defaults in use with a
    **Customise** button that jumps to the options step.
 
@@ -152,6 +178,10 @@ Runtimes support git-based deployment. Specify a repo URL and the runtime clones
 
 The container runs `pip install -r requirements.txt` (Python) or `npm install` (Node.js) then executes the entrypoint.
 
+### Startup command
+
+`startup_command` runs via `/bin/sh -c` after the clone. It can be up to **8192 bytes**. A longer value is refused with 400 `startup_command is N bytes; the limit is 8192. Put a longer script in source_repo or env_public and run it from a short command.` A command containing a NUL byte is refused too.
+
 ### Agent pre-auth at start
 
 When a runtime starts, Vault mints a short-lived agent JWT and mounts it into the container via **Secret Manager** (`secretKeyRef`) as `ONECLAW_AGENT_TOKEN` / `ONECLAW_TOKEN` — so CreateService audit logs never embed plaintext JWTs. Do not put long-lived API keys in `env_public`.
@@ -184,6 +214,8 @@ https://{slug}.run.1claw.co
 | `api_key` | Require `Authorization: Bearer <key>` header |
 | `jwt` | Validate 1Claw JWT (agent or user) |
 | `public` | No authentication (use with caution) |
+
+With `api_key` or `jwt`, the `Authorization` header carries your 1Claw credential, so it is removed before the request reaches the container. With `public`, the caller's `Authorization` header reaches your container unchanged, so your app can check its own tokens. The one exception is runtime chat (`POST /v1/chat/completions` on the runtime URL), which never forwards it. `X-Forwarded-*`, `X-Real-Ip` and `X-Shroud-*` headers are always removed. Runtimes pick this up on their next restart after the image update.
 
 ### Slug rules
 
@@ -341,6 +373,31 @@ policy can require it:
 
 Only tokens from a runtime running one of the listed images pass; a bare API key
 or a token with no runtime image is refused. Exact match — pin the digest.
+
+## Keep warm and persistent storage
+
+Every runtime runs at most one instance. Two options change how that instance behaves. Both are off by default, can be set on create (`POST /v1/runtimes`) or update (`PATCH /v1/runtimes/{id}`), and are always returned on the runtime as `keep_warm` and `persistent_volume`. A change on update applies from the next start, so restart a running runtime to pick it up.
+
+| Field | What it does | Requires |
+|---|---|---|
+| `keep_warm` | Keeps the instance alive while the runtime is running, instead of scaling to zero between requests. In-memory state and background work survive between requests. | A preset with at least 1 vCPU (`medium` or larger) |
+| `persistent_volume` | Mounts a persistent folder at `/data` that survives restarts, redeploys and image updates. Each runtime gets its own folder, isolated to your organization. | A paid plan and a preset with at least 1 vCPU |
+
+```bash
+curl -X PATCH "https://api.1claw.co/v1/runtimes/$RUNTIME_ID" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"keep_warm": true, "persistent_volume": true}'
+```
+
+Presets of 1 vCPU or more already keep CPU allocated between requests. Presets below 1 vCPU (`small`, `small-cc`) only get CPU while a request is in flight, so background work stalls between requests. That is why both options need `medium` or larger:
+
+- `keep_warm` on a smaller preset: 400 `keep_warm needs a preset with at least 1 vCPU ...`
+- `persistent_volume` on a smaller preset: 400. On the Free plan: 403 `Persistent volumes need a paid plan`. On a deployment without volume support: 501 `Persistent volumes are not enabled on this deployment`.
+
+**About `/data`.** It is backed by object storage and mounted as a file system. It suits files, caches, model downloads and light SQLite use. It is not a block device: random writes are slow and file locking is not guaranteed, so do not run a database server on it. Turning `persistent_volume` off keeps the files until the runtime is deleted. Deleting the runtime deletes the folder's contents.
+
+`keep_warm` does not change idle auto-stop. A runtime with `keep_warm` still stops after `idle_timeout_secs` without inbound requests unless you set it to 0.
 
 ## Idle auto-stop
 

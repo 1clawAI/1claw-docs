@@ -116,6 +116,9 @@ No authentication. Use for:
 - Webhook receivers
 - Health check endpoints
 - Public-facing agent UIs
+- Apps that run their own auth
+
+In public mode the caller's `Authorization` header reaches your container unchanged, so your app can check its own bearer tokens or basic auth. In `api_key` and `jwt` mode that header carries the 1Claw credential and is removed before the request is forwarded. Runtime chat (`POST /v1/chat/completions`) never forwards it, even on a public runtime. `X-Forwarded-*`, `X-Real-Ip` and `X-Shroud-*` headers are removed in every mode. A running runtime picks this up on its next restart.
 
 :::warning
 Public endpoints are accessible to anyone on the internet. Rate limiting is applied at the edge, but you should implement application-level auth if the endpoint handles sensitive data.
@@ -152,6 +155,8 @@ To avoid cold starts for latency-sensitive endpoints, disable idle timeout:
 1claw runtime update <id> --idle-timeout 0
 ```
 
+Set `keep_warm: true` as well if the instance must stay up between requests (for in-memory state or background work). It needs a preset with at least 1 vCPU and applies from the next start. See [Keep warm and persistent storage](/docs/runtimes/overview#keep-warm-and-persistent-storage).
+
 ## Custom port
 
 By default, the edge forwards to port 8000. If your application listens on a different port, set `http_port`:
@@ -172,7 +177,8 @@ All `*.run.1claw.co` subdomains are automatically covered by a wildcard TLS cert
 | Method | Path | Description |
 |--------|------|-------------|
 | `POST` | `/v1/runtimes` | Create runtime (with hosting config) |
-| `PATCH` | `/v1/runtimes/{id}` | Update hosting settings |
+| `PATCH` | `/v1/runtimes/{id}` | Update hosting settings, `keep_warm`, `persistent_volume` |
+| `POST` | `/v1/runtimes/{id}/restart` | Restart (applies `keep_warm` and `persistent_volume` changes) |
 | `GET` | `/v1/runtimes/slug-check/{slug}` | Check slug availability |
 
 ## Dashboard

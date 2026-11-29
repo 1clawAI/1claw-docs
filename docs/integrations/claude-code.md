@@ -54,6 +54,12 @@ The full skill package in the [1claw-skill repo](https://github.com/1clawAI/1cla
 
 Reference these in your workflow if you want Claude to use examples and config details; the main instructions are in `SKILL.md`.
 
+## Run Claude Code in a Cloud Runtime
+
+The `claude-code` [runtime template](/docs/runtimes/overview#templates) runs the Claude Code CLI in a managed container with the 1Claw sidecar and a pre-authenticated agent. You bring your own Claude subscription or `ANTHROPIC_API_KEY`.
+
+By default the runtime serves a chat bridge. To use Claude Code as a headless worker behind your own HTTP server, set `env_public.ONECLAW_CHAT_BRIDGE` to `"0"` and give a `startup_command` that starts your server on `$PORT` (default 8000). The server must answer 2xx on `GET /health` or `GET /healthz`. The `claude` CLI is preinstalled. See [Claude Code headless mode](/docs/runtimes/overview#claude-code-headless-mode).
+
 ## Summary
 
 | Step | Action |
@@ -65,5 +71,6 @@ Reference these in your workflow if you want Claude to use examples and config d
 ## See also
 
 - [MCP Setup](/docs/vaults/mcp/setup) — Claude Desktop, Cursor, and Claude Code MCP config.
+- [Cloud Runtimes](/docs/runtimes/overview): run Claude Code in a managed container, with chat or headless.
 - [Using 1claw with OpenClaw](/docs/integrations/openclaw) — Same skill, installed via ClawHub for OpenClaw.
 - [Skill source](https://github.com/1clawAI/1claw-skill) — SKILL.md, EXAMPLES.md, CONFIG.md.
