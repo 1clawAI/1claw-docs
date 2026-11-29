@@ -31,7 +31,7 @@ Client                     1Claw Edge                    Your Runtime Container
 2. The edge resolves the slug to a running runtime
 3. Inbound auth is enforced (if configured)
 4. The request is forwarded to the container's HTTP port
-5. If the runtime is idle-stopped, it auto-starts (cold start ~2–5s)
+5. Between requests the instance scales to zero and the next request cold-starts it (a few seconds). A runtime that was *stopped* (idle timeout or a stop call) has no address until it is started again; see below.
 
 ## Enable hosting
 
@@ -147,9 +147,11 @@ curl "https://api.1claw.co/v1/runtimes/slug-check/my-agent-name" \
 
 ## Cold start behavior
 
-If a runtime is stopped (idle timeout or manual stop), the first inbound request triggers an auto-start. During the cold start (~2–5s), the request is queued and forwarded once the container is ready.
+A running runtime scales to zero between requests. The next request starts an instance and is held until it answers, usually within a few seconds. Runtimes that run the 1claw sidecar (shell access, Shroud, a chat template, or `api_key`/`jwt` inbound auth) are metered only while an instance is up; others are metered on wall-clock time while running.
 
-To avoid cold starts for latency-sensitive endpoints, disable idle timeout:
+A *stopped* runtime is different: stopping (by idle timeout or a stop call) removes its service, so its address returns 404 and a request does not start it. Start it with `POST /v1/runtimes/{id}/start` (or the platform route `POST /v1/platform/connections/{connection_id}/runtimes/{runtime_id}/start`), wait for status `running`, then send the request.
+
+To keep the address answering, turn off idle auto-stop. The runtime then never stops on its own and still scales to zero when idle, so with the sidecar it is metered only while an instance is up:
 
 ```bash
 1claw runtime update <id> --idle-timeout 0

@@ -401,7 +401,7 @@ Presets of 1 vCPU or more already keep CPU allocated between requests. Presets b
 
 ## Idle auto-stop
 
-Runtimes with no inbound requests for `idle_timeout_secs` are automatically stopped to save resources. The API default is 14400 s (4 hours); `1claw runtime create` sends 1800 s unless you pass `--idle-timeout`. Non-zero values are clamped to 300–86400 s.
+Runtimes with no inbound requests for `idle_timeout_secs` are automatically stopped to save resources. A stopped runtime's address returns 404 until it is started again (a request does not start it); set `idle_timeout_secs` to 0 to keep the address answering, with the instance still scaling to zero between requests. The API default is 14400 s (4 hours); `1claw runtime create` sends 1800 s unless you pass `--idle-timeout`. Non-zero values are clamped to 300–86400 s.
 
 Disable idle timeout for always-on agents:
 
