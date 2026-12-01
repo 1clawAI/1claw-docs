@@ -47,7 +47,8 @@
     },
     "pnpm": {
         "overrides": {
-            "undici": ">=7.29.0"
+            "undici": ">=7.29.0",
+            "cross-spawn@>=7.0.0 <7.1.0": "7.1.2"
         },
         "onlyBuiltDependencies": [
             "core-js",
