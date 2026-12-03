@@ -771,6 +771,43 @@ Approve only a request you started. Anyone can create one and send you the
 link, which is why the page shows the code, the device name and the address the
 request came from. Requests expire after 15 minutes.
 
+The page asks for the password twice (with a show-password toggle) and won't
+approve until both match, so a typo is caught before it is stored. When the
+request names an existing agent that is limited to certain vaults, the page
+offers only those vaults, and the vault refuses an approval that would put the
+password somewhere the agent can't read (another vault, a vault created now, or
+a path its fixed scopes don't cover). Before, that approval went through and
+the first sign-in failed.
+
+### Sites set up once work on every paired machine
+
+The username and form selectors stored with a binding come back with each fill
+grant (and, for older bridges, as headers on the collected fill). Bridge 0.3.0
+and later type the username first and use the binding's selectors, preferring
+them to a selector the agent passes. An app does not need to keep its own
+per-site profile.
+
+An agent can list every site it can sign in to, wherever it was set up, with
+its own token:
+
+```bash
+curl https://api.1claw.co/v1/browser/credentials -H "Authorization: Bearer <agent token>"
+```
+
+That returns names, login URLs, usernames and selectors, never a password. To
+forget a site, the agent deletes the binding together with its paired bridge
+credential:
+
+```bash
+curl -X DELETE https://api.1claw.co/v1/browser/credentials/<binding_id> \
+  -H "Authorization: Bearer <agent token>" \
+  -H "x-1claw-bridge-credential: bb_..."
+```
+
+Only bindings whose password the agent can read can be removed this way, and
+only the binding goes: the stored password stays in your vault, and deleting it
+is done in the dashboard.
+
 ## Getting started
 
 ```bash
@@ -885,6 +922,8 @@ the bug that made it useless before these fields were required.
 :::
 
 The vault answers with a grant, a denial and a reason, or a pending approval.
+A grant includes the binding's `login_url`, and its `username` and `selectors`
+when it has them.
 A grant is single-use, lives 60 seconds, is refused if the page navigated in
 the meantime, and is capped at five fills per binding per ten minutes.
 
@@ -26732,6 +26771,8 @@ sidebar_label: "2026"
 ### 2026-12 (latest)
 
 ### 2026-12-03 {#2026-12-03}
+
+**Browser Bridge: sites follow the agent, and setup catches mistakes.** A fill grant now includes the binding's `username` and `selectors`, and bridge 0.3.0 uses them (preferring them to an agent-supplied selector), so a site set up once fills on any paired machine without a local profile. An agent can remove a binding it can read with `DELETE /v1/browser/credentials/{id}` when it also presents its paired bridge credential; the stored password stays. The hosted approval page asks for the password twice with a show-password toggle, and when the request names an existing agent limited to certain vaults it offers only those; the vault refuses an approval the agent could not use (another vault, a new vault, or fixed scopes that miss the path) instead of failing at the first sign-in. See [Browser Bridge](/docs/agents/browser-bridge#sites-set-up-once-work-on-every-paired-machine).
 
 **Free plan: 2 vaults and 2 agents.** The Free plan now includes 2 vaults and 2 agents, up from 1 each. Its other limits are unchanged (100 API calls and 10 signatures a month, 10 secrets, 1 automation with 10 runs a month). Organizations created before November 17, 2026 still keep their previous Free limits (3 vaults, 2 agents) until January 1, 2027. See [Billing & Usage](/docs/guides/billing-and-usage).
 
