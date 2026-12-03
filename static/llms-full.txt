@@ -26735,6 +26735,8 @@ sidebar_label: "2026"
 
 **x402: the payment offer names the public API host.** The `resource` in a 402's `accepts` entry now always uses the API host you called (`api.1claw.co`, or `api.1claw.xyz`), with `https`. It could show an internal hostname instead, which made clients that compare `resource` with the URL they requested refuse to pay.
 
+**Browser Bridge: hosted setup's default secret path is storable.** When a setup request leaves out `secret_path`, it now defaults to `browser/<host>` with dots turned into `-` (`browser/example-com`); before, it kept the dots and approval failed with "Path must contain only alphanumeric, hyphens, underscores, and slashes". A `secret_path` with characters a secret path cannot hold is now refused when the request or binding is created, not at the passkey step.
+
 ### 2026-12-02 {#2026-12-02}
 
 **Browser Bridge: hosted setup, no API key needed.** An app can now set up sign-in for a website without holding any 1Claw credential. It calls `POST /v1/browser/setup-requests` and gets an approval link and a short code. You open the link on 1claw.co, check the code, type the site password there, and confirm once with your passkey. That one confirmation stores the password, creates the binding, pairs the device and gives an agent read access to that one password; before, pairing and the binding each asked for their own confirmation. The app polls `POST /v1/browser/setup-requests/{id}/poll` and receives a device credential and, if it asked for one, a new agent's key, each returned once. See [Hosted setup](/docs/agents/browser-bridge#hosted-setup-no-api-key).
