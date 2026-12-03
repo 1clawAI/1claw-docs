@@ -18,7 +18,7 @@ Every organization starts on the **Free** tier and can upgrade to paid plans for
 
 | Tier           | Monthly Price | Annual (billed yearly) | API calls/mo | Wallets   | Signatures/mo | Vaults    | Secrets   | Agents    | Team seats |
 | -------------- | ------------- | ---------------------- | ------------ | --------- | ------------- | --------- | --------- | --------- | ---------- |
-| **Free**       | $0            | —                      | 100         | 10        | 10          | 2         | 10        | 1         | 1 (owner)  |
+| **Free**       | $0            | —                      | 100         | 10        | 10          | 2         | 10        | 2         | 1 (owner)  |
 | **Pro**        | $29           | $290 (~$24.17/mo)      | 20,000      | 10,000    | 20,000      | 5         | 500       | 10        | 2          |
 | **Team**       | $299          | $2,990 (~$249.17/mo)   | 200,000     | 250,000   | 200,000     | 100       | 5,000     | 50        | 20         |
 | **Business**   | $999          | $9,990 (~$832.50/mo)   | 1,000,000   | 1,000,000 | 1,000,000   | Unlimited | Unlimited | 200       | 50         |

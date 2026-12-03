@@ -369,7 +369,7 @@ The shortest manual path if you are not using `1claw setup`:
 
 | Requirement | Details |
 | ----------- | ------- |
-| **Account** | Free tier at [1claw.co](https://1claw.co): 100 requests/month, 2 vaults, 1 agent, 10 secrets |
+| **Account** | Free tier at [1claw.co](https://1claw.co): 100 requests/month, 2 vaults, 2 agents, 10 secrets |
 | **CLI** | Node 20+ for `npm install -g @1claw/cli`, or Homebrew tap above |
 | **API base URL** | `https://api.1claw.co` |
 | **curl / HTTP client** | Only needed if you skip the CLI and follow the REST quickstarts |

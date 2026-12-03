@@ -10356,7 +10356,7 @@ Every organization starts on the **Free** tier and can upgrade to paid plans for
 
 | Tier           | Monthly Price | Annual (billed yearly) | API calls/mo | Wallets   | Signatures/mo | Vaults    | Secrets   | Agents    | Team seats |
 | -------------- | ------------- | ---------------------- | ------------ | --------- | ------------- | --------- | --------- | --------- | ---------- |
-| **Free**       | $0            | —                      | 100         | 10        | 10          | 2         | 10        | 1         | 1 (owner)  |
+| **Free**       | $0            | —                      | 100         | 10        | 10          | 2         | 10        | 2         | 1 (owner)  |
 | **Pro**        | $29           | $290 (~$24.17/mo)      | 20,000      | 10,000    | 20,000      | 5         | 500       | 10        | 2          |
 | **Team**       | $299          | $2,990 (~$249.17/mo)   | 200,000     | 250,000   | 200,000     | 100       | 5,000     | 50        | 20         |
 | **Business**   | $999          | $9,990 (~$832.50/mo)   | 1,000,000   | 1,000,000 | 1,000,000   | Unlimited | Unlimited | 200       | 50         |
@@ -25079,7 +25079,7 @@ The shortest manual path if you are not using `1claw setup`:
 
 | Requirement | Details |
 | ----------- | ------- |
-| **Account** | Free tier at [1claw.co](https://1claw.co): 100 requests/month, 2 vaults, 1 agent, 10 secrets |
+| **Account** | Free tier at [1claw.co](https://1claw.co): 100 requests/month, 2 vaults, 2 agents, 10 secrets |
 | **CLI** | Node 20+ for `npm install -g @1claw/cli`, or Homebrew tap above |
 | **API base URL** | `https://api.1claw.co` |
 | **curl / HTTP client** | Only needed if you skip the CLI and follow the REST quickstarts |
@@ -26733,7 +26733,7 @@ sidebar_label: "2026"
 
 ### 2026-12-03 {#2026-12-03}
 
-**Free plan: 2 vaults.** The Free plan now includes 2 vaults, up from 1. Its other limits are unchanged (100 API calls and 10 signatures a month, 1 agent, 10 secrets, 1 automation with 10 runs a month). Organizations created before November 17, 2026 still keep their previous Free limits, including 3 vaults, until January 1, 2027. See [Billing & Usage](/docs/guides/billing-and-usage).
+**Free plan: 2 vaults and 2 agents.** The Free plan now includes 2 vaults and 2 agents, up from 1 each. Its other limits are unchanged (100 API calls and 10 signatures a month, 10 secrets, 1 automation with 10 runs a month). Organizations created before November 17, 2026 still keep their previous Free limits (3 vaults, 2 agents) until January 1, 2027. See [Billing & Usage](/docs/guides/billing-and-usage).
 
 **x402: the payment offer names the public API host.** The `resource` in a 402's `accepts` entry now always uses the API host you called (`api.1claw.co`, or `api.1claw.xyz`), with `https`. It could show an internal hostname instead, which made clients that compare `resource` with the URL they requested refuse to pay.
 

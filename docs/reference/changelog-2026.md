@@ -10,7 +10,7 @@ sidebar_label: "2026"
 
 ### 2026-12-03 {#2026-12-03}
 
-**Free plan: 2 vaults.** The Free plan now includes 2 vaults, up from 1. Its other limits are unchanged (100 API calls and 10 signatures a month, 1 agent, 10 secrets, 1 automation with 10 runs a month). Organizations created before November 17, 2026 still keep their previous Free limits, including 3 vaults, until January 1, 2027. See [Billing & Usage](/docs/guides/billing-and-usage).
+**Free plan: 2 vaults and 2 agents.** The Free plan now includes 2 vaults and 2 agents, up from 1 each. Its other limits are unchanged (100 API calls and 10 signatures a month, 10 secrets, 1 automation with 10 runs a month). Organizations created before November 17, 2026 still keep their previous Free limits (3 vaults, 2 agents) until January 1, 2027. See [Billing & Usage](/docs/guides/billing-and-usage).
 
 **x402: the payment offer names the public API host.** The `resource` in a 402's `accepts` entry now always uses the API host you called (`api.1claw.co`, or `api.1claw.xyz`), with `https`. It could show an internal hostname instead, which made clients that compare `resource` with the URL they requested refuse to pay.
 
