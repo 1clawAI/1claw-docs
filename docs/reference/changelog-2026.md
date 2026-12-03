@@ -6,7 +6,17 @@ sidebar_label: "2026"
 
 ## 2026 {#2026}
 
-### 2026-11 (latest)
+### 2026-12 (latest)
+
+### 2026-12-02 {#2026-12-02}
+
+**Browser Bridge: hosted setup, no API key needed.** An app can now set up sign-in for a website without holding any 1Claw credential. It calls `POST /v1/browser/setup-requests` and gets an approval link and a short code. You open the link on 1claw.co, check the code, type the site password there, and confirm once with your passkey. That one confirmation stores the password, creates the binding, pairs the device and gives an agent read access to that one password; before, pairing and the binding each asked for their own confirmation. The app polls `POST /v1/browser/setup-requests/{id}/poll` and receives a device credential and, if it asked for one, a new agent's key, each returned once. See [Hosted setup](/docs/agents/browser-bridge#hosted-setup-no-api-key).
+
+**Browser Bridge: the device credential is enough at runtime.** `POST /v1/agents/{id}/browser/sessions` and `POST /v1/agents/{id}/browser/fills/consume` now accept a request with only the `bb_` device credential, so a bridge no longer needs a human API key. A bearer token is still verified when one is sent, and an agent token is still refused on both.
+
+**Browser Bridge: bindings store the username and form selectors.** `POST /v1/browser/credentials` takes optional `username` and `selectors` (`username`, `password`, `submit`). Listings return them along with `form_fingerprint`, and a fill returns them in the `x-1claw-username` and `x-1claw-selectors` headers (base64). A `login_url` on a subdomain covered by a leading-dot host such as `.acme.example` is now accepted, matching how fills are checked.
+
+### 2026-11
 
 ### 2026-11-29 {#2026-11-29}
 

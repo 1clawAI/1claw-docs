@@ -319,6 +319,16 @@ All three key types support optional expiration via `api_key_expires_at`. Expire
 - **TEE attestation:** `GET https://shroud.1claw.co/v1/shroud/attestation` (public) returns `attestation_level` (`none` | `identity` | `confidential` | `sev_snp`), `confidential_claims`, GCE identity JWT, and image hash for SEV-SNP verification before contract signing.
 - **Intents** (`intents.1claw.co`): Additional ingress for signing/health checks; production smoke tests hit `/healthz`.
 
+### Signing in to websites (Browser Bridge)
+
+To sign an agent in to a website without the agent ever holding the password, use the 1Claw Browser Bridge. Never ask the user for a site password in chat. Set the site up through a hosted request instead; it needs no 1Claw credential:
+
+1. `POST https://api.1claw.co/v1/browser/setup-requests` with `{client_name, device: {label, public_key_pin}, site: {label, login_url, allowed_hosts, username?, selectors?}}`. The response has `approve_url`, `user_code` and `poll_secret`.
+2. Tell the user to open `approve_url`, check the code matches `user_code`, type the site password there and confirm with their passkey. You never see that page.
+3. Poll `POST /v1/browser/setup-requests/{request_id}/poll` with `{poll_secret}` every `interval` seconds. The first `approved` answer carries the binding, a `bb_` device credential and an `ocv_` agent key that can read only that password. Both are returned once; store them.
+
+The bridge then opens sessions and collects fills with the `bb_` credential alone, and the agent asks for a fill with its own token. Full guide: https://docs.1claw.co/docs/agents/browser-bridge
+
 ---
 
 ## Bankr Dynamic Key Vending

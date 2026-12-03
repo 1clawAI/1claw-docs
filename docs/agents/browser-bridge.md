@@ -72,6 +72,64 @@ needs the human's **and** the bridge's — and is refused outright for an agent
 principal. The agent asks which binding; it is refused when it tries to collect
 the answer.
 
+## Hosted setup (no API key)
+
+An app that wants a site set up does not need any 1Claw credential. It asks for
+the setup, and you approve it on 1claw.co:
+
+```bash
+curl -X POST https://api.1claw.co/v1/browser/setup-requests \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_name": "My agent app",
+    "device": { "label": "laptop", "public_key_pin": "<bridge public key>" },
+    "site": {
+      "label": "Acme",
+      "login_url": "https://app.acme.example/login",
+      "allowed_hosts": ["app.acme.example"],
+      "username": "me@acme.example",
+      "selectors": { "username": "#email", "password": "#password", "submit": "button[type=submit]" }
+    }
+  }'
+```
+
+Or from the CLI, which opens the page and polls for you:
+
+```bash
+1claw browser setup https://app.acme.example/login --public-key "<bridge public key>"
+```
+
+The response carries an `approve_url`, a `user_code` and a `poll_secret`. Show
+the code and open the link. On that page you check the code matches, type the
+site's password, and confirm once with your passkey. That single confirmation
+covers storing the password, creating the binding, pairing the device and giving
+an agent read access to that one password. The password goes from the page
+straight into your vault (`browser-logins` unless you pick another), so the app
+and the AI never see it.
+
+Meanwhile the app polls:
+
+```bash
+curl -X POST https://api.1claw.co/v1/browser/setup-requests/<request_id>/poll \
+  -H "Content-Type: application/json" \
+  -d '{"poll_secret":"bsp_..."}'
+```
+
+It gets `pending` until you decide. The first poll after approval returns the
+binding, a `bb_` device credential and, unless the request named an existing
+`agent_id`, a new agent's `ocv_` key that can read only that password. Both are
+created at that moment and returned once; a later poll says `delivered`. With
+those two, the app needs no human key: opening a session and collecting a fill
+accept the `bb_` credential on its own.
+
+To add another site from a bridge that is already paired, send the same request
+with the `x-1claw-bridge-credential` header and the existing `agent_id`; the
+device is reused rather than paired again.
+
+Approve only a request you started. Anyone can create one and send you the
+link, which is why the page shows the code, the device name and the address the
+request came from. Requests expire after 15 minutes.
+
 ## Getting started
 
 ```bash
@@ -86,7 +144,7 @@ cd browser-bridge && pnpm install && pnpm build
 node packages/browser-bridge/examples/demo.mjs
 ```
 
-Pair the machine (a human action, behind step-up re-auth):
+To do the same by hand, pair the machine (a human action, behind step-up re-auth):
 
 ```bash
 1claw browser pair laptop --public-key "<bridge public key>"
@@ -115,13 +173,20 @@ curl -X POST https://api.1claw.co/v1/browser/credentials \
     "vault_id": "<vault>",
     "secret_path": "acme/password",
     "login_url": "https://app.acme.example/login",
-    "allowed_hosts": ["app.acme.example"]
+    "allowed_hosts": ["app.acme.example"],
+    "username": "me@acme.example",
+    "selectors": { "username": "#email", "password": "#password" }
   }'
 ```
 
-Hosts are matched **exactly**. A wildcard is refused at creation rather than
-stored, because a stored `*.example.com` would match nothing while looking
-permissive.
+A bare host matches only itself. A leading dot (`.acme.example`) matches that
+host and any subdomain. A `*` is refused at creation rather than stored, because
+a stored `*.example.com` would match nothing while looking permissive.
+
+`username` and `selectors` are optional and not secret. They are returned when
+bindings are listed, and with each fill in the `x-1claw-username` and
+`x-1claw-selectors` headers (base64), so a site works on a second machine
+without a local profile file.
 
 Then point your framework at the bridge:
 
