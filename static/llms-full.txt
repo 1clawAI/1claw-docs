@@ -794,7 +794,10 @@ its own token:
 curl https://api.1claw.co/v1/browser/credentials -H "Authorization: Bearer <agent token>"
 ```
 
-That returns names, login URLs, usernames and selectors, never a password. To
+That returns names, login URLs, usernames and selectors, never a password. Use
+an agent token minted after the site was added: an agent's token covers the
+paths its policies allowed when the token was minted, so an older token does not
+see a site approved since. To
 forget a site, the agent deletes the binding together with its paired bridge
 credential:
 
