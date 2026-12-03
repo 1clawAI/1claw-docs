@@ -10,6 +10,8 @@ sidebar_label: "2026"
 
 ### 2026-12-03 {#2026-12-03}
 
+**Browser Bridge: sites follow the agent, and setup catches mistakes.** A fill grant now includes the binding's `username` and `selectors`, and bridge 0.3.0 uses them (preferring them to an agent-supplied selector), so a site set up once fills on any paired machine without a local profile. An agent can remove a binding it can read with `DELETE /v1/browser/credentials/{id}` when it also presents its paired bridge credential; the stored password stays. The hosted approval page asks for the password twice with a show-password toggle, and when the request names an existing agent limited to certain vaults it offers only those; the vault refuses an approval the agent could not use (another vault, a new vault, or fixed scopes that miss the path) instead of failing at the first sign-in. See [Browser Bridge](/docs/agents/browser-bridge#sites-set-up-once-work-on-every-paired-machine).
+
 **Free plan: 2 vaults and 2 agents.** The Free plan now includes 2 vaults and 2 agents, up from 1 each. Its other limits are unchanged (100 API calls and 10 signatures a month, 10 secrets, 1 automation with 10 runs a month). Organizations created before November 17, 2026 still keep their previous Free limits (3 vaults, 2 agents) until January 1, 2027. See [Billing & Usage](/docs/guides/billing-and-usage).
 
 **x402: the payment offer names the public API host.** The `resource` in a 402's `accepts` entry now always uses the API host you called (`api.1claw.co`, or `api.1claw.xyz`), with `https`. It could show an internal hostname instead, which made clients that compare `resource` with the URL they requested refuse to pay.

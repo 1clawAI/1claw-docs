@@ -327,7 +327,7 @@ To sign an agent in to a website without the agent ever holding the password, us
 2. Tell the user to open `approve_url`, check the code matches `user_code`, type the site password there and confirm with their passkey. You never see that page.
 3. Poll `POST /v1/browser/setup-requests/{request_id}/poll` with `{poll_secret}` every `interval` seconds. The first `approved` answer carries the binding, a `bb_` device credential and an `ocv_` agent key that can read only that password. Both are returned once; store them.
 
-The bridge then opens sessions and collects fills with the `bb_` credential alone, and the agent asks for a fill with its own token. Full guide: https://docs.1claw.co/docs/agents/browser-bridge
+The bridge then opens sessions and collects fills with the `bb_` credential alone, and the agent asks for a fill with its own token. The fill grant carries the binding's username and selectors, so a site set up once works on any paired machine. `GET /v1/browser/credentials` with the agent's token lists every site it can sign in to (never a password); `DELETE /v1/browser/credentials/{id}` with the agent's token plus `x-1claw-bridge-credential` forgets one (the stored password stays). Full guide: https://docs.1claw.co/docs/agents/browser-bridge
 
 ---
 
