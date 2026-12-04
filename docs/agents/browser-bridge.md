@@ -138,6 +138,23 @@ password somewhere the agent can't read (another vault, a vault created now, or
 a path its fixed scopes don't cover). Before, that approval went through and
 the first sign-in failed.
 
+### Several sites at once
+
+An app adding more than one site creates a request for each, then sends you
+one link instead of several:
+
+```
+https://1claw.co/browser-setup/batch?ids=<request_id>,<request_id>
+```
+
+The page lists exactly those requests (up to 20), each with its code, username,
+password (typed twice) and optional authenticator key. You pick one vault for
+all of them, confirm the codes match, and approve with one passkey. The API is
+`POST /v1/browser/setup-requests/approve-batch`: every item is checked first,
+and one that would be refused stops the batch before the confirmation is spent;
+then each is written and reported. Each request's app collects its result by
+polling as usual.
+
 ### Sites that ask for an authenticator code
 
 On the approval page, tick **This site asks for an authenticator code** and
@@ -171,6 +188,12 @@ grant (and, for older bridges, as headers on the collected fill). Bridge 0.3.0
 and later type the username first and use the binding's selectors, preferring
 them to a selector the agent passes. An app does not need to keep its own
 per-site profile.
+
+Username-first sign-in pages (Google, Microsoft, many banks), where the
+password field only appears after "Next", work too: when no password field
+shows after the username, the bridge submits the username and waits for the
+password, on a new page or the same one. If that step lands on a host the
+binding doesn't name, it types nothing and reports an error.
 
 An agent can list every site it can sign in to, wherever it was set up, with
 its own token:
