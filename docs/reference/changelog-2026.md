@@ -12,6 +12,8 @@ sidebar_label: "2026"
 
 **Browser Bridge: your customers approve their own sign-ins.** A Platform API app can ask a customer to approve a site with `POST /v1/platform/connections/{id}/browser/setup-requests`. The customer opens a 1claw.co link, types the password and approves with a passkey created at their first approval and required after it; the platform never sees the password and cannot approve for them after that. Passkey resets wait 72 hours and can be cancelled. See [Browser Bridge sign-in, approved by your customer](/docs/platform-api/overview#browser-bridge-sign-in-approved-by-your-customer).
 
+**Browser Bridge 0.3.3: a form is submitted once.** After pressing Enter, the bridge could also submit the form a second time when the page had not navigated yet, so a login or a one-time code was posted twice; a second code can lock an account. It now submits again only when Enter did not.
+
 **Browser Bridge 0.3.2: `codeFieldShown`.** Fill results report when a one-time-code field is still showing after the fill, so a site that asks for a code with no authenticator key saved is not mistaken for a finished sign-in.
 
 ### 2026-12-03 {#2026-12-03}
