@@ -182,9 +182,26 @@ submits. The fill result says what happened at that step, never the code:
 | `unavailable` | The vault could not make a code (the key is missing or unreadable). |
 
 Every fill result also says whether a one-time-code field is still showing on
-the page it ended on (`codeFieldShown`). With no authenticator key saved, that
-is the site asking for a code the bridge could not type, so the agent knows the
-sign-in did not finish rather than reading a signed-out page.
+the page it ended on (`codeFieldShown`).
+
+### Sites that email or text a code
+
+With no authenticator key saved, a site that asks for a code it sent by email or
+SMS used to end the fill there. From bridge 0.4.0 the fill **pauses** instead:
+
+```json
+{ "status": "code_wanted", "handle": "…", "expiresAt": "…", "attemptsLeft": 3,
+  "leftLoginPage": true, "passwordFieldShown": false }
+```
+
+The agent fetches the code from its inbox and answers with the `submit_code`
+tool (`bridge.submitCode(handle, code)`). The bridge types it on the paused
+page, which is the page the password was typed on and is never opened to the
+agent, submits, and returns the usual `filled` result. A wrong code returns
+`code_wanted` again with a new handle; after three codes, or when the handle
+expires (5 minutes by default, `codeWaitMs`), the paused page is closed. The
+pause happens only on the binding's own hosts; elsewhere the fill returns
+`filled` with `codeFieldShown: true` as before.
 
 This puts both sign-in factors in one place, which is why it is opt-in per
 site. Use it for sites an agent has to sign in to on its own; the alternative
@@ -296,7 +313,27 @@ await chromium.connectOverCDP(bridge.url);
 ```
 
 Stock Puppeteer and Playwright clients work, and so do the agent frameworks
-built on them.
+built on them. Playwright (0.4.0 and later): clicks, `fill` on ordinary inputs,
+`waitForSelector`, `newCDPSession`, and `context.cookies()`, `addCookies()` and
+`clearCookies()`, which are confined to the caller's own browser context.
+Request interception (`page.route`) and response bodies stay refused, for every
+client.
+
+### Behind an authenticating proxy
+
+Chromium's proxy password prompt is answered with a command that could also
+read requests in flight, so the gate refuses it. Give the bridge the proxy
+instead:
+
+```js
+const bridge = await startBridge({
+  // …
+  proxy: { server: "http://proxy.example:8080", username: "u", password: async () => getProxyPassword() },
+});
+```
+
+The bridge runs a small relay on `127.0.0.1` that adds the proxy's credentials
+and points Chromium at it. The agent never sees the prompt or the password.
 
 ## What the gate refuses
 

@@ -823,9 +823,26 @@ submits. The fill result says what happened at that step, never the code:
 | `unavailable` | The vault could not make a code (the key is missing or unreadable). |
 
 Every fill result also says whether a one-time-code field is still showing on
-the page it ended on (`codeFieldShown`). With no authenticator key saved, that
-is the site asking for a code the bridge could not type, so the agent knows the
-sign-in did not finish rather than reading a signed-out page.
+the page it ended on (`codeFieldShown`).
+
+### Sites that email or text a code
+
+With no authenticator key saved, a site that asks for a code it sent by email or
+SMS used to end the fill there. From bridge 0.4.0 the fill **pauses** instead:
+
+```json
+{ "status": "code_wanted", "handle": "…", "expiresAt": "…", "attemptsLeft": 3,
+  "leftLoginPage": true, "passwordFieldShown": false }
+```
+
+The agent fetches the code from its inbox and answers with the `submit_code`
+tool (`bridge.submitCode(handle, code)`). The bridge types it on the paused
+page, which is the page the password was typed on and is never opened to the
+agent, submits, and returns the usual `filled` result. A wrong code returns
+`code_wanted` again with a new handle; after three codes, or when the handle
+expires (5 minutes by default, `codeWaitMs`), the paused page is closed. The
+pause happens only on the binding's own hosts; elsewhere the fill returns
+`filled` with `codeFieldShown: true` as before.
 
 This puts both sign-in factors in one place, which is why it is opt-in per
 site. Use it for sites an agent has to sign in to on its own; the alternative
@@ -937,7 +954,27 @@ await chromium.connectOverCDP(bridge.url);
 ```
 
 Stock Puppeteer and Playwright clients work, and so do the agent frameworks
-built on them.
+built on them. Playwright (0.4.0 and later): clicks, `fill` on ordinary inputs,
+`waitForSelector`, `newCDPSession`, and `context.cookies()`, `addCookies()` and
+`clearCookies()`, which are confined to the caller's own browser context.
+Request interception (`page.route`) and response bodies stay refused, for every
+client.
+
+### Behind an authenticating proxy
+
+Chromium's proxy password prompt is answered with a command that could also
+read requests in flight, so the gate refuses it. Give the bridge the proxy
+instead:
+
+```js
+const bridge = await startBridge({
+  // …
+  proxy: { server: "http://proxy.example:8080", username: "u", password: async () => getProxyPassword() },
+});
+```
+
+The bridge runs a small relay on `127.0.0.1` that adds the proxy's credentials
+and points Chromium at it. The agent never sees the prompt or the password.
 
 ## What the gate refuses
 
@@ -23141,6 +23178,30 @@ sends the customer an email (to the address they were upserted with, or
 `metadata.email` on the connection), so an enrolment they did not make is
 visible to them.
 
+**A second site from a bridge that is already paired.** Send the same request
+with the bridge's `x-1claw-bridge-credential: bb_...` header alongside your
+`plt_` key. `device` can be left out: approval reuses that device, and the poll
+returns no new device credential.
+
+**Team members approving their own sign-ins.** If each person has their own
+connection (upsert them separately), each already gets their own notices and
+passkey. For a shared account, propose a member:
+
+```bash
+curl -X POST https://api.1claw.co/v1/platform/connections/$CONNECTION_ID/browser/approvers \
+  -H "Authorization: Bearer $PLT_KEY" -H "Content-Type: application/json" \
+  -d '{ "approver_ref": "user_42", "email": "jane@acme.com", "display_name": "Jane" }'
+```
+
+The account owner is emailed and must approve with **their** passkey (they need
+one already, from approving a sign-in). The member is then emailed a link to set
+up their own passkey; that link is never returned to you, so you cannot add an
+approver you control. Address a request to them with `"approver_ref": "user_42"`
+in the setup-request body: only their passkey can approve it. `GET
+.../browser/approvers` lists members and their status, `DELETE
+.../browser/approvers/{approver_ref}` removes one, and proposing an existing
+member again (a lost passkey) replaces their passkeys once the owner approves.
+
 **Lost passkey.** `POST /v1/platform/connections/{id}/browser/approver-reset`
 emails the customer a cancel link and takes effect after **72 hours**. Until
 then their old passkey keeps working, and approving with it cancels the reset.
@@ -26881,6 +26942,10 @@ sidebar_label: "2026"
 ### 2026-12-04 {#2026-12-04}
 
 **Browser Bridge: your customers approve their own sign-ins.** A Platform API app can ask a customer to approve a site with `POST /v1/platform/connections/{id}/browser/setup-requests`. The customer opens a 1claw.co link, types the password and approves with a passkey created at their first approval and required after it; the platform never sees the password and cannot approve for them after that. Passkey resets wait 72 hours and can be cancelled. See [Browser Bridge sign-in, approved by your customer](/docs/platform-api/overview#browser-bridge-sign-in-approved-by-your-customer).
+
+**Browser Bridge 0.4.0: emailed codes, proxies and Playwright.** A site that asks for a code it sent by email or SMS now pauses the fill with `status: "code_wanted"`; the agent answers with `submit_code` and the bridge types it on the sealed page. `startBridge({ proxy })` signs in to an authenticating proxy through a local relay. Playwright works fully: clicks, `waitForSelector`, `newCDPSession`, and context cookies confined to the caller's own browser context. Breaking: a fill that ends on a code page with no saved key returns `code_wanted` where 0.3 returned `filled`.
+
+**Team members approve their own sign-ins.** A platform can propose team members on a customer's account (`/v1/platform/connections/{id}/browser/approvers`). The account owner approves each with their passkey, the member sets up their own passkey from an emailed link, and setup requests sent with `approver_ref` are approved only by that member.
 
 **Browser Bridge 0.3.3: a form is submitted once.** After pressing Enter, the bridge could also submit the form a second time when the page had not navigated yet, so a login or a one-time code was posted twice; a second code can lock an account. It now submits again only when Enter did not.
 

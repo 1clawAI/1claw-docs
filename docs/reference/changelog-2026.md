@@ -12,6 +12,10 @@ sidebar_label: "2026"
 
 **Browser Bridge: your customers approve their own sign-ins.** A Platform API app can ask a customer to approve a site with `POST /v1/platform/connections/{id}/browser/setup-requests`. The customer opens a 1claw.co link, types the password and approves with a passkey created at their first approval and required after it; the platform never sees the password and cannot approve for them after that. Passkey resets wait 72 hours and can be cancelled. See [Browser Bridge sign-in, approved by your customer](/docs/platform-api/overview#browser-bridge-sign-in-approved-by-your-customer).
 
+**Browser Bridge 0.4.0: emailed codes, proxies and Playwright.** A site that asks for a code it sent by email or SMS now pauses the fill with `status: "code_wanted"`; the agent answers with `submit_code` and the bridge types it on the sealed page. `startBridge({ proxy })` signs in to an authenticating proxy through a local relay. Playwright works fully: clicks, `waitForSelector`, `newCDPSession`, and context cookies confined to the caller's own browser context. Breaking: a fill that ends on a code page with no saved key returns `code_wanted` where 0.3 returned `filled`.
+
+**Team members approve their own sign-ins.** A platform can propose team members on a customer's account (`/v1/platform/connections/{id}/browser/approvers`). The account owner approves each with their passkey, the member sets up their own passkey from an emailed link, and setup requests sent with `approver_ref` are approved only by that member.
+
 **Browser Bridge 0.3.3: a form is submitted once.** After pressing Enter, the bridge could also submit the form a second time when the page had not navigated yet, so a login or a one-time code was posted twice; a second code can lock an account. It now submits again only when Enter did not.
 
 **Browser Bridge 0.3.2: `codeFieldShown`.** Fill results report when a one-time-code field is still showing after the fill, so a site that asks for a code with no authenticator key saved is not mistaken for a finished sign-in.

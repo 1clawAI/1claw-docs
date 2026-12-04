@@ -768,6 +768,30 @@ sends the customer an email (to the address they were upserted with, or
 `metadata.email` on the connection), so an enrolment they did not make is
 visible to them.
 
+**A second site from a bridge that is already paired.** Send the same request
+with the bridge's `x-1claw-bridge-credential: bb_...` header alongside your
+`plt_` key. `device` can be left out: approval reuses that device, and the poll
+returns no new device credential.
+
+**Team members approving their own sign-ins.** If each person has their own
+connection (upsert them separately), each already gets their own notices and
+passkey. For a shared account, propose a member:
+
+```bash
+curl -X POST https://api.1claw.co/v1/platform/connections/$CONNECTION_ID/browser/approvers \
+  -H "Authorization: Bearer $PLT_KEY" -H "Content-Type: application/json" \
+  -d '{ "approver_ref": "user_42", "email": "jane@acme.com", "display_name": "Jane" }'
+```
+
+The account owner is emailed and must approve with **their** passkey (they need
+one already, from approving a sign-in). The member is then emailed a link to set
+up their own passkey; that link is never returned to you, so you cannot add an
+approver you control. Address a request to them with `"approver_ref": "user_42"`
+in the setup-request body: only their passkey can approve it. `GET
+.../browser/approvers` lists members and their status, `DELETE
+.../browser/approvers/{approver_ref}` removes one, and proposing an existing
+member again (a lost passkey) replaces their passkeys once the owner approves.
+
 **Lost passkey.** `POST /v1/platform/connections/{id}/browser/approver-reset`
 emails the customer a cancel link and takes effect after **72 hours**. Until
 then their old passkey keeps working, and approving with it cancels the reset.
