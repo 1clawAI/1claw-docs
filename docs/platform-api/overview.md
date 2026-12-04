@@ -732,6 +732,47 @@ curl -N "https://api.1claw.co/v1/platform/connections/CONNECTION_ID/otel/stream"
 
 A connection that does not belong to your app is a **404**, not a 403, so the response does not confirm the id exists. Stream slots are counted per app (five), not per connection. SDK: `client.platform.getConnectionOtelSummary()` / `Threats()` / `Topology()` and `connectionOtelStream()` (an async iterator); MCP: `platform_get_connection_otel_{summary,threats,topology}`.
 
+## Browser Bridge sign-in, approved by your customer
+
+Your customers can let your agents sign in to websites for them without you
+ever seeing their passwords, and without needing a 1Claw login of their own.
+
+1. Ask for a site on a connection:
+
+   ```bash
+   curl -X POST https://api.1claw.co/v1/platform/connections/$CONNECTION_ID/browser/setup-requests \
+     -H "Authorization: Bearer $PLT_KEY" -H "Content-Type: application/json" \
+     -d '{
+       "client_name": "Your app",
+       "device": { "label": "worker-1", "public_key_pin": "<bridge public key>" },
+       "site": { "label": "LinkedIn", "login_url": "https://www.linkedin.com/login",
+                 "allowed_hosts": ["www.linkedin.com"], "username": "them@example.com" }
+     }'
+   ```
+
+   The password goes into the connection's vault. Pass `agent_id` (one of the
+   connection's agents) to reuse an agent, or leave it out to have one created.
+
+2. Send the customer the `approve_url`. It opens a page on 1claw.co (top-level,
+   never embedded) showing your app's name, the site and a code. They type the
+   site's password there, and approve with a **passkey**: created on their
+   first approval, required for every one after.
+3. Poll `POST /v1/browser/setup-requests/{request_id}/poll` with the
+   `poll_secret`, exactly as for a [hosted setup](/docs/agents/browser-bridge#hosted-setup-no-api-key),
+   to collect the device credential and agent key.
+
+What this guarantees: you never see the password, and after a customer's first
+approval you cannot approve for them. What it does not: you hand out the very
+first link, so the first approval is trust on first use. Passkey enrolment
+sends the customer an email (to the address they were upserted with, or
+`metadata.email` on the connection), so an enrolment they did not make is
+visible to them.
+
+**Lost passkey.** `POST /v1/platform/connections/{id}/browser/approver-reset`
+emails the customer a cancel link and takes effect after **72 hours**. Until
+then their old passkey keeps working, and approving with it cancels the reset.
+After that, their next approval enrols a new passkey.
+
 ## Content inspection (REST)
 
 MCP `inspect_content` parity for platform backends:

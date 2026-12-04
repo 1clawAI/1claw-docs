@@ -138,6 +138,12 @@ password somewhere the agent can't read (another vault, a vault created now, or
 a path its fixed scopes don't cover). Before, that approval went through and
 the first sign-in failed.
 
+### Approval by a platform's customers
+
+A platform built on the Platform API can ask its own customers to approve a
+site, with a passkey and no 1Claw login. See
+[Browser Bridge sign-in, approved by your customer](/docs/platform-api/overview#browser-bridge-sign-in-approved-by-your-customer).
+
 ### Several sites at once
 
 An app adding more than one site creates a request for each, then sends you
@@ -174,6 +180,11 @@ submits. The fill result says what happened at that step, never the code:
 | `not_asked` | No code field appeared; the site let you in without one. |
 | `off_binding_host` | The next page was on a host the binding doesn't name, so nothing was typed. |
 | `unavailable` | The vault could not make a code (the key is missing or unreadable). |
+
+Every fill result also says whether a one-time-code field is still showing on
+the page it ended on (`codeFieldShown`). With no authenticator key saved, that
+is the site asking for a code the bridge could not type, so the agent knows the
+sign-in did not finish rather than reading a signed-out page.
 
 This puts both sign-in factors in one place, which is why it is opt-in per
 site. Use it for sites an agent has to sign in to on its own; the alternative

@@ -8,6 +8,12 @@ sidebar_label: "2026"
 
 ### 2026-12 (latest)
 
+### 2026-12-04 {#2026-12-04}
+
+**Browser Bridge: your customers approve their own sign-ins.** A Platform API app can ask a customer to approve a site with `POST /v1/platform/connections/{id}/browser/setup-requests`. The customer opens a 1claw.co link, types the password and approves with a passkey created at their first approval and required after it; the platform never sees the password and cannot approve for them after that. Passkey resets wait 72 hours and can be cancelled. See [Browser Bridge sign-in, approved by your customer](/docs/platform-api/overview#browser-bridge-sign-in-approved-by-your-customer).
+
+**Browser Bridge 0.3.2: `codeFieldShown`.** Fill results report when a one-time-code field is still showing after the fill, so a site that asks for a code with no authenticator key saved is not mistaken for a finished sign-in.
+
 ### 2026-12-03 {#2026-12-03}
 
 **Browser Bridge: approve several sites with one passkey.** `POST /v1/browser/setup-requests/approve-batch` approves up to 20 named setup requests with one step-up confirmation, and the page `1claw.co/browser-setup/batch?ids=…` lets you review and approve them together. Every item is checked before the confirmation is spent; one that would be refused stops the batch and is named by its code. See [Several sites at once](/docs/agents/browser-bridge#several-sites-at-once).
