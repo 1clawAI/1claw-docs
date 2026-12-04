@@ -18213,7 +18213,7 @@ TypeScript integration for Hermes Agent — MCP-based secret fetching, Shroud LL
 | | |
 |---|---|
 | **Website** | [hermes-agent.nousresearch.com](https://hermes-agent.nousresearch.com/) |
-| **GitHub** | [1clawAI/1claw-hermes](https://github.com/1clawAI/1claw-hermes) |
+| **GitHub** | [1clawAI/1claw-hermes-typescript](https://github.com/1clawAI/1claw-hermes-typescript) |
 
 ---
 
