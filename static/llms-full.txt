@@ -779,6 +779,32 @@ password somewhere the agent can't read (another vault, a vault created now, or
 a path its fixed scopes don't cover). Before, that approval went through and
 the first sign-in failed.
 
+### Sites that ask for an authenticator code
+
+On the approval page, tick **This site asks for an authenticator code** and
+paste the site's setup key (the base32 key shown under "can't scan the code?",
+or an `otpauth://` link). It is stored next to the password at
+`<secret_path>-totp`, and the agent is given read access to both.
+
+At fill time the vault computes the current 6-digit code and sends only the
+digits, with the password (`x-1claw-totp`); the key never leaves the vault.
+After submitting the password, the bridge (0.3.1 and later) follows the sign-in
+to the code page, but only on the binding's own hosts, types the code and
+submits. The fill result says what happened at that step, never the code:
+
+| `secondFactor` | Meaning |
+| --- | --- |
+| `typed` | The code was typed on a page on the binding's hosts. |
+| `not_asked` | No code field appeared; the site let you in without one. |
+| `off_binding_host` | The next page was on a host the binding doesn't name, so nothing was typed. |
+| `unavailable` | The vault could not make a code (the key is missing or unreadable). |
+
+This puts both sign-in factors in one place, which is why it is opt-in per
+site. Use it for sites an agent has to sign in to on its own; the alternative
+is usually an automation script holding both itself. A binding created by hand
+takes `totp_secret_path` (a secret in the same vault) and an optional
+`selectors.totp` for the code field.
+
 ### Sites set up once work on every paired machine
 
 The username and form selectors stored with a binding come back with each fill
@@ -26774,6 +26800,8 @@ sidebar_label: "2026"
 ### 2026-12 (latest)
 
 ### 2026-12-03 {#2026-12-03}
+
+**Browser Bridge: authenticator codes.** A binding can hold a site's authenticator (TOTP) key, opted into on the hosted approval page or set with `totp_secret_path` on `POST /v1/browser/credentials`. The vault computes the current code at fill time and sends only the digits with the password (`x-1claw-totp`); the key never leaves the vault. Bridge 0.3.1 follows the sign-in to the code page on the binding's own hosts, types the code, and reports `secondFactor` (`typed`, `not_asked`, `off_binding_host` or `unavailable`) in the fill result. Fill results also gain `leftLoginPage` and `passwordFieldShown`, refusals from the vault arrive as a typed `VaultCallError` with the HTTP status and error type, and Puppeteer's `waitForSelector` now works through the bridge. See [Sites that ask for an authenticator code](/docs/agents/browser-bridge#sites-that-ask-for-an-authenticator-code).
 
 **Browser Bridge: sites follow the agent, and setup catches mistakes.** A fill grant now includes the binding's `username` and `selectors`, and bridge 0.3.0 uses them (preferring them to an agent-supplied selector), so a site set up once fills on any paired machine without a local profile. An agent can remove a binding it can read with `DELETE /v1/browser/credentials/{id}` when it also presents its paired bridge credential; the stored password stays. The hosted approval page asks for the password twice with a show-password toggle, and when the request names an existing agent limited to certain vaults it offers only those; the vault refuses an approval the agent could not use (another vault, a new vault, or fixed scopes that miss the path) instead of failing at the first sign-in. See [Browser Bridge](/docs/agents/browser-bridge#sites-set-up-once-work-on-every-paired-machine).
 

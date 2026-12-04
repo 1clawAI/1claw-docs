@@ -138,6 +138,32 @@ password somewhere the agent can't read (another vault, a vault created now, or
 a path its fixed scopes don't cover). Before, that approval went through and
 the first sign-in failed.
 
+### Sites that ask for an authenticator code
+
+On the approval page, tick **This site asks for an authenticator code** and
+paste the site's setup key (the base32 key shown under "can't scan the code?",
+or an `otpauth://` link). It is stored next to the password at
+`<secret_path>-totp`, and the agent is given read access to both.
+
+At fill time the vault computes the current 6-digit code and sends only the
+digits, with the password (`x-1claw-totp`); the key never leaves the vault.
+After submitting the password, the bridge (0.3.1 and later) follows the sign-in
+to the code page, but only on the binding's own hosts, types the code and
+submits. The fill result says what happened at that step, never the code:
+
+| `secondFactor` | Meaning |
+| --- | --- |
+| `typed` | The code was typed on a page on the binding's hosts. |
+| `not_asked` | No code field appeared; the site let you in without one. |
+| `off_binding_host` | The next page was on a host the binding doesn't name, so nothing was typed. |
+| `unavailable` | The vault could not make a code (the key is missing or unreadable). |
+
+This puts both sign-in factors in one place, which is why it is opt-in per
+site. Use it for sites an agent has to sign in to on its own; the alternative
+is usually an automation script holding both itself. A binding created by hand
+takes `totp_secret_path` (a secret in the same vault) and an optional
+`selectors.totp` for the code field.
+
 ### Sites set up once work on every paired machine
 
 The username and form selectors stored with a binding come back with each fill
