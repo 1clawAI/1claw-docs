@@ -1,6 +1,6 @@
 ---
 title: Changelog 2026
-description: 1claw product and API changelog for 2026 releases.
+description: "1claw product and API release notes for 2026, newest first: Browser Bridge, Environment Variables, Cedar and OPA enforcement v2, billing quotas and more."
 sidebar_label: "2026"
 ---
 

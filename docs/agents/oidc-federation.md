@@ -1,6 +1,6 @@
 ---
 title: OIDC federation — use 1claw as an IdP for Anthropic WIF
-description: Mint short-lived OIDC JWTs from 1claw and exchange them for upstream tokens (Anthropic Workload Identity Federation, GCP STS, AWS STS) with no static API keys on the relying party.
+description: "Use 1claw as an OIDC issuer: mint short-lived RS256 JWTs and exchange them for Anthropic Workload Identity Federation tokens, with no static API keys."
 ---
 
 # OIDC federation — Anthropic Workload Identity Federation (WIF)

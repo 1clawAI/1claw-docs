@@ -1,6 +1,6 @@
 ---
 title: MCP Security
-description: Security model, best practices, and threat mitigations for the 1claw MCP server.
+description: "Security model for the 1claw MCP server: secret values are never logged or cached, how credentials are handled, and best practices against threats."
 sidebar_position: 3
 ---
 

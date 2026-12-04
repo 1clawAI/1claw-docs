@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting the Intents API
-description: The 403 that is not a tier problem, the two EIP-712 shape mistakes, and why JSON.stringify throws on your amount. Every cause here has been hit by a real integration.
+description: "Fix common Intents API errors: the 403 from a token minted before intents_api_enabled was set, two EIP-712 shape mistakes, and BigInt amounts in JSON."
 keywords: [Intents API, 403, intents_api_enabled, EIP-712, EIP712Domain, eip712_domain_allowlist, BigInt, troubleshooting]
 sidebar_position: 6
 ---

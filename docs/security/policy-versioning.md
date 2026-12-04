@@ -1,3 +1,7 @@
+---
+description: "Policy schema versions in 1Claw: v1 field matching with tx_conditions, v2 expressions evaluated at signing time, and how the two combine on one policy."
+---
+
 # Policy Schema Versioning
 
 ## Overview

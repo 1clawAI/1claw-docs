@@ -1,6 +1,6 @@
 ---
 title: SDKs overview
-description: Official SDKs for TypeScript, Python, and Go; curl and fetch examples work with any language.
+description: "Official 1Claw SDKs for TypeScript, Python and Go, plus the elizaOS plugin: which to pick, how each handles agent JWT exchange, and curl for the rest."
 sidebar_position: 0
 ---
 

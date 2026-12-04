@@ -1,6 +1,6 @@
 ---
 title: Email Notifications
-description: 1Claw sends transactional emails for important account events via Resend.
+description: The transactional emails 1Claw sends for account and security events, such as welcome, secret shared and password changed, and who receives each one.
 sidebar_position: 9
 ---
 

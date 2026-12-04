@@ -1,6 +1,6 @@
 ---
 title: Wallet Access Policies
-description: Role-based treasury wallet permissions for users, agents, and role tags — create, list, and revoke grants.
+description: Grant users, agents and role tags permission to send, swap, view balances, export or sign with treasury wallets, and create, list and revoke those grants.
 sidebar_position: 17
 ---
 

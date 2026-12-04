@@ -1,6 +1,6 @@
 ---
 title: Rotate a secret
-description: Rotate a secret to a new server-generated value or manually create a new version with PUT.
+description: Rotate a secret to a new server-generated value with POST secret-rotate, or write a new version yourself with PUT. Previous versions stay in the history.
 sidebar_position: 4
 ---
 

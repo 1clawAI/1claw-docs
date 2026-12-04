@@ -1,6 +1,6 @@
 ---
 title: Key custody
-description: Who can sign with a 1Claw wallet key, what "custodial" means here, the sanctions screen every custody model sits behind, and 2-of-3 self-custody wallets you can recover without 1Claw.
+description: "Who can sign with a 1Claw wallet key: the server, client_tss and client_multisig custody labels, the sanctions screen, and recoverable 2-of-3 wallets."
 sidebar_label: Key custody
 ---
 

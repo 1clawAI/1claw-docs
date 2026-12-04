@@ -1,6 +1,6 @@
 ---
 title: Quickstart for humans
-description: Log in with email and password, create a vault, store a secret, and read it back using the Human API.
+description: Exchange email and password for a JWT, create a vault, then store a secret and read it back with the 1claw Human API. Also shows the faster CLI path.
 sidebar_position: 0
 ---
 

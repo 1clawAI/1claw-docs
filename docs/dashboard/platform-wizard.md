@@ -1,6 +1,6 @@
 ---
 title: Platform wizard
-description: Step-by-step dashboard flow to create a platform app, bootstrap template, and first connected user.
+description: The dashboard Platform wizard walks you through creating a platform app, a bootstrap template and your first connected user with a claim URL.
 sidebar_position: 5
 ---
 

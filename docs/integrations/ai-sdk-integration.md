@@ -1,6 +1,6 @@
 ---
 title: "Vercel AI SDK and OpenAI Agents SDK"
-description: Wire 1claw as a tool provider for AI agents built with the Vercel AI SDK or OpenAI Agents SDK. Secure signing, vault access, and secret management for LLM-powered agents.
+description: Register 1claw operations as tools in the Vercel AI SDK or OpenAI Agents SDK, so agents fetch secrets, sign transactions and manage vaults without keys.
 sidebar_position: 60
 ---
 

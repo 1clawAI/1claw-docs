@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: Common issues when using the API, SDK, CLI, or MCP — and how to fix them.
+description: Fixes for common problems with the 1claw API, SDK, CLI and MCP server, from connection errors and wrong base URLs to SDK calls that return null on a 403.
 sidebar_position: 12
 ---
 

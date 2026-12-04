@@ -1,6 +1,6 @@
 ---
 title: Payment Cards
-description: Order prepaid and gift cards for agents via x402, with human-in-the-loop approval and PCI-conscious reveal.
+description: Agents order prepaid and gift cards paid in USDC on Base through x402. Orders need human approval by default, and only humans can reveal the card details.
 sidebar_position: 5
 ---
 

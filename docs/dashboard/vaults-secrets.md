@@ -1,6 +1,6 @@
 ---
 title: Vaults & secrets
-description: Manage vaults, store secrets, configure policies, CMEK, and MPC from the 1Claw dashboard.
+description: "Manage vaults and secrets in the 1Claw dashboard: create vaults, reveal and rotate secret versions, write access policies, and configure CMEK and MPC."
 sidebar_position: 1
 ---
 

@@ -1,3 +1,7 @@
+---
+description: "The 1Claw security overview: threat model and trust boundaries, verifiable TEE attestation, the audit hash chain, envelope encryption and compliance."
+---
+
 # 1Claw Security Overview
 
 **Version:** 0.2  

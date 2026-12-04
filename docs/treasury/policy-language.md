@@ -1,6 +1,6 @@
 ---
 title: Policy language
-description: Reference for 1claw policies — four layers, evaluation order, TransactionContext fields, Cedar resource attributes, OPA input.transaction, consensus JSON, time_window, and deep calldata inspection.
+description: "Reference for 1claw signing policies: the four layers and their order, TransactionContext fields, Cedar attributes, OPA input and consensus JSON."
 keywords: [policy language, Cedar, OPA, tx_conditions, TransactionContext, consensus, deep_inspect, match_mode, time_window]
 ---
 

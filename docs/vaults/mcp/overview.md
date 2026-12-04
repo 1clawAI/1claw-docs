@@ -1,6 +1,6 @@
 ---
 title: MCP Server Overview
-description: The 1claw MCP server gives AI agents secure, just-in-time access to secrets via the Model Context Protocol. Available as a hosted service or local stdio process.
+description: The 1claw MCP server gives AI agents just-in-time access to vault secrets over the Model Context Protocol, as a hosted service or a local stdio process.
 keywords: [MCP, Model Context Protocol, Claude Desktop, Cursor, agent secrets]
 sidebar_position: 0
 ---

@@ -1,6 +1,6 @@
 ---
 title: Integrations overview
-description: Connect 1Claw to LangChain, CrewAI, MCP clients, agent frameworks, and migrate from wallet/key providers.
+description: "Index of 1Claw integrations: official LangChain, CrewAI, MCP, GitHub Action and CLI packages, agent frameworks, and migrating from wallet providers."
 sidebar_position: 0
 ---
 

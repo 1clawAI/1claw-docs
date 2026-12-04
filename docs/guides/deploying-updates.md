@@ -1,6 +1,6 @@
 ---
 title: Deploying Updates
-description: How to deploy updates to each component of the 1claw stack — vault API, dashboard, docs, and MCP server.
+description: "How each part of the 1claw stack deploys: auto-deploy on push to main for the vault API, MCP server, dashboard and docs, and how to deploy manually."
 sidebar_position: 6
 ---
 

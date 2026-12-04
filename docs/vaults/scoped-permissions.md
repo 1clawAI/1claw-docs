@@ -1,6 +1,6 @@
 ---
 title: Scoped permissions
-description: Use path patterns and principal_type in policies to grant minimal read or write access to specific secrets.
+description: "Grant the smallest access that works: use path patterns, read, write and use permissions, and principal_type in policies to scope access to secrets."
 sidebar_position: 2
 ---
 

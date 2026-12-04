@@ -1,6 +1,6 @@
 ---
 title: Policy cookbooks
-description: Ready-to-paste Cedar, tx_conditions, and consensus examples for USDC caps, selector allowlists, EIP-712 Permit deny, decode_failed fail-closed, business hours, N-of-M, Solana, and Bitcoin.
+description: "Ready-to-paste Cedar, tx_conditions and consensus policies: USDC caps, selector allowlists, EIP-712 Permit deny, business hours, N-of-M, Solana, Bitcoin."
 keywords: [policy examples, Cedar, tx_conditions, consensus, USDC, Permit, Solana]
 ---
 

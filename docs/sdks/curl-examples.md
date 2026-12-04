@@ -1,6 +1,6 @@
 ---
 title: curl examples
-description: Example curl commands for 1claw auth, vaults, secrets, and agents; works with any environment that has curl.
+description: "Copy-paste curl commands for the 1claw API: get human and agent JWTs, create a vault and secret, self-enroll an agent, list secrets and create a policy."
 sidebar_position: 3
 ---
 

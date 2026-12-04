@@ -1,6 +1,6 @@
 ---
 title: Sharing Secrets
-description: Share secrets with teammates or external collaborators by email, even if they don't have an account yet.
+description: Share one secret with a user, an agent or an outside collaborator by email, even without an account. Shares are time-limited, access-counted and revocable.
 sidebar_position: 4
 ---
 

@@ -2,7 +2,7 @@
 
 ---
 title: Audit log (agents)
-description: Agents can query audit events with GET /v1/audit/events; same endpoint as humans, scoped to the org.
+description: Query your organization's audit events as an agent with GET /v1/audit/events, filtering by resource, actor, action and time. Secret values never appear.
 sidebar_position: 4
 ---
 
@@ -641,7 +641,7 @@ await client.agents.revokeBankrKey(agentId, leaseId);
 
 ---
 title: Browser Bridge
-description: Let an agent log into a website without ever giving it the password.
+description: "The Browser Bridge lets an agent log into a website without holding the password: the agent drives the browser and a separate process types the credential."
 ---
 
 # Browser Bridge
@@ -1011,7 +1011,7 @@ authorises no fills.
 
 ---
 title: Messaging Channels
-description: Connect agents to Telegram, WhatsApp, and Discord for bi-directional messaging.
+description: "Connect 1Claw agents to Telegram, WhatsApp and Discord: create a channel, verify webhooks, auto-respond through Shroud and limit who can message the agent."
 sidebar_position: 45
 ---
 
@@ -1188,7 +1188,7 @@ POST /v1/webhooks/{platform}/{webhook_path}
 ---
 sidebar_label: "Agent Communication — chat & channels"
 title: "Agent Communication — Chat & Channels"
-description: "Chat with agents from the dashboard and connect them to Telegram, WhatsApp, and Discord."
+description: "Two ways to talk to your agents: dashboard chat with streamed responses through Shroud, or external channels on Telegram, WhatsApp and Discord."
 ---
 
 # Agent Communication
@@ -2457,7 +2457,7 @@ See [Intents API — Guardrails](/docs/agents/intents/guardrails) for transactio
 
 ---
 title: Crypto Transaction Proxy (moved)
-description: The Crypto Transaction Proxy was renamed to the Intents API. This page redirects to the current guide.
+description: The Crypto Transaction Proxy is now called the Intents API. This page points to the current guide for agent setup, transaction signing and guardrails.
 sidebar_position: 3
 ---
 
@@ -3182,7 +3182,7 @@ Enable on the agent: `1claw agent update <id> --execution-intents true --executi
 
 ---
 title: Multi-Chain Signing
-description: Server-custody signing for Ethereum, Bitcoin, Solana, XRP, Cardano, and Tron. Provision keys, sign transactions, and broadcast — the private key is never returned to the agent.
+description: "Server-custody signing for Ethereum, Bitcoin, Solana, XRP, Cardano and Tron: provision keys, then sign and broadcast transactions without exposing the key."
 sidebar_position: 14
 ---
 
@@ -4893,7 +4893,7 @@ See the [Admin API reference](/docs/reference/api-reference#admin) for update an
 
 ---
 title: Troubleshooting the Intents API
-description: The 403 that is not a tier problem, the two EIP-712 shape mistakes, and why JSON.stringify throws on your amount. Every cause here has been hit by a real integration.
+description: "Fix common Intents API errors: the 403 from a token minted before intents_api_enabled was set, two EIP-712 shape mistakes, and BigInt amounts in JSON."
 keywords: [Intents API, 403, intents_api_enabled, EIP-712, EIP712Domain, eip712_domain_allowlist, BigInt, troubleshooting]
 sidebar_position: 6
 ---
@@ -5222,7 +5222,7 @@ The agent detail page shows a **Memory** card with:
 
 ---
 title: OIDC federation — use 1claw as an IdP for Anthropic WIF
-description: Mint short-lived OIDC JWTs from 1claw and exchange them for upstream tokens (Anthropic Workload Identity Federation, GCP STS, AWS STS) with no static API keys on the relying party.
+description: "Use 1claw as an OIDC issuer: mint short-lived RS256 JWTs and exchange them for Anthropic Workload Identity Federation tokens, with no static API keys."
 ---
 
 # OIDC federation — Anthropic Workload Identity Federation (WIF)
@@ -5474,7 +5474,7 @@ See [Multi-chain signing](/docs/agents/intents/multi-chain-signing).
 
 ---
 title: Peer memory
-description: A shared model of one person across the agents serving them — with the limits that makes necessary.
+description: Peer memory gives agents serving one person a shared model of them. Only agents on the observer list can read or write it, and an empty list means none.
 sidebar_position: 48
 ---
 
@@ -6612,7 +6612,7 @@ Set up alerts for:
 
 ---
 title: IDE & tool setup (Shroud proxy)
-description: Point Cursor, Claude Code, Codex, OpenCode, OpenClaude, Goose, Gemini CLI, VS Code Copilot, and other OpenAI-, Anthropic-, or Google-compatible tools at a local 1Claw CLI proxy so traffic goes through Shroud with the right headers.
+description: Route Cursor, Claude Code, Codex, Gemini CLI, VS Code Copilot and other editors through Shroud with an sk-shroud-v1 router key or the local 1claw proxy.
 sidebar_label: IDEs & Shroud (1claw proxy)
 sidebar_position: 1
 tags: [shroud, cli, cursor, ide]
@@ -8427,7 +8427,7 @@ confirm", where `A7` is a different, low-risk approval you have never seen.
 
 ---
 title: "Trust signals"
-description: Public trust badges, reviews and reports on listed agents — and the limits that keep them from being gamed.
+description: "Public trust badges, reviews and reports on agent directory listings: one review and one report per person, human reviewers only, and what stays private."
 sidebar_position: 14
 ---
 
@@ -8510,7 +8510,7 @@ worse than no flag at all.
 
 ---
 title: Automations
-description: Schedule, webhook-trigger, and event-drive agent workflows with cron, HTTP callbacks, and lifecycle events.
+description: Run agent workflows on a cron schedule, from webhooks or on vault and agent lifecycle events. Covers the create contract, step types and workflow_spec.
 sidebar_label: "Automations — cron, webhooks, AI workflows"
 sidebar_position: 20
 ---
@@ -9141,7 +9141,7 @@ Navigate to **Automations** in the sidebar to:
 
 ---
 title: Payment Cards
-description: Order prepaid and gift cards for agents via x402, with human-in-the-loop approval and PCI-conscious reveal.
+description: Agents order prepaid and gift cards paid in USDC on Base through x402. Orders need human approval by default, and only humans can reveal the card details.
 sidebar_position: 5
 ---
 
@@ -9345,7 +9345,7 @@ Humans need long-lived sessions or API keys for dashboards and automation; agent
 
 ---
 title: Licensing
-description: What parts of 1claw are open source (MIT) and what is proprietary.
+description: Which parts of 1claw are open source under MIT (SDK, MCP server, CLI, OpenAPI spec) and which are proprietary services you access through 1claw.co.
 sidebar_position: 6
 ---
 
@@ -9390,7 +9390,7 @@ The Vault API source code is in the [1claw monorepo](https://github.com/1clawAI/
 
 ---
 title: Parts of 1claw
-description: Three products (Vault, Shroud, Intents) and the ways to use them — Dashboard, API, MCP, CLI, SDK.
+description: "The three 1claw products, Vault, Shroud and Intents, and the ways to use them: the Dashboard, the Vault API, the MCP server, the CLI and the SDKs."
 sidebar_position: 4
 ---
 
@@ -9630,7 +9630,7 @@ Humans need to **create** vaults, **store** and **rotate** secrets, **register**
 
 ---
 title: Agents & policies
-description: Register agents, configure Shroud, Intents, guardrails, delegations, and policies from the dashboard.
+description: "Manage agents in the 1Claw dashboard: register agents, configure Shroud and Intents, set transaction guardrails, signing keys, delegations and policies."
 sidebar_position: 2
 ---
 
@@ -9939,7 +9939,7 @@ Use the **dashboard** for setup, policy editing, one-time key reveals, and visua
 
 ---
 title: Platform wizard
-description: Step-by-step dashboard flow to create a platform app, bootstrap template, and first connected user.
+description: The dashboard Platform wizard walks you through creating a platform app, a bootstrap template and your first connected user with a claim URL.
 sidebar_position: 5
 ---
 
@@ -9979,7 +9979,7 @@ See also: [Platform API overview](/docs/platform-api/overview), [Multi-tenant bo
 
 ---
 title: Settings & billing
-description: Account settings, MFA, passkeys, team, API keys, and billing in the 1Claw dashboard.
+description: Dashboard settings for your account, TOTP MFA, passkeys, DPoP enforcement, personal API keys and team, plus billing, usage meters and prepaid credits.
 sidebar_position: 4
 ---
 
@@ -10035,7 +10035,7 @@ See also: [Dashboard overview](/docs/dashboard/overview), [Two-factor auth](/doc
 
 ---
 title: Treasury & cards
-description: Treasury wallets, Safe multisigs, proposals, payment cards, and embedded wallets in the dashboard.
+description: "The dashboard Treasury page: create multi-chain wallets, send, swap and receive funds, deploy Safe multisigs, handle access requests and payment cards."
 sidebar_position: 3
 ---
 
@@ -10091,7 +10091,7 @@ See also: [Treasury overview](/docs/treasury/overview), [Cards overview](/docs/c
 
 ---
 title: Vaults & secrets
-description: Manage vaults, store secrets, configure policies, CMEK, and MPC from the 1Claw dashboard.
+description: "Manage vaults and secrets in the 1Claw dashboard: create vaults, reveal and rotate secret versions, write access policies, and configure CMEK and MPC."
 sidebar_position: 1
 ---
 
@@ -10440,7 +10440,7 @@ The TypeScript SDK supports an `AuditSink` plugin interface for forwarding audit
 
 ---
 title: Billing & Usage
-description: Subscription tiers, usage tracking, prepaid credits, x402 micropayments, and how to monitor your consumption.
+description: 1claw subscription tiers and limits, how usage is tracked, prepaid credits, x402 on-chain payment for overages, and how to monitor your consumption.
 sidebar_position: 5
 ---
 
@@ -11140,7 +11140,7 @@ offline apply.
 
 ---
 title: Deploying Updates
-description: How to deploy updates to each component of the 1claw stack — vault API, dashboard, docs, and MCP server.
+description: "How each part of the 1claw stack deploys: auto-deploy on push to main for the vault API, MCP server, dashboard and docs, and how to deploy manually."
 sidebar_position: 6
 ---
 
@@ -11277,7 +11277,7 @@ This is intentional — infrastructure changes should be reviewed before applyin
 
 ---
 title: Email Notifications
-description: 1Claw sends transactional emails for important account events via Resend.
+description: The transactional emails 1Claw sends for account and security events, such as welcome, secret shared and password changed, and who receives each one.
 sidebar_position: 9
 ---
 
@@ -11529,7 +11529,7 @@ Business/Enterprise orgs can configure Shamir-split org KEKs for multi-HSM custo
 
 ---
 title: Embedded Wallet Authentication
-description: Email OTP, social login, passkeys, and Sign in with 1Claw OAuth for embedded wallet end-users.
+description: Authenticate embedded wallet users with email OTP, social login, passkeys or Sign in with 1Claw OAuth, with treasury wallets provisioned on first login.
 sidebar_position: 3
 ---
 
@@ -11768,7 +11768,7 @@ Pass `platform_app_id` on Email OTP send/verify to associate the session with yo
 
 ---
 title: Fiat On and Off Ramps
-description: Coinbase Onramp and MoonPay widget integration for embedded wallet buy and sell flows.
+description: Let embedded wallet users buy and sell crypto through Coinbase Onramp and MoonPay widgets, with the user's treasury wallet pre-filled as the destination.
 sidebar_position: 9
 ---
 
@@ -11894,7 +11894,7 @@ Check partner docs for geographic availability.
 
 ---
 title: Getting Started with Embedded Wallets
-description: Register a platform app, obtain a plt_ API key, bootstrap users from templates, and complete the claim flow.
+description: "Set up your first embedded wallet: register your origin for CORS, create a platform app and plt_ API key, bootstrap users from a template, then claim."
 sidebar_position: 2
 ---
 
@@ -15224,7 +15224,7 @@ Any client that supports MCP over HTTP or stdio can connect:
 
 ---
 title: Troubleshooting
-description: Common issues when using the API, SDK, CLI, or MCP — and how to fix them.
+description: Fixes for common problems with the 1claw API, SDK, CLI and MCP server, from connection errors and wrong base URLs to SDK calls that return null on a 403.
 sidebar_position: 12
 ---
 
@@ -15334,7 +15334,7 @@ For a full list of error codes and response shapes, see [Error codes](/docs/refe
 
 ---
 title: x402 Micropayments
-description: Pay for API overages on-chain with the x402 protocol. End-to-end flow for agents using Base USDC.
+description: "Pay for 1claw API overages on-chain with x402: read the 402 Payment Required response, pay in USDC on Base, and retry the request with an X-PAYMENT header."
 sidebar_position: 6
 ---
 
@@ -15489,7 +15489,7 @@ See [Billing & Usage](/docs/guides/billing-and-usage) for subscription tiers, pr
 
 ---
 title: Agent discovery & machine-readable metadata
-description: OIDC, MCP, auth.md, x402, and ARD endpoints for AI agents and agent-readiness scanners on 1claw.co.
+description: "Machine-readable discovery endpoints on 1claw.co and api.1claw.co for AI agents: OIDC and OAuth metadata, JWKS, the MCP server card, auth.md, x402 and ARD."
 sidebar_position: 5
 ---
 
@@ -15913,7 +15913,7 @@ The MCP path is almost always the fastest. If your framework supports MCP tool s
 
 ---
 title: Add an agent template
-description: Contribute a framework template to the public 1clawAI/agent-templates repository for use with 1claw spawn.
+description: "Contribute a framework template to the public 1clawAI/agent-templates repo: fork it, build a template that passes CI and make it available in 1claw spawn."
 sidebar_position: 12
 ---
 
@@ -16142,7 +16142,7 @@ See [CONTRIBUTING.md](https://github.com/1clawAI/agent-templates/blob/main/CONTR
 
 ---
 title: "Vercel AI SDK and OpenAI Agents SDK"
-description: Wire 1claw as a tool provider for AI agents built with the Vercel AI SDK or OpenAI Agents SDK. Secure signing, vault access, and secret management for LLM-powered agents.
+description: Register 1claw operations as tools in the Vercel AI SDK or OpenAI Agents SDK, so agents fetch secrets, sign transactions and manage vaults without keys.
 sidebar_position: 60
 ---
 
@@ -18087,7 +18087,7 @@ This is useful when you want agents to operate smart accounts without holding na
 
 ---
 title: CrewAI integration
-description: Official 1claw-crewai-tools package for vault secrets, memory, signing, and automations in CrewAI crews.
+description: The 1claw-crewai-tools package gives CrewAI agents vault secrets, memory, transaction signing and automations through one client and get_all_tools().
 sidebar_position: 2
 ---
 
@@ -18552,7 +18552,7 @@ After bootstrap, load secrets from `.env.elizaos` or paste values into your char
 
 ---
 title: "Fireblocks integration"
-description: Position 1claw alongside Fireblocks for institutional custody. Use Fireblocks for cold storage and 1claw for agent-native hot signing, vault operations, and AI workflows.
+description: "How 1claw complements Fireblocks: keep institutional custody and cold storage in Fireblocks, and use 1claw for agent hot signing and AI workflows."
 sidebar_position: 64
 ---
 
@@ -19043,7 +19043,7 @@ const tx = await agent.agents.submitTransaction(agentId, {
 
 ---
 title: "MCP for AI coding tools"
-description: Connect any AI coding tool (Cursor, Claude Desktop, VS Code Copilot, Windsurf, Claude Code) to 1claw via MCP for agent-driven secret management and transactions.
+description: "Configure the 1claw MCP server in Cursor, Claude Desktop, Claude Code, VS Code Copilot and Windsurf: per-client setup, security practices and advanced use."
 sidebar_position: 59
 ---
 
@@ -20025,6 +20025,10 @@ See the [Treasury guide](/docs/treasury/overview) for the full flow.
 
 ## Migrate From Turnkey to 1Claw
 
+---
+description: "Migrate from Turnkey to 1Claw: compare custody labels, then bring signing under one policy engine and audit log that also covers secrets and LLM traffic."
+---
+
 # Migrate From Turnkey to 1Claw
 
 ## Why Whole-Agent Governance Matters
@@ -20651,7 +20655,7 @@ The 1claw skill teaches your agent how to call 1Claw's MCP tools (e.g. `list_sec
 
 ---
 title: Integrations overview
-description: Connect 1Claw to LangChain, CrewAI, MCP clients, agent frameworks, and migrate from wallet/key providers.
+description: "Index of 1Claw integrations: official LangChain, CrewAI, MCP, GitHub Action and CLI packages, agent frameworks, and migrating from wallet providers."
 sidebar_position: 0
 ---
 
@@ -22125,7 +22129,7 @@ The Platform section in the dashboard provides:
 
 ---
 title: OAuth Connected Accounts
-description: Connect AI agents to external services via OAuth — Google, GitHub, Slack, Discord, and more.
+description: Connect agents to Google, GitHub, Slack, Discord and more with human-approved OAuth flows, so agents call external APIs without seeing the credentials.
 sidebar_position: 35
 ---
 
@@ -24570,7 +24574,7 @@ The human sees the share in their **Inbound** shares in the dashboard and accept
 
 ---
 title: Quickstart for humans
-description: Log in with email and password, create a vault, store a secret, and read it back using the Human API.
+description: Exchange email and password for a JWT, create a vault, then store a secret and read it back with the 1claw Human API. Also shows the faster CLI path.
 sidebar_position: 0
 ---
 
@@ -24853,7 +24857,7 @@ Returns `{ "secrets": [ ... ] }` with id, path, type, version, metadata, created
 
 ---
 title: Quickstart
-description: Get started with 1Claw in minutes — CLI setup, human and agent flows, and integration paths.
+description: "Get started with 1Claw in minutes: run npx @1claw/cli setup to create a vault, agent and policy and configure MCP, then follow the human and agent flows."
 keywords: [1claw quickstart, CLI setup, agent onboarding, vault tutorial]
 slug: /quickstart
 ---
@@ -26030,7 +26034,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' | \
 
 ---
 title: API reference
-description: Complete list of all v1 API endpoints for the 1claw vault, grouped by domain.
+description: Index of every v1 endpoint in the 1claw vault API, grouped by domain, with base URLs and auth. The @1claw/openapi-spec package holds the canonical schemas.
 sidebar_position: 0
 ---
 
@@ -26866,7 +26870,7 @@ Human-controlled inter-agent delegation authorization.
 
 ---
 title: Changelog 2026
-description: 1claw product and API changelog for 2026 releases.
+description: "1claw product and API release notes for 2026, newest first: Browser Bridge, Environment Variables, Cedar and OPA enforcement v2, billing quotas and more."
 sidebar_label: "2026"
 ---
 
@@ -29842,7 +29846,7 @@ First-class per-key environment variables on vaults, bringing Vercel-style env m
 
 ---
 title: Changelog
-description: Product and API changelog for 1claw.
+description: "The 1claw product and API changelog: release notes by year, where to find detailed history on GitHub, and the stability promise for the /v1 API."
 sidebar_position: 3
 ---
 
@@ -29943,7 +29947,7 @@ For **422**, the response body includes `simulation_id`, `simulation_status`, an
 
 ---
 title: Glossary
-description: Definitions of terms used in 1claw — vaults, secrets, policies, agents, and billing.
+description: Definitions of terms used across the 1claw API, dashboard, SDK and CLI, including agents, ocv_ and 1ck_ API keys, vaults, secrets, policies and billing.
 sidebar_position: 4
 ---
 
@@ -30314,7 +30318,7 @@ If the model is not allowed for that provider, Shroud returns an error indicatin
 
 ---
 title: Risk Engine
-description: Real-time threat detection for human and agent authentication — geo-velocity, baseline drift, honeytoken canaries, DPoP token binding, and Continuous Access Evaluation.
+description: How the 1Claw Risk Engine scores every login in real time with geo-velocity, baseline drift and honeytoken detectors, plus DPoP and session revocation.
 sidebar_label: Risk Engine
 sidebar_position: 5
 tags: [security, risk-engine, dpop, honeytokens, cae]
@@ -30522,7 +30526,7 @@ The Risk Engine requires no configuration to activate — it runs automatically 
 
 ---
 title: Runtime Hosting
-description: Expose Cloud Runtimes to the internet with public URLs, slug-based routing, and inbound authentication.
+description: "Give a Cloud Runtime a public URL at {slug}.run.1claw.co: how slug routing, cold starts and inbound authentication work, and what happens on stop."
 sidebar_label: "Hosting — public URLs for agent runtimes"
 sidebar_position: 21
 ---
@@ -30762,7 +30766,7 @@ Your agent is now live at `https://fastapi-agent.run.1claw.co/chat`.
 
 ---
 title: Cloud Runtimes
-description: Deploy AI agents in managed containers with lifecycle management, hosting, and auto-stop.
+description: "Run AI agents in managed containers with Cloud Runtimes: templates, compute presets, start, stop and idle timeout, public URLs, logs and the sidecar."
 sidebar_label: "Cloud Runtimes — managed containers for agents"
 ---
 
@@ -31189,7 +31193,7 @@ Cloud Runtimes require Pro or higher — `POST /v1/runtimes` returns 403 `upgrad
 
 ---
 title: curl examples
-description: Example curl commands for 1claw auth, vaults, secrets, and agents; works with any environment that has curl.
+description: "Copy-paste curl commands for the 1claw API: get human and agent JWTs, create a vault and secret, self-enroll an agent, list secrets and create a policy."
 sidebar_position: 3
 ---
 
@@ -31286,7 +31290,7 @@ curl -s -X POST "https://api.1claw.co/v1/vaults/$VAULT_ID/policies" \
 
 ---
 title: Go SDK
-description: Official Go SDK for the 1claw Vault API — secrets management, agent auth, transaction signing, and more.
+description: "The official Go SDK for the 1Claw Vault API: install it, exchange agent keys for auto-refreshed JWTs, and make typed calls for vaults, secrets and signing."
 sidebar_position: 3
 ---
 
@@ -31736,7 +31740,7 @@ The dashboard uses **fetch** and **TanStack Query** with the same base URL and J
 
 ---
 title: SDKs overview
-description: Official SDKs for TypeScript, Python, and Go; curl and fetch examples work with any language.
+description: "Official 1Claw SDKs for TypeScript, Python and Go, plus the elizaOS plugin: which to pick, how each handles agent JWT exchange, and curl for the rest."
 sidebar_position: 0
 ---
 
@@ -32284,7 +32288,7 @@ Events before **`2026-08-21T00:00:00Z`** used a separate Rust-side timestamp in 
 
 ---
 title: Compliance
-description: 1claw supports compliance efforts through HSM-backed encryption, access control, audit logging, GDPR data export, and revocation; use the audit log and policies to demonstrate control.
+description: "How 1claw supports compliance: HSM-backed envelope encryption, policy-based access control, audit logging with SIEM export, revocation and GDPR export."
 sidebar_position: 3
 ---
 
@@ -32319,7 +32323,7 @@ Contact **ops@1claw.co** for current SOC 2 status and attestation letters.
 
 ---
 title: Key custody
-description: Who can sign with a 1Claw wallet key, what "custodial" means here, the sanctions screen every custody model sits behind, and 2-of-3 self-custody wallets you can recover without 1Claw.
+description: "Who can sign with a 1Claw wallet key: the server, client_tss and client_multisig custody labels, the sanctions screen, and recoverable 2-of-3 wallets."
 sidebar_label: Key custody
 ---
 
@@ -32545,7 +32549,7 @@ See [Key hierarchy](/docs/security/key-hierarchy) and [HSM architecture](/docs/c
 
 ---
 title: Human Factor Auth (HFA)
-description: Step-up authentication for treasury wallet send, swap, and export — password, passkey, or passkey-only modes.
+description: Human Factor Auth adds a step-up check before treasury wallet send, swap and export. Covers policy resolution and the password and passkey modes.
 sidebar_position: 6
 ---
 
@@ -32692,6 +32696,10 @@ All KMS requests include CRC32C checksums. The API verifies response checksums a
 ---
 
 ## Policy Schema Versioning
+
+---
+description: "Policy schema versions in 1Claw: v1 field matching with tx_conditions, v2 expressions evaluated at signing time, and how the two combine on one policy."
+---
 
 # Policy Schema Versioning
 
@@ -32846,6 +32854,10 @@ This matches `signing_key.export`, `signing_key.import`, `signing_key.rotate`, `
 
 ## 1Claw Security Overview
 
+---
+description: "The 1Claw security overview: threat model and trust boundaries, verifiable TEE attestation, the audit hash chain, envelope encryption and compliance."
+---
+
 # 1Claw Security Overview
 
 **Version:** 0.2  
@@ -32997,6 +33009,10 @@ This is **envelope encryption with Shamir-split KEKs/DEKs**. It is not Turnkey-s
 ---
 
 ## Trust Model Comparison: 1Claw vs Signing-Only Infrastructure
+
+---
+description: "How 1Claw differs from signing-only infrastructure: one policy and audit plane over secrets, LLM traffic, runtimes and signing, and how to verify it."
+---
 
 # Trust Model Comparison: 1Claw vs Signing-Only Infrastructure
 
@@ -33163,7 +33179,7 @@ Contact ops@1claw.co for current compliance attestation status.
 
 ---
 title: Two-factor authentication
-description: "TOTP-based two-factor authentication protects human logins with an authenticator app and recovery codes."
+description: "Turn on TOTP two-factor authentication for 1Claw logins: set up an authenticator app, use recovery codes, add passkey MFA or disable it. Free on all plans."
 sidebar_position: 5
 ---
 
@@ -33283,6 +33299,10 @@ Optional per-user setting `require_passkey_for_vaults` (managed via `GET/PATCH /
 ---
 
 ## 1Claw Security Architecture Whitepaper
+
+---
+description: "The 1Claw security architecture whitepaper: threat model, key hierarchy, TEE attestation, audit log integrity, policy engine, custody and LLM security."
+---
 
 # 1Claw Security Architecture Whitepaper
 
@@ -33661,7 +33681,7 @@ See [Trust model](/docs/concepts/trust-model) for a short summary.
 
 ---
 title: Sharing Secrets
-description: Share secrets with teammates or external collaborators by email, even if they don't have an account yet.
+description: Share one secret with a user, an agent or an outside collaborator by email, even without an account. Shares are time-limited, access-counted and revocable.
 sidebar_position: 4
 ---
 
@@ -34678,7 +34698,7 @@ curl -X POST https://api.1claw.co/v1/webhooks \
 
 ---
 title: Embedded Wallets — 2-Minute Quickstart
-description: Add crypto wallets to your app in under 2 minutes with email login.
+description: "Add crypto wallets to your app in about two minutes: email OTP login, the React widget, spend policies and Sign in with 1Claw. No seed phrases needed."
 sidebar_position: 16
 ---
 
@@ -35556,7 +35576,7 @@ await client.pendingApprovals.approve(id, { decision: "approve", payload_hash })
 
 ---
 title: Policy cookbooks
-description: Ready-to-paste Cedar, tx_conditions, and consensus examples for USDC caps, selector allowlists, EIP-712 Permit deny, decode_failed fail-closed, business hours, N-of-M, Solana, and Bitcoin.
+description: "Ready-to-paste Cedar, tx_conditions and consensus policies: USDC caps, selector allowlists, EIP-712 Permit deny, business hours, N-of-M, Solana, Bitcoin."
 keywords: [policy examples, Cedar, tx_conditions, consensus, USDC, Permit, Solana]
 ---
 
@@ -35693,7 +35713,7 @@ Use built-in `to_address_in` (populated from the constructed output address):
 
 ---
 title: Policy language
-description: Reference for 1claw policies — four layers, evaluation order, TransactionContext fields, Cedar resource attributes, OPA input.transaction, consensus JSON, time_window, and deep calldata inspection.
+description: "Reference for 1claw signing policies: the four layers and their order, TransactionContext fields, Cedar attributes, OPA input and consensus JSON."
 keywords: [policy language, Cedar, OPA, tx_conditions, TransactionContext, consensus, deep_inspect, match_mode, time_window]
 ---
 
@@ -36512,7 +36532,7 @@ Violations return **403** with a descriptive `detail` message. Sends and swaps a
 
 ---
 title: Wallet Access Policies
-description: Role-based treasury wallet permissions for users, agents, and role tags — create, list, and revoke grants.
+description: Grant users, agents and role tags permission to send, swap, view balances, export or sign with treasury wallets, and create, list and revoke those grants.
 sidebar_position: 17
 ---
 
@@ -37570,7 +37590,7 @@ api_key = resp.data["api_key"]  # shown once
 
 ---
 title: List agents
-description: List all agents in your org with GET /v1/agents.
+description: List every agent in your organization with GET /v1/agents. Returns agent metadata only, never API keys. Includes curl, TypeScript and Python examples.
 sidebar_position: 1
 ---
 
@@ -37646,7 +37666,7 @@ for a in agents.data["agents"]:
 
 ---
 title: Register an agent
-description: Create an agent identity and receive an API key using POST /v1/agents; the key is shown only once.
+description: Register an agent with POST /v1/agents to get its ocv_ API key, shown only once, plus the Ed25519 signing and P-256 ECDH keypairs created with it.
 sidebar_position: 0
 ---
 
@@ -37795,7 +37815,7 @@ This enforcement means the agent can never exfiltrate raw signing keys — it ca
 
 ---
 title: Authentication
-description: Get a JWT for the Human API using email/password, Google id_token, or a personal API key (Bearer token).
+description: Get a JWT for the 1claw Human API by exchanging an email and password, a Google id_token or a personal 1ck_ API key, then send it as a Bearer token.
 sidebar_position: 1
 ---
 
@@ -38343,7 +38363,7 @@ client.policies.create(
 
 ---
 title: List policies (grants)
-description: List all policies for a vault with GET /v1/vaults/{vault_id}/policies.
+description: List the access policies (grants) on a vault with GET /v1/vaults/{vault_id}/policies, and update a policy's permissions, conditions or expiry with PUT.
 sidebar_position: 2
 ---
 
@@ -38822,7 +38842,7 @@ Treat the `value` field as highly sensitive; do not log or persist it unnecessar
 
 ---
 title: Rotate a secret
-description: Rotate a secret to a new server-generated value or manually create a new version with PUT.
+description: Rotate a secret to a new server-generated value with POST secret-rotate, or write a new version yourself with PUT. Previous versions stay in the history.
 sidebar_position: 4
 ---
 
@@ -39080,7 +39100,7 @@ To self-host a narrower server, build the split packages from the same tree: `np
 
 ---
 title: MCP Server Overview
-description: The 1claw MCP server gives AI agents secure, just-in-time access to secrets via the Model Context Protocol. Available as a hosted service or local stdio process.
+description: The 1claw MCP server gives AI agents just-in-time access to vault secrets over the Model Context Protocol, as a hosted service or a local stdio process.
 keywords: [MCP, Model Context Protocol, Claude Desktop, Cursor, agent secrets]
 sidebar_position: 0
 ---
@@ -39232,7 +39252,7 @@ The table below is a sample; see the [Tool Reference](/docs/vaults/mcp/tools) fo
 
 ---
 title: MCP Security
-description: Security model, best practices, and threat mitigations for the 1claw MCP server.
+description: "Security model for the 1claw MCP server: secret values are never logged or cached, how credentials are handled, and best practices against threats."
 sidebar_position: 3
 ---
 
@@ -41146,7 +41166,7 @@ The Shamir implementation uses **GF(256)** arithmetic with a configurable thresh
 
 ---
 title: Vaults overview
-description: Store secrets in HSM-backed vaults with envelope encryption, policies, rotation, CMEK, MPC, and sharing.
+description: Store secrets in HSM-backed vaults with envelope encryption, then add access policies, rotation, CMEK, MPC and sharing. What a 1Claw vault does.
 sidebar_position: 0
 ---
 
@@ -41231,7 +41251,7 @@ Returns a new API key; the old one stops working. Use this to invalidate a leake
 
 ---
 title: Rotating secrets
-description: Rotate via PUT, server-side generation, version history, disabling old versions, and agent API key rotation.
+description: Rotate vault secrets by writing a new version with PUT or generating one server-side, view version history, disable old versions and rotate agent keys.
 sidebar_position: 1
 ---
 
@@ -41881,7 +41901,7 @@ Combine with your database user rotation script to complete the workflow.
 
 ---
 title: Scoped permissions
-description: Use path patterns and principal_type in policies to grant minimal read or write access to specific secrets.
+description: "Grant the smallest access that works: use path patterns, read, write and use permissions, and principal_type in policies to scope access to secrets."
 sidebar_position: 2
 ---
 

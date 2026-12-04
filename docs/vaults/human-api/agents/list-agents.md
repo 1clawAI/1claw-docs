@@ -1,6 +1,6 @@
 ---
 title: List agents
-description: List all agents in your org with GET /v1/agents.
+description: List every agent in your organization with GET /v1/agents. Returns agent metadata only, never API keys. Includes curl, TypeScript and Python examples.
 sidebar_position: 1
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: Automations
-description: Schedule, webhook-trigger, and event-drive agent workflows with cron, HTTP callbacks, and lifecycle events.
+description: Run agent workflows on a cron schedule, from webhooks or on vault and agent lifecycle events. Covers the create contract, step types and workflow_spec.
 sidebar_label: "Automations — cron, webhooks, AI workflows"
 sidebar_position: 20
 ---

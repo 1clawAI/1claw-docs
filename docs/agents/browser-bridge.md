@@ -1,6 +1,6 @@
 ---
 title: Browser Bridge
-description: Let an agent log into a website without ever giving it the password.
+description: "The Browser Bridge lets an agent log into a website without holding the password: the agent drives the browser and a separate process types the credential."
 ---
 
 # Browser Bridge

@@ -1,6 +1,6 @@
 ---
 title: Rotating secrets
-description: Rotate via PUT, server-side generation, version history, disabling old versions, and agent API key rotation.
+description: Rotate vault secrets by writing a new version with PUT or generating one server-side, view version history, disable old versions and rotate agent keys.
 sidebar_position: 1
 ---
 

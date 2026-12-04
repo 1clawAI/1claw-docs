@@ -1,6 +1,6 @@
 ---
 title: Agents & policies
-description: Register agents, configure Shroud, Intents, guardrails, delegations, and policies from the dashboard.
+description: "Manage agents in the 1Claw dashboard: register agents, configure Shroud and Intents, set transaction guardrails, signing keys, delegations and policies."
 sidebar_position: 2
 ---
 

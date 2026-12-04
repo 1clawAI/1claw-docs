@@ -1,6 +1,6 @@
 ---
 title: "Trust signals"
-description: Public trust badges, reviews and reports on listed agents — and the limits that keep them from being gamed.
+description: "Public trust badges, reviews and reports on agent directory listings: one review and one report per person, human reviewers only, and what stays private."
 sidebar_position: 14
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: API reference
-description: Complete list of all v1 API endpoints for the 1claw vault, grouped by domain.
+description: Index of every v1 endpoint in the 1claw vault API, grouped by domain, with base URLs and auth. The @1claw/openapi-spec package holds the canonical schemas.
 sidebar_position: 0
 ---
 

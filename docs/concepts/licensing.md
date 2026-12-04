@@ -1,6 +1,6 @@
 ---
 title: Licensing
-description: What parts of 1claw are open source (MIT) and what is proprietary.
+description: Which parts of 1claw are open source under MIT (SDK, MCP server, CLI, OpenAPI spec) and which are proprietary services you access through 1claw.co.
 sidebar_position: 6
 ---
 

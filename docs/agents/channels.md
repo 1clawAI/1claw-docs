@@ -1,6 +1,6 @@
 ---
 title: Messaging Channels
-description: Connect agents to Telegram, WhatsApp, and Discord for bi-directional messaging.
+description: "Connect 1Claw agents to Telegram, WhatsApp and Discord: create a channel, verify webhooks, auto-respond through Shroud and limit who can message the agent."
 sidebar_position: 45
 ---
 

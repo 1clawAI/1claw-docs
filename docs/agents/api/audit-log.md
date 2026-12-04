@@ -1,6 +1,6 @@
 ---
 title: Audit log (agents)
-description: Agents can query audit events with GET /v1/audit/events; same endpoint as humans, scoped to the org.
+description: Query your organization's audit events as an agent with GET /v1/audit/events, filtering by resource, actor, action and time. Secret values never appear.
 sidebar_position: 4
 ---
 

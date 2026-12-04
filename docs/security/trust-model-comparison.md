@@ -1,3 +1,7 @@
+---
+description: "How 1Claw differs from signing-only infrastructure: one policy and audit plane over secrets, LLM traffic, runtimes and signing, and how to verify it."
+---
+
 # Trust Model Comparison: 1Claw vs Signing-Only Infrastructure
 
 ## The Governance Difference

@@ -1,6 +1,6 @@
 ---
 title: Go SDK
-description: Official Go SDK for the 1claw Vault API — secrets management, agent auth, transaction signing, and more.
+description: "The official Go SDK for the 1Claw Vault API: install it, exchange agent keys for auto-refreshed JWTs, and make typed calls for vaults, secrets and signing."
 sidebar_position: 3
 ---
 

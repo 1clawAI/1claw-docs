@@ -1,6 +1,6 @@
 ---
 title: Settings & billing
-description: Account settings, MFA, passkeys, team, API keys, and billing in the 1Claw dashboard.
+description: Dashboard settings for your account, TOTP MFA, passkeys, DPoP enforcement, personal API keys and team, plus billing, usage meters and prepaid credits.
 sidebar_position: 4
 ---
 

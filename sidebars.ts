@@ -264,7 +264,7 @@ const sidebars: SidebarsConfig = {
             link: {
                 type: "generated-index",
                 title: "Guides",
-                description: "Cross-cutting workflows: setup, billing, compliance, troubleshooting.",
+                description: "Cross-cutting 1Claw guides: setup by client, billing and usage, x402, audit and compliance, environment variables, embedded wallets and troubleshooting.",
                 slug: "/category/guides",
             },
             collapsed: true,
@@ -345,6 +345,7 @@ const sidebars: SidebarsConfig = {
                         "integrations/claude-code",
                         "integrations/agent-templates",
                         "integrations/ecosystem",
+                        "integrations/muse",
                     ],
                 },
                 {

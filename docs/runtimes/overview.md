@@ -1,6 +1,6 @@
 ---
 title: Cloud Runtimes
-description: Deploy AI agents in managed containers with lifecycle management, hosting, and auto-stop.
+description: "Run AI agents in managed containers with Cloud Runtimes: templates, compute presets, start, stop and idle timeout, public URLs, logs and the sidecar."
 sidebar_label: "Cloud Runtimes — managed containers for agents"
 ---
 

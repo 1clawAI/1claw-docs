@@ -1,6 +1,6 @@
 ---
 title: Quickstart
-description: Get started with 1Claw in minutes — CLI setup, human and agent flows, and integration paths.
+description: "Get started with 1Claw in minutes: run npx @1claw/cli setup to create a vault, agent and policy and configure MCP, then follow the human and agent flows."
 keywords: [1claw quickstart, CLI setup, agent onboarding, vault tutorial]
 slug: /quickstart
 ---

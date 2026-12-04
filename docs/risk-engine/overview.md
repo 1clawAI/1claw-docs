@@ -1,6 +1,6 @@
 ---
 title: Risk Engine
-description: Real-time threat detection for human and agent authentication — geo-velocity, baseline drift, honeytoken canaries, DPoP token binding, and Continuous Access Evaluation.
+description: How the 1Claw Risk Engine scores every login in real time with geo-velocity, baseline drift and honeytoken detectors, plus DPoP and session revocation.
 sidebar_label: Risk Engine
 sidebar_position: 5
 tags: [security, risk-engine, dpop, honeytokens, cae]

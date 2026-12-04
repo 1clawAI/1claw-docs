@@ -1,6 +1,6 @@
 ---
 title: Register an agent
-description: Create an agent identity and receive an API key using POST /v1/agents; the key is shown only once.
+description: Register an agent with POST /v1/agents to get its ocv_ API key, shown only once, plus the Ed25519 signing and P-256 ECDH keypairs created with it.
 sidebar_position: 0
 ---
 

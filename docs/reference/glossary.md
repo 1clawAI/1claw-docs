@@ -1,6 +1,6 @@
 ---
 title: Glossary
-description: Definitions of terms used in 1claw — vaults, secrets, policies, agents, and billing.
+description: Definitions of terms used across the 1claw API, dashboard, SDK and CLI, including agents, ocv_ and 1ck_ API keys, vaults, secrets, policies and billing.
 sidebar_position: 4
 ---
 

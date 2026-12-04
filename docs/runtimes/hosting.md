@@ -1,6 +1,6 @@
 ---
 title: Runtime Hosting
-description: Expose Cloud Runtimes to the internet with public URLs, slug-based routing, and inbound authentication.
+description: "Give a Cloud Runtime a public URL at {slug}.run.1claw.co: how slug routing, cold starts and inbound authentication work, and what happens on stop."
 sidebar_label: "Hosting — public URLs for agent runtimes"
 sidebar_position: 21
 ---

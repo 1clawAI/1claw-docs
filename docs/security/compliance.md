@@ -1,6 +1,6 @@
 ---
 title: Compliance
-description: 1claw supports compliance efforts through HSM-backed encryption, access control, audit logging, GDPR data export, and revocation; use the audit log and policies to demonstrate control.
+description: "How 1claw supports compliance: HSM-backed envelope encryption, policy-based access control, audit logging with SIEM export, revocation and GDPR export."
 sidebar_position: 3
 ---
 

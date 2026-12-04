@@ -1,6 +1,6 @@
 ---
 title: Embedded Wallets — 2-Minute Quickstart
-description: Add crypto wallets to your app in under 2 minutes with email login.
+description: "Add crypto wallets to your app in about two minutes: email OTP login, the React widget, spend policies and Sign in with 1Claw. No seed phrases needed."
 sidebar_position: 16
 ---
 

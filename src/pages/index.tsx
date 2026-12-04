@@ -10,7 +10,7 @@ export default function Home(): React.ReactElement {
     return (
         <Layout
             title="1claw Docs — Cloud HSM Secrets Manager for Humans & AI Agents"
-            description="1claw is a cloud HSM secrets manager that lets humans grant AI agents scoped, audited, revocable access to secrets. Documentation for the Human API, Agent API, MCP server, and SDKs."
+            description="1Claw is a cloud HSM secrets manager for AI agents. Docs for the Human API, Agent API, MCP server and SDKs, with scoped, audited, revocable access."
         >
             <main className="container margin-vert--xl">
                 <div className="row">

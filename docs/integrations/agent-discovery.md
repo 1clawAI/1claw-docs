@@ -1,6 +1,6 @@
 ---
 title: Agent discovery & machine-readable metadata
-description: OIDC, MCP, auth.md, x402, and ARD endpoints for AI agents and agent-readiness scanners on 1claw.co.
+description: "Machine-readable discovery endpoints on 1claw.co and api.1claw.co for AI agents: OIDC and OAuth metadata, JWKS, the MCP server card, auth.md, x402 and ARD."
 sidebar_position: 5
 ---
 

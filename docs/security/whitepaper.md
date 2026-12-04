@@ -1,3 +1,7 @@
+---
+description: "The 1Claw security architecture whitepaper: threat model, key hierarchy, TEE attestation, audit log integrity, policy engine, custody and LLM security."
+---
+
 # 1Claw Security Architecture Whitepaper
 
 **Version:** 1.1  

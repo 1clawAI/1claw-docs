@@ -1,6 +1,6 @@
 ---
 title: "Fireblocks integration"
-description: Position 1claw alongside Fireblocks for institutional custody. Use Fireblocks for cold storage and 1claw for agent-native hot signing, vault operations, and AI workflows.
+description: "How 1claw complements Fireblocks: keep institutional custody and cold storage in Fireblocks, and use 1claw for agent hot signing and AI workflows."
 sidebar_position: 64
 ---
 

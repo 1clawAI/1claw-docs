@@ -1,6 +1,6 @@
 ---
 title: Billing & Usage
-description: Subscription tiers, usage tracking, prepaid credits, x402 micropayments, and how to monitor your consumption.
+description: 1claw subscription tiers and limits, how usage is tracked, prepaid credits, x402 on-chain payment for overages, and how to monitor your consumption.
 sidebar_position: 5
 ---
 

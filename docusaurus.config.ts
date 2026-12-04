@@ -51,7 +51,7 @@ const config: Config = {
                 sitemap: {
                     changefreq: "weekly",
                     priority: 0.5,
-                    ignorePatterns: ["/tags/**"],
+                    ignorePatterns: ["/tags/**", "/search"],
                 },
                 gtag: {
                     trackingID: "G-333VRQ54M7",
@@ -231,7 +231,7 @@ const config: Config = {
         sitemap: {
             changefreq: "weekly",
             priority: 0.5,
-            ignorePatterns: ["/tags/**"],
+            ignorePatterns: ["/tags/**", "/search"],
             lastmod: "date",
         },
     } satisfies Preset.ThemeConfig,

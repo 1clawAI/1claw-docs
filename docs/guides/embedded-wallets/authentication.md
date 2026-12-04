@@ -1,6 +1,6 @@
 ---
 title: Embedded Wallet Authentication
-description: Email OTP, social login, passkeys, and Sign in with 1Claw OAuth for embedded wallet end-users.
+description: Authenticate embedded wallet users with email OTP, social login, passkeys or Sign in with 1Claw OAuth, with treasury wallets provisioned on first login.
 sidebar_position: 3
 ---
 

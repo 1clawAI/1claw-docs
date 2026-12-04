@@ -1,6 +1,6 @@
 ---
 title: Peer memory
-description: A shared model of one person across the agents serving them — with the limits that makes necessary.
+description: Peer memory gives agents serving one person a shared model of them. Only agents on the observer list can read or write it, and an empty list means none.
 sidebar_position: 48
 ---
 

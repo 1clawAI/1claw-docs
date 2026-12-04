@@ -1,6 +1,6 @@
 ---
 title: Add an agent template
-description: Contribute a framework template to the public 1clawAI/agent-templates repository for use with 1claw spawn.
+description: "Contribute a framework template to the public 1clawAI/agent-templates repo: fork it, build a template that passes CI and make it available in 1claw spawn."
 sidebar_position: 12
 ---
 

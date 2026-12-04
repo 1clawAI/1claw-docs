@@ -1,6 +1,6 @@
 ---
 title: IDE & tool setup (Shroud proxy)
-description: Point Cursor, Claude Code, Codex, OpenCode, OpenClaude, Goose, Gemini CLI, VS Code Copilot, and other OpenAI-, Anthropic-, or Google-compatible tools at a local 1Claw CLI proxy so traffic goes through Shroud with the right headers.
+description: Route Cursor, Claude Code, Codex, Gemini CLI, VS Code Copilot and other editors through Shroud with an sk-shroud-v1 router key or the local 1claw proxy.
 sidebar_label: IDEs & Shroud (1claw proxy)
 sidebar_position: 1
 tags: [shroud, cli, cursor, ide]

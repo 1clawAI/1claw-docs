@@ -1,6 +1,6 @@
 ---
 title: Changelog
-description: Product and API changelog for 1claw.
+description: "The 1claw product and API changelog: release notes by year, where to find detailed history on GitHub, and the stability promise for the /v1 API."
 sidebar_position: 3
 ---
 

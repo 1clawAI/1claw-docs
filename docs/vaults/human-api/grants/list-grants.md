@@ -1,6 +1,6 @@
 ---
 title: List policies (grants)
-description: List all policies for a vault with GET /v1/vaults/{vault_id}/policies.
+description: List the access policies (grants) on a vault with GET /v1/vaults/{vault_id}/policies, and update a policy's permissions, conditions or expiry with PUT.
 sidebar_position: 2
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: Human Factor Auth (HFA)
-description: Step-up authentication for treasury wallet send, swap, and export — password, passkey, or passkey-only modes.
+description: Human Factor Auth adds a step-up check before treasury wallet send, swap and export. Covers policy resolution and the password and passkey modes.
 sidebar_position: 6
 ---
 

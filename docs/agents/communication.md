@@ -1,7 +1,7 @@
 ---
 sidebar_label: "Agent Communication — chat & channels"
 title: "Agent Communication — Chat & Channels"
-description: "Chat with agents from the dashboard and connect them to Telegram, WhatsApp, and Discord."
+description: "Two ways to talk to your agents: dashboard chat with streamed responses through Shroud, or external channels on Telegram, WhatsApp and Discord."
 ---
 
 # Agent Communication

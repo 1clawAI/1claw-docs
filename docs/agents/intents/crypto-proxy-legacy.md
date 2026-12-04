@@ -1,6 +1,6 @@
 ---
 title: Crypto Transaction Proxy (moved)
-description: The Crypto Transaction Proxy was renamed to the Intents API. This page redirects to the current guide.
+description: The Crypto Transaction Proxy is now called the Intents API. This page points to the current guide for agent setup, transaction signing and guardrails.
 sidebar_position: 3
 ---
 

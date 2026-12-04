@@ -1,6 +1,6 @@
 ---
 title: Fiat On and Off Ramps
-description: Coinbase Onramp and MoonPay widget integration for embedded wallet buy and sell flows.
+description: Let embedded wallet users buy and sell crypto through Coinbase Onramp and MoonPay widgets, with the user's treasury wallet pre-filled as the destination.
 sidebar_position: 9
 ---
 

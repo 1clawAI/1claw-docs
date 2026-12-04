@@ -1,6 +1,6 @@
 ---
 title: Two-factor authentication
-description: "TOTP-based two-factor authentication protects human logins with an authenticator app and recovery codes."
+description: "Turn on TOTP two-factor authentication for 1Claw logins: set up an authenticator app, use recovery codes, add passkey MFA or disable it. Free on all plans."
 sidebar_position: 5
 ---
 

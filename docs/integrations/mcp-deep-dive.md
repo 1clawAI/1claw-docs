@@ -1,6 +1,6 @@
 ---
 title: "MCP for AI coding tools"
-description: Connect any AI coding tool (Cursor, Claude Desktop, VS Code Copilot, Windsurf, Claude Code) to 1claw via MCP for agent-driven secret management and transactions.
+description: "Configure the 1claw MCP server in Cursor, Claude Desktop, Claude Code, VS Code Copilot and Windsurf: per-client setup, security practices and advanced use."
 sidebar_position: 59
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: Getting Started with Embedded Wallets
-description: Register a platform app, obtain a plt_ API key, bootstrap users from templates, and complete the claim flow.
+description: "Set up your first embedded wallet: register your origin for CORS, create a platform app and plt_ API key, bootstrap users from a template, then claim."
 sidebar_position: 2
 ---
 

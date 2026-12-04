@@ -1,6 +1,6 @@
 ---
 title: CrewAI integration
-description: Official 1claw-crewai-tools package for vault secrets, memory, signing, and automations in CrewAI crews.
+description: The 1claw-crewai-tools package gives CrewAI agents vault secrets, memory, transaction signing and automations through one client and get_all_tools().
 sidebar_position: 2
 ---
 

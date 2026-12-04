@@ -1,6 +1,6 @@
 ---
 title: Multi-Chain Signing
-description: Server-custody signing for Ethereum, Bitcoin, Solana, XRP, Cardano, and Tron. Provision keys, sign transactions, and broadcast — the private key is never returned to the agent.
+description: "Server-custody signing for Ethereum, Bitcoin, Solana, XRP, Cardano and Tron: provision keys, then sign and broadcast transactions without exposing the key."
 sidebar_position: 14
 ---
 

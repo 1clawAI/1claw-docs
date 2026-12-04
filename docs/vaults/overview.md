@@ -1,6 +1,6 @@
 ---
 title: Vaults overview
-description: Store secrets in HSM-backed vaults with envelope encryption, policies, rotation, CMEK, MPC, and sharing.
+description: Store secrets in HSM-backed vaults with envelope encryption, then add access policies, rotation, CMEK, MPC and sharing. What a 1Claw vault does.
 sidebar_position: 0
 ---
 

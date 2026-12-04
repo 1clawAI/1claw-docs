@@ -1,6 +1,6 @@
 ---
 title: Parts of 1claw
-description: Three products (Vault, Shroud, Intents) and the ways to use them — Dashboard, API, MCP, CLI, SDK.
+description: "The three 1claw products, Vault, Shroud and Intents, and the ways to use them: the Dashboard, the Vault API, the MCP server, the CLI and the SDKs."
 sidebar_position: 4
 ---
 

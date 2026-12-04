@@ -1,6 +1,6 @@
 ---
 title: OAuth Connected Accounts
-description: Connect AI agents to external services via OAuth — Google, GitHub, Slack, Discord, and more.
+description: Connect agents to Google, GitHub, Slack, Discord and more with human-approved OAuth flows, so agents call external APIs without seeing the credentials.
 sidebar_position: 35
 ---
 

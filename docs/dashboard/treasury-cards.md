@@ -1,6 +1,6 @@
 ---
 title: Treasury & cards
-description: Treasury wallets, Safe multisigs, proposals, payment cards, and embedded wallets in the dashboard.
+description: "The dashboard Treasury page: create multi-chain wallets, send, swap and receive funds, deploy Safe multisigs, handle access requests and payment cards."
 sidebar_position: 3
 ---
 
