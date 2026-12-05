@@ -764,9 +764,9 @@ ever seeing their passwords, and without needing a 1Claw login of their own.
 What this guarantees: you never see the password, and after a customer's first
 approval you cannot approve for them. What it does not: you hand out the very
 first link, so the first approval is trust on first use. Passkey enrolment
-sends the customer an email (to the address they were upserted with, or
-`metadata.email` on the connection), so an enrolment they did not make is
-visible to them.
+sends the customer an email at the address they were upserted with, so an
+enrolment they did not make is visible to them. Customers who signed in with a
+wallet and have no email address cannot use customer approval.
 
 **A second site from a bridge that is already paired.** Send the same request
 with the bridge's `x-1claw-bridge-credential: bb_...` header alongside your
