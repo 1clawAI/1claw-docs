@@ -39,6 +39,8 @@ curl -X POST "https://api.1claw.co/v1/auth/email-otp/verify" \
   }'
 ```
 
+**Which address to test with.** Codes are only sent to a mailbox someone can read. Reserved test domains (`example.com`, `example.org`, `example.net`, and the `.test`, `.example`, `.invalid`, `.local`, `.localhost` and `.internal` endings) are refused with a 400, because a code sent there goes nowhere. Use a mailbox you control with plus addressing, as above: `you+wallet1@yourdomain.com`, `you+wallet2@yourdomain.com` and so on each become a separate account, and every code lands in your own inbox. There is deliberately no address that skips the email: a fixed code for a known address would be a way into every account created with it.
+
 Expect `token`, `user_id`, `is_new_user`, and optional `wallet_address` in the response. Without `platform_app_id` (or `allow_signup: true`), verify rejects an address that has no account yet.
 
 ### 2. Wallet provisioning

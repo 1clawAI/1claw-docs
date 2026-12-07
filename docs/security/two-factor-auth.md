@@ -97,6 +97,36 @@ When `require_passkey_for_mfa` is enabled, `mfa_method` is `"passkey"` and the c
 
 Otherwise the client calls `POST /v1/auth/mfa/verify` with the `mfa_token` and the user's TOTP code to receive the real session JWT.
 
+#### Request bodies
+
+`POST /v1/auth/mfa/verify`: `code` is a 6-digit authenticator code or a recovery code (dashes are ignored).
+
+```json
+{ "mfa_token": "<from the sign-in response>", "code": "123456" }
+```
+
+`POST /v1/auth/mfa/passkey/begin` returns a WebAuthn challenge (`challenge`, `rp_id`, `timeout`, `user_verification`, `allow_credentials`) for `navigator.credentials.get`:
+
+```json
+{ "mfa_token": "<from the sign-in response>" }
+```
+
+`POST /v1/auth/mfa/passkey/complete` takes the assertion, base64url-encoded. Unknown fields are refused.
+
+```json
+{
+  "mfa_token": "<from the sign-in response>",
+  "credential_id": "...",
+  "authenticator_data": "...",
+  "client_data_json": "...",
+  "signature": "..."
+}
+```
+
+Both `verify` and `passkey/complete` return the session token as `access_token`. In the TypeScript SDK these are `auth.mfaVerify`, `auth.mfaPasskeyBegin` and `auth.mfaPasskeyComplete`.
+
+A passkey is bound to the site it was created on, so the passkey step only works on 1claw.co itself. A platform app on its own domain cannot assert a user's passkey; send the user through the hosted sign-in instead.
+
 ### Encryption
 
 TOTP secrets and recovery codes are encrypted with AES-256-GCM using `ONECLAW_TOTP_ENCRYPTION_KEY` (64 hex characters = 32 bytes). In development, if the variable is not set, a key is derived automatically.

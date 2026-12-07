@@ -811,6 +811,19 @@ curl -X POST "https://api.1claw.co/v1/shroud/inspect-content" \
 
 Accepts plt_ keys, agent JWTs, and user JWTs. Fail-closed when high/critical threats match.
 
+Each entry in `threats[]` has a `type`, the rule family that matched:
+
+| `type` | What it matches |
+|---|---|
+| `command_injection` | Shell or code execution patterns, such as `; rm -rf`, `$(...)`, piping a download into a shell |
+| `encoding` | Obfuscated payloads, such as base64 or hex that decodes to a command |
+| `social_engineering` | Jailbreak and role-play attempts, urgency and authority pressure |
+| `network_threat` | Data exfiltration and download-and-run patterns, such as `curl` to a raw IP or posting secrets to a URL |
+| `pii` | Personal data such as card numbers, government IDs, emails and phone numbers |
+| `prompt_injection` | Instruction override, role manipulation and delimiter attacks, scored |
+
+Handle an unknown `type` rather than rejecting the response: new rule families can be added.
+
 ---
 
 ## Full Template Example
