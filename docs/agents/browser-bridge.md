@@ -411,7 +411,7 @@ After that, the agent calls `rotate_credential` with the login and the browser t
 
 - `rotated`: the site showed success; 1Claw now holds the new password.
 - `rejected`: nothing was submitted, or the site showed its error. Nothing changed.
-- `unconfirmed`: the new password was submitted but the site gave no clear answer. The stored password was not changed, the new one is saved beside it at `<path>.pending-rotation`, and you are emailed. Try signing in to see which one works.
+- `unconfirmed`: the new password was submitted but the site gave no clear answer. The stored password was not changed, the new one is saved beside it at `<path>-pending-rotation`, and you are emailed. Try signing in to see which one works.
 
 The new password is generated and saved before anything is typed, so it is never lost. You are emailed after every rotation, and only one rotation of a site runs at a time.
 
