@@ -37,6 +37,7 @@ rather than discovering it at provision time.
 | `codex` | OpenAI's Codex CLI | yes | Apache-2.0 | yes — ChatGPT plan or `OPENAI_API_KEY` |
 | `amp` | Sourcegraph Amp | yes | proprietary | yes — paid Amp subscription |
 | `binary` | A compiled program you ship (Go, Rust, …) — a release asset from `env_public.BINARY_URL` (`https://`, pinned by `BINARY_SHA256`; `.tar.gz`/`.zip` are unpacked to `bin/unpacked/`) or a `startup_command` after a `source_repo` clone; 1Claw CLI, curl, git and the sidecar are in the image | — | Apache-2.0 | no |
+| `browser` | Hosted Browser Bridge: Chromium and 1Claw Browser Bridge beside your agent's code, which drives the browser over loopback CDP and signs in to sites without seeing their passwords. Pair it once from the runtime's page; see Browser Bridge → Hosted | — | PolyForm Noncommercial (Browser Bridge, licensed to 1Claw customers for use here); Chromium BSD-3-Clause | no |
 | *(omitted)* + `image` | Any Dockerfile | — | — | — |
 
 The base image and every template's Dockerfile are public — audit exactly what's

@@ -415,6 +415,18 @@ After that, the agent calls `rotate_credential` with the login and the browser t
 
 The new password is generated and saved before anything is typed, so it is never lost. You are emailed after every rotation, and only one rotation of a site runs at a time.
 
+## Hosted Browser Bridge (no local machine)
+
+The `browser` runtime template runs Chromium and Browser Bridge in a 1Claw runtime, next to your agent's own code. It is billed like any runtime and needs the `medium` preset or larger.
+
+1. Create a runtime from the **Hosted Browser Bridge** template, with your agent's code as its `startup_command` or `source_repo`.
+2. On the runtime's page, select **Pair browser** and confirm with your passkey (or `POST /v1/runtimes/{id}/browser/pair` with a `browser.device.pair` step-up). Then restart the runtime.
+3. Your code reads `/tmp/1claw-bridge.json`:
+   - `cdp_url`: point Puppeteer, Playwright or browser-use at it.
+   - `tools_url` and `tools_token`: call the bridge's tools with `POST {tools_url}/call/{tools_token}` and `{"name": "request_fill", "args": {"binding_id": "...", "target_id": "..."}}`. `GET {tools_url}/tools/{tools_token}` lists them.
+
+Both are on loopback inside the container only. The bridge and Chromium run as their own user, so your code cannot read the bridge's credential or memory; it drives the browser and gets back statuses, never passwords. Each start gets a fresh bridge credential; deleting the runtime revokes it.
+
 ## Losing a laptop
 
 List what is paired, and revoke it:
