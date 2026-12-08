@@ -1442,6 +1442,24 @@ In the SDK: `client.platform.createDelegationRequest(connectionId, { scopes, rea
 
 A session from a claim link cannot turn delegation on. The claim link is for the user to take over their account, not for your app to act as them.
 
+### Showing a user one of their secrets
+
+To let a user see a secret from their own vault (a generated password, a recovery code) without your app ever handling it, ask for a reveal:
+
+```
+POST /v1/platform/connections/{connectionId}/reveal-requests
+{ "path": "logins/bank", "reason": "You asked to see your bank password" }
+```
+
+Send the user `approve_url` and show `user_code` beside it. On the 1claw.co page they see which secret and why, confirm the code and their passkey, and the value is shown in their browser once. Poll `GET .../reveal-requests/{requestId}` for `pending`, `revealed`, `denied` or `expired`; the value is never returned to your app.
+
+- `vault_id` is optional and must be one of the connection's vaults; the first is used by default.
+- Key-type secrets (`private_key`, `ssh_key`) are refused.
+- A request reveals once and expires after 10 minutes; a connection can have at most 5 open.
+- The user is emailed a record of every reveal.
+
+In the SDK: `client.platform.createRevealRequest(connectionId, { path, reason })` and `client.platform.getRevealRequest(connectionId, requestId)`.
+
 ### Changing delegation from the dashboard
 
 A signed-in user can also turn delegation on or off, and change its scopes, from Connected apps on 1claw.co. Your app's owners can narrow or turn off a connection's delegation but not widen it:
