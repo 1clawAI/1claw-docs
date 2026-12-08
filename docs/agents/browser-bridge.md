@@ -10,8 +10,11 @@ and hope. The Browser Bridge is the other way: the agent drives the browser,
 asks *which* credential to use, and the bridge types it. The value never enters
 the agent's context, its logs, or its model provider's.
 
-The client is open source — [`1clawAI/browser-bridge`](https://github.com/1clawAI/browser-bridge),
-Apache-2.0, published as `@1claw/browser-bridge`.
+The client's source is public at [`1clawAI/browser-bridge`](https://github.com/1clawAI/browser-bridge)
+and published as `@1claw/browser-bridge`. From 0.5.0 it is licensed under the
+PolyForm Noncommercial License 1.0.0: free for personal, research and
+non-profit use, while commercial use needs a paid license from 1Claw
+(contact ops@1claw.co).
 
 ## Where this sits
 
@@ -253,7 +256,7 @@ is done in the dashboard.
 npm install -g @1claw/browser-bridge
 ```
 
-Or work from source — the repo is Apache-2.0 and the demo runs with no account:
+Or work from source. The demo runs with no account:
 
 ```bash
 git clone https://github.com/1clawAI/browser-bridge
