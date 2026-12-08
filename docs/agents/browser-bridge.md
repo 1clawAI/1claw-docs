@@ -425,6 +425,8 @@ The `browser` runtime template runs Chromium and Browser Bridge in a 1Claw runti
    - `cdp_url`: point Puppeteer, Playwright or browser-use at it.
    - `tools_url` and `tools_token`: call the bridge's tools with `POST {tools_url}/call/{tools_token}` and `{"name": "request_fill", "args": {"binding_id": "...", "target_id": "..."}}`. `GET {tools_url}/tools/{tools_token}` lists them.
 
+**For a platform app's users.** If your app creates browser runtimes for its users through the Platform API, the user pairs the runtime, not your app: call `POST /v1/platform/connections/{connectionId}/runtimes/{runtimeId}/browser/pair-requests`, send the user `approve_url` and show `user_code`. They approve on 1claw.co with their passkey (the same one as delegation and reveal), and the runtime is paired from its next start. SDK: `client.platform.createRuntimePairRequest()` and `getRuntimePairRequest()`.
+
 Both are on loopback inside the container only. The bridge and Chromium run as their own user, so your code cannot read the bridge's credential or memory; it drives the browser and gets back statuses, never passwords. Each start gets a fresh bridge credential; deleting the runtime revokes it.
 
 ## Losing a laptop
