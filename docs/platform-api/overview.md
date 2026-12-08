@@ -1413,13 +1413,42 @@ function App() {
 
 Platform apps can perform ongoing CRUD operations on connected user resources via **delegated access**. Users opt in per-connection; the platform's `plt_` key then acts on behalf of the user within scoped boundaries.
 
-### Enabling delegation
+### Asking a user to turn on delegation
 
-Users toggle delegation for a specific platform app connection:
+Ask the user from your app. They approve on a 1claw.co page with a passkey, and you never handle their 1Claw session:
+
+```
+POST /v1/platform/connections/{connectionId}/delegation-requests
+{ "scopes": ["agents:read", "secrets:write"], "reason": "Keep your agents in sync with your workspace" }
+```
+
+The response holds `approve_url` and `user_code`. Send the user the link and show the code beside it in your app; the page asks them to confirm it matches. The page lists the scopes in plain words, and the user approves with a passkey. Their first approval creates the passkey on their device, and every later approval needs it. It is the same passkey that approves Browser Bridge sites for this connection.
+
+Poll for the outcome:
+
+```
+GET /v1/platform/connections/{connectionId}/delegation-requests/{requestId}
+→ { "status": "pending" | "approved" | "denied" | "expired", "scopes": [...], ... }
+```
+
+On approval, delegation is on with exactly the scopes you asked for, replacing any earlier ones. The user is emailed a record of every approval and can turn delegation off at any time under Connected apps.
+
+- Name the scopes you need. `*` is refused.
+- `reason` is optional plain text, up to 280 characters, shown as "Reason given by" your app.
+- Requests expire after 15 minutes, and a connection can have at most 5 open at once.
+- The user needs an email address on their account (wallet-only users cannot be asked).
+
+In the SDK: `client.platform.createDelegationRequest(connectionId, { scopes, reason })` and `client.platform.getDelegationRequest(connectionId, requestId)`.
+
+A session from a claim link cannot turn delegation on. The claim link is for the user to take over their account, not for your app to act as them.
+
+### Changing delegation from the dashboard
+
+A signed-in user can also turn delegation on or off, and change its scopes, from Connected apps on 1claw.co. Your app's owners can narrow or turn off a connection's delegation but not widen it:
 
 ```
 PATCH /v1/platform/connected-apps/{connectionId}
-{ "delegation_enabled": true, "delegation_scopes": ["secrets:read", "secrets:write"] }
+{ "delegation_enabled": false }
 ```
 
 ### Using delegated access
