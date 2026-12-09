@@ -345,6 +345,10 @@ by source — `platform`, `env_public`, `vault_env`, `agent`, `secret` — and w
 a collision. Vault-derived values and the minted token are named, never shown. Then
 Chat, Channels, Logs & Shell, Agent and Configuration.
 
+## Changing the template
+
+`PATCH /v1/runtimes/{id}` (or the Platform API's connection runtime update) accepts `template` to move a runtime to another template, for example `{"template": "browser"}`. The runtime's preset must meet the new template's minimum, any custom image is cleared, and the change applies from the next start. Moving away from `browser` revokes the runtime's paired Browser Bridge device.
+
 ## Scheduled start and stop
 
 A runtime can run on a clock without a workflow around it:

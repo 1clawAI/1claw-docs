@@ -153,6 +153,17 @@ curl -X POST "https://api.1claw.co/v1/agents/$AGENT_ID/memory/search" \
 | `DELETE` | `/v1/agents/{id}/memory/{namespace}/{key}` | Delete entry |
 | `POST` | `/v1/agents/{id}/memory/search` | Search (lexical, key + value) |
 
+## Writing safely from several places (compare-and-set)
+
+Every entry has a `version` that goes up on each write. To write only if nothing changed since you read it, send the version you read as `expected_version`:
+
+```json
+PUT /v1/agents/{agent_id}/memory/{namespace}/{key}
+{ "value": { "step": 3 }, "expected_version": 7 }
+```
+
+`expected_version: 0` writes only if the entry does not exist yet (an expired entry counts as absent). If the entry is at a different version, the write is refused with **409** and nothing changes: read it again and retry. Without `expected_version`, writes behave as before. The same field works on the Platform API's connection memory route.
+
 ## Namespaces
 
 Memory is organized into namespaces — logical groupings like `session`, `preferences`, `knowledge`, etc. Agents can be restricted to specific namespaces via `memory_namespace_allowlist`:

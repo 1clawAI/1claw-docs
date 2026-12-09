@@ -135,6 +135,10 @@ Subscribe to one or more event types when creating or updating a webhook:
 | `platform.user.claimed` | User claimed bootstrapped resources |
 | `platform.user.disconnected` | User disconnected from platform app |
 | `platform.bootstrap.completed` | Bootstrap finished for connected user |
+| `platform.runtime.started` | A runtime your app created started (`runtime_id`, `connection_id`, `name`, `template`, `status`) |
+| `platform.runtime.stopped` | It stopped (by request, idle timeout or schedule) |
+| `platform.runtime.restarted` | A restart finished (sent after the stop and start it also reports) |
+| `platform.runtime.crashed` | It failed to start or failed while running (`error`, up to 300 characters) |
 | `platform.grant.created` | User granted platform app access to resources |
 | `platform.grant.revoked` | Resource grant revoked |
 
