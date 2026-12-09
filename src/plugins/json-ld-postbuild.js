@@ -4,7 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const SITE_URL = "https://docs.1claw.xyz";
+const SITE_URL = "https://docs.1claw.co";
 
 function parseFrontmatter(content) {
     const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -65,10 +65,10 @@ function jsonLdPlugin() {
                         author: {
                             "@type": "Organization",
                             name: "1Claw",
-                            url: "https://1claw.xyz",
+                            url: "https://1claw.co",
                         },
-                        publisher: { "@id": "https://1claw.xyz/#organization" },
-                        isPartOf: { "@id": "https://docs.1claw.xyz/#website" },
+                        publisher: { "@id": "https://1claw.co/#organization" },
+                        isPartOf: { "@id": "https://docs.1claw.co/#website" },
                     },
                     {
                         "@type": "BreadcrumbList",
