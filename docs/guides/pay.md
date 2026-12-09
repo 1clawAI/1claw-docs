@@ -1,6 +1,6 @@
 ---
 title: Paying x402 paywalls
-description: 1Claw pay — let an agent pay for a gated resource, under a passkey or a capped spending grant, with the vault deciding what may be signed.
+description: 1claw pay — let an agent pay for a gated resource, under a passkey or a capped spending grant, with the vault deciding what may be signed.
 sidebar_position: 7
 ---
 
