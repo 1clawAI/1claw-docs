@@ -99,7 +99,7 @@ function buildIndex(mdFiles) {
     const lines = [
         "## Documentation index",
         "",
-        `Complete index of ${mdFiles.length} doc pages on ${SITE_URL.replace(/^https:\/\//, "")}. Full content: ${SITE_URL}/llms-full.txt`,
+        `Complete index of ${mdFiles.length} doc pages on ${SITE_URL.replace(/^https:\/\//, "")}/docs. Full content: ${SITE_URL}/docs/llms-full.txt`,
         "",
     ];
 

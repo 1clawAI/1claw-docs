@@ -16,8 +16,8 @@ const config: Config = {
     title: "1claw Docs",
     tagline: "Cloud HSM Secrets Manager for Humans & AI Agents",
     favicon: "favicon.ico",
-    url: "https://docs.1claw.co",
-    baseUrl: "/",
+    url: "https://1claw.co",
+    baseUrl: "/docs/",
     organizationName: "1claw",
     projectName: "1claw-docs",
     onBrokenLinks: "throw",
@@ -38,7 +38,7 @@ const config: Config = {
             "classic",
             {
                 docs: {
-                    routeBasePath: "docs",
+                    routeBasePath: "/",
                     sidebarPath: "./sidebars.ts",
                     editUrl: undefined,
                     showLastUpdateTime: gitRepoAvailable(),
@@ -112,15 +112,15 @@ const config: Config = {
                     },
                     {
                         "@type": "WebSite",
-                        "@id": "https://docs.1claw.co/#website",
-                        url: "https://docs.1claw.co",
+                        "@id": "https://1claw.co/docs/#website",
+                        url: "https://1claw.co",
                         name: "1claw Docs",
                         publisher: { "@id": "https://1claw.co/#organization" },
                         potentialAction: {
                             "@type": "SearchAction",
                             target: {
                                 "@type": "EntryPoint",
-                                urlTemplate: "https://docs.1claw.co/docs/?q={search_term_string}",
+                                urlTemplate: "https://1claw.co/docs/?q={search_term_string}",
                             },
                             "query-input": "required name=search_term_string",
                         },
@@ -217,15 +217,15 @@ const config: Config = {
                 content:
                     "1claw, HSM, secrets manager, AI agents, API keys, Claude, MCP, Model Context Protocol, zero trust, cloud HSM, vault, Cursor, OpenClaw, documentation",
             },
-            { name: "llms-txt", content: "https://docs.1claw.co/llms.txt" },
+            { name: "llms-txt", content: "https://1claw.co/docs/llms.txt" },
             { property: "og:type", content: "website" },
-            { property: "og:image", content: "https://docs.1claw.co/img/og-docs.png" },
+            { property: "og:image", content: "https://1claw.co/docs/img/og-docs.png" },
             { property: "og:image:width", content: "1200" },
             { property: "og:image:height", content: "630" },
             { property: "og:site_name", content: "1claw Docs" },
             { property: "og:locale", content: "en_US" },
             { name: "twitter:card", content: "summary_large_image" },
-            { name: "twitter:image", content: "https://docs.1claw.co/img/og-docs.png" },
+            { name: "twitter:image", content: "https://1claw.co/docs/img/og-docs.png" },
         ],
         // Sitemap is configured in the preset above; themeConfig.sitemap is also read by the plugin.
         sitemap: {
@@ -242,7 +242,7 @@ const config: Config = {
             {
                 hashed: true,
                 indexBlog: false,
-                docsRouteBasePath: "/docs",
+                docsRouteBasePath: "/",
                 highlightSearchTermsOnTargetPage: true,
                 searchResultContextMaxLength: 80,
             },

@@ -13,4 +13,4 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-Sitemap: https://docs.1claw.co/sitemap.xml
+Sitemap: https://1claw.co/docs/sitemap.xml

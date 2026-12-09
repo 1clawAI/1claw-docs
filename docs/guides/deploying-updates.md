@@ -15,7 +15,7 @@ Every component of 1claw auto-deploys on push to `main`. This guide explains how
 | Vault API | `vault/**` | Cloud Run (`oneclaw-vault`) | `.github/workflows/deploy-vault.yml` |
 | MCP Server | `packages/mcp/**` | Cloud Run (`oneclaw-mcp`) | `.github/workflows/deploy-mcp.yml` |
 | Dashboard | `dashboard/**` | Vercel (`1claw.co`) | Vercel Git integration |
-| Docs | `docs/**` | Vercel (`docs.1claw.co`) | Vercel Git integration |
+| Docs | `docs/**` | Vercel (`1claw.co/docs`) | Vercel Git integration |
 
 ## Vault API
 
@@ -101,7 +101,7 @@ The Docusaurus docs site is deployed to Vercel via Git integration.
 
 1. Push to `main` with changes in `docs/`.
 2. Vercel detects the change and builds automatically.
-3. Production deployment goes live at `docs.1claw.co`.
+3. Production deployment goes live at `1claw.co/docs` (`docs.1claw.co` redirects there).
 
 ### Manual deploy
 

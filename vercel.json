@@ -1,6 +1,6 @@
 {
-  "buildCommand": "pnpm build",
-  "outputDirectory": "build",
+  "buildCommand": "pnpm build && rm -rf out && mkdir -p out && cp -R build out/docs && cp build/404.html out/404.html",
+  "outputDirectory": "out",
   "installCommand": "pnpm install",
   "framework": null,
   "cleanUrls": true,
@@ -10,10 +10,32 @@
       "has": [
         {
           "type": "host",
-          "value": "docs.1claw.xyz"
+          "value": "docs.1claw.co"
         }
       ],
-      "destination": "https://docs.1claw.co/",
+      "destination": "https://1claw.co/docs",
+      "permanent": true
+    },
+    {
+      "source": "/docs",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.1claw.co"
+        }
+      ],
+      "destination": "https://1claw.co/docs",
+      "permanent": true
+    },
+    {
+      "source": "/docs/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.1claw.co"
+        }
+      ],
+      "destination": "https://1claw.co/docs/:path*",
       "permanent": true
     },
     {
@@ -21,76 +43,10 @@
       "has": [
         {
           "type": "host",
-          "value": "docs.1claw.xyz"
+          "value": "docs.1claw.co"
         }
       ],
-      "destination": "https://docs.1claw.co/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "1claw-docs.vercel.app"
-        }
-      ],
-      "destination": "https://docs.1claw.co/",
-      "permanent": true
-    },
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "1claw-docs.vercel.app"
-        }
-      ],
-      "destination": "https://docs.1claw.co/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "1claw-docs-kevinkevinjonescrs-projects.vercel.app"
-        }
-      ],
-      "destination": "https://docs.1claw.co/",
-      "permanent": true
-    },
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "1claw-docs-kevinkevinjonescrs-projects.vercel.app"
-        }
-      ],
-      "destination": "https://docs.1claw.co/:path*",
-      "permanent": true
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "1claw-docs-git-main-kevinkevinjonescrs-projects.vercel.app"
-        }
-      ],
-      "destination": "https://docs.1claw.co/",
-      "permanent": true
-    },
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "1claw-docs-git-main-kevinkevinjonescrs-projects.vercel.app"
-        }
-      ],
-      "destination": "https://docs.1claw.co/:path*",
+      "destination": "https://1claw.co/docs/:path*",
       "permanent": true
     },
     {
@@ -101,7 +57,29 @@
           "value": "www.docs.1claw.co"
         }
       ],
-      "destination": "https://docs.1claw.co/",
+      "destination": "https://1claw.co/docs",
+      "permanent": true
+    },
+    {
+      "source": "/docs",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.docs.1claw.co"
+        }
+      ],
+      "destination": "https://1claw.co/docs",
+      "permanent": true
+    },
+    {
+      "source": "/docs/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.docs.1claw.co"
+        }
+      ],
+      "destination": "https://1claw.co/docs/:path*",
       "permanent": true
     },
     {
@@ -112,20 +90,88 @@
           "value": "www.docs.1claw.co"
         }
       ],
-      "destination": "https://docs.1claw.co/:path*",
+      "destination": "https://1claw.co/docs/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.1claw.xyz"
+        }
+      ],
+      "destination": "https://1claw.co/docs",
+      "permanent": true
+    },
+    {
+      "source": "/docs",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.1claw.xyz"
+        }
+      ],
+      "destination": "https://1claw.co/docs",
+      "permanent": true
+    },
+    {
+      "source": "/docs/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.1claw.xyz"
+        }
+      ],
+      "destination": "https://1claw.co/docs/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.1claw.xyz"
+        }
+      ],
+      "destination": "https://1claw.co/docs/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "1claw-docs.vercel.app"
+        }
+      ],
+      "destination": "https://1claw.co/docs",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "1claw-docs-kevinkevinjonescrs-projects.vercel.app"
+        }
+      ],
+      "destination": "https://1claw.co/docs",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "1claw-docs-git-main-kevinkevinjonescrs-projects.vercel.app"
+        }
+      ],
+      "destination": "https://1claw.co/docs",
       "permanent": true
     }
   ],
-  "rewrites": [
-    {
-      "source": "/llms.txt",
-      "destination": "/llms.txt"
-    },
-    {
-      "source": "/llms-full.txt",
-      "destination": "/llms-full.txt"
-    }
-  ],
+  "rewrites": [],
   "headers": [
     {
       "source": "/(.*)",
@@ -157,7 +203,7 @@
       ]
     },
     {
-      "source": "/llms.txt",
+      "source": "/docs/llms.txt",
       "headers": [
         {
           "key": "Content-Type",
@@ -166,7 +212,7 @@
       ]
     },
     {
-      "source": "/llms-full.txt",
+      "source": "/docs/llms-full.txt",
       "headers": [
         {
           "key": "Content-Type",

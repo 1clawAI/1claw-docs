@@ -143,7 +143,7 @@ This is **envelope encryption with Shamir-split KEKs/DEKs**. It is not Turnkey-s
 - **Security questions:** ops@1claw.co
 - **Attestation endpoint:** `GET https://shroud.1claw.co/v1/shroud/attestation`
 - **Audit verification:** [Audit hash chain verification](/docs/security/audit-verification) — `GET https://api.1claw.co/v1/audit/verify` (authenticated)
-- **Full documentation:** https://docs.1claw.co/security/
+- **Full documentation:** https://1claw.co/docs/security/
 
 ---
 

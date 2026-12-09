@@ -4,7 +4,9 @@
 const fs = require("fs");
 const path = require("path");
 
-const SITE_URL = "https://docs.1claw.co";
+const SITE_URL = "https://1claw.co";
+// Routes carry the /docs/ baseUrl; files in outDir do not.
+const BASE_URL = "/docs/";
 
 function parseFrontmatter(content) {
     const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -24,7 +26,7 @@ function titleFromMarkdown(content, fm) {
 }
 
 function routeToHtmlPath(outDir, route) {
-    const rel = route.replace(/^\//, "");
+    const rel = route.startsWith(BASE_URL) ? route.slice(BASE_URL.length) : route.replace(/^\//, "");
     const flat = path.join(outDir, `${rel}.html`);
     if (fs.existsSync(flat)) return flat;
     const nested = path.join(outDir, rel, "index.html");
@@ -68,7 +70,7 @@ function jsonLdPlugin() {
                             url: "https://1claw.co",
                         },
                         publisher: { "@id": "https://1claw.co/#organization" },
-                        isPartOf: { "@id": "https://docs.1claw.co/#website" },
+                        isPartOf: { "@id": "https://1claw.co/docs/#website" },
                     },
                     {
                         "@type": "BreadcrumbList",
