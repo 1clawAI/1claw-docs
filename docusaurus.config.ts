@@ -51,7 +51,13 @@ const config: Config = {
                 sitemap: {
                     changefreq: "weekly",
                     priority: 0.5,
-                    ignorePatterns: ["/tags/**", "/search"],
+                    // Routes carry the /docs/ baseUrl.
+                    ignorePatterns: ["/docs/tags/**", "/docs/search"],
+                    // 1claw.co 308s /docs/ to /docs; list the home where it lands.
+                    createSitemapItems: async ({ defaultCreateSitemapItems, ...params }) =>
+                        (await defaultCreateSitemapItems(params)).map((item) =>
+                            item.url === "https://1claw.co/docs/" ? { ...item, url: "https://1claw.co/docs" } : item,
+                        ),
                 },
                 gtag: {
                     trackingID: "G-333VRQ54M7",

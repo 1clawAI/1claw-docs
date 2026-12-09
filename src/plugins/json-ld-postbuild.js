@@ -44,6 +44,17 @@ function jsonLdPlugin() {
     return {
         name: "json-ld-injector",
         async postBuild({ siteDir, outDir, routesPaths }) {
+            // 1claw.co 308s /docs/ to /docs (Next drops trailing slashes), so the
+            // home page's canonical and og:url must be /docs or they would point
+            // search engines at a redirect (the sitemap entry is mapped in the config).
+            const home = `${SITE_URL}/docs/`;
+            for (const [file, from, to] of [
+                ["index.html", `"${home}"`, `"${SITE_URL}/docs"`],
+            ]) {
+                const f = path.join(outDir, file);
+                if (fs.existsSync(f)) fs.writeFileSync(f, fs.readFileSync(f, "utf8").split(from).join(to));
+            }
+
             const docRoutes = routesPaths.filter((p) => p.startsWith("/docs/"));
 
             for (const route of docRoutes) {
