@@ -1,12 +1,12 @@
 ---
 title: HSM overview
-description: 1claw uses an HSM to hold KEKs and the JWT signing key; in production this is Google Cloud KMS; secrets are encrypted with keys that never leave the HSM.
+description: 1Claw uses an HSM to hold KEKs and the JWT signing key; in production this is Google Cloud KMS; secrets are encrypted with keys that never leave the HSM.
 sidebar_position: 0
 ---
 
 # HSM overview
 
-1claw encrypts secrets with keys that never leave a **Hardware Security Module (HSM)**. In production the HSM is **Google Cloud KMS**: a key ring holds the JWT signing key (Ed25519) and one Key Encryption Key (KEK) per vault (symmetric). The vault API runs on Cloud Run and has IAM permissions to use KMS for sign, encrypt, and decrypt; it never has access to raw key material.
+1Claw encrypts secrets with keys that never leave a **Hardware Security Module (HSM)**. In production the HSM is **Google Cloud KMS**: a key ring holds the JWT signing key (Ed25519) and one Key Encryption Key (KEK) per vault (symmetric). The vault API runs on Cloud Run and has IAM permissions to use KMS for sign, encrypt, and decrypt; it never has access to raw key material.
 
 ## What the HSM protects
 

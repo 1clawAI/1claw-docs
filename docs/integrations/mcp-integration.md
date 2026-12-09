@@ -1,12 +1,12 @@
 ---
 title: MCP integration
-description: Connect AI agents to your 1claw vault using the Model Context Protocol. Hosted at mcp.1claw.co or run locally via stdio.
+description: Connect AI agents to your 1Claw vault using the Model Context Protocol. Hosted at mcp.1claw.co or run locally via stdio.
 sidebar_position: 4
 ---
 
 # MCP Integration
 
-The 1claw MCP server connects AI clients (Claude, Cursor, GPT, and others) to your vault through the [Model Context Protocol](https://modelcontextprotocol.io). Secrets are fetched at tool-call time, not pasted into system prompts or config files.
+The 1Claw MCP server connects AI clients (Claude, Cursor, GPT, and others) to your vault through the [Model Context Protocol](https://modelcontextprotocol.io). Secrets are fetched at tool-call time, not pasted into system prompts or config files.
 
 This is the fastest path for IDE agents: register an agent in the dashboard, grant read access to the paths it needs, and point your MCP client at `mcp.1claw.co` with the agent API key. The server exchanges the key for a short-lived JWT, refreshes it automatically, and discovers the vault when the agent is bound to one.
 
@@ -20,7 +20,7 @@ Try out the examples in this repo: **[FastMCP Tool Server](https://github.com/1c
 
 The fastest way to connect an AI agent to your vault:
 
-1. **Register an agent** in the [1claw dashboard](https://1claw.co/agents/new) — save the API key (`ocv_...`).
+1. **Register an agent** in the [1Claw dashboard](https://1claw.co/agents/new) — save the API key (`ocv_...`).
 2. **Create a policy** granting the agent `read` access to the paths it needs.
 3. **Configure your MCP client** with the hosted server using the agent API key directly:
 

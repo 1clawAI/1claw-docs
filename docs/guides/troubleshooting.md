@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: Fixes for common problems with the 1claw API, SDK, CLI and MCP server, from connection errors and wrong base URLs to SDK calls that return null on a 403.
+description: Fixes for common problems with the 1Claw API, SDK, CLI and MCP server, from connection errors and wrong base URLs to SDK calls that return null on a 403.
 sidebar_position: 12
 ---
 
@@ -100,5 +100,5 @@ For a full list of error codes and response shapes, see [Error codes](/docs/refe
 
 ## Need help?
 
-- **Community:** [Join the 1claw Telegram group](https://t.me/+jG4Rm7XHJ79mNDRh) for questions and support.
+- **Community:** [Join the 1Claw Telegram group](https://t.me/+jG4Rm7XHJ79mNDRh) for questions and support.
 - **Email:** [ops@1claw.co](mailto:ops@1claw.co) for account or billing issues.

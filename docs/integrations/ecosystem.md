@@ -128,7 +128,7 @@ Unified LLM interface for crypto agents — Claude, Gemini, GPT, Grok, and more 
 | **Docs** | [LLM Gateway overview](https://docs.bankr.bot/llm-gateway/overview/) |
 | **Provider header** | `X-Shroud-Provider: bankr` |
 | **Supported models** | [Reference](/docs/reference/shroud-supported-models#bankr-models) |
-| **Skill** | [1claw Bankr Skill](https://skills.bankr.bot/skills/1claw) |
+| **Skill** | [1Claw Bankr Skill](https://skills.bankr.bot/skills/1claw) |
 
 ---
 

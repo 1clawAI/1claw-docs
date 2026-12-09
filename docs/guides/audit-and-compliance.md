@@ -1,6 +1,6 @@
 ---
 title: Audit and compliance
-description: 1claw records access and failures in an audit log; query events via GET /v1/audit/events; secret values are never logged.
+description: 1Claw records access and failures in an audit log; query events via GET /v1/audit/events; secret values are never logged.
 sidebar_position: 5
 ---
 

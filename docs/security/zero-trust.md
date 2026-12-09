@@ -1,6 +1,6 @@
 ---
 title: Zero trust
-description: "1claw enforces zero-trust style guarantees: secrets at rest encrypted, access only after auth and policy check, revocation immediate, all access audited."
+description: "1Claw enforces zero-trust style guarantees: secrets at rest encrypted, access only after auth and policy check, revocation immediate, all access audited."
 sidebar_position: 2
 ---
 

@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 # Secret Rotation and Bindings
 
-Secrets go stale. API keys expire, passwords get compromised, compliance requires periodic rotation. This guide covers two approaches to handling credential lifecycle in 1claw:
+Secrets go stale. API keys expire, passwords get compromised, compliance requires periodic rotation. This guide covers two approaches to handling credential lifecycle in 1Claw:
 
 1. **Secret rotation** in the vault (manual or server-generated)
 2. **Execution Intents bindings** with vault references (credentials rotate automatically without touching the agent)
@@ -56,7 +56,7 @@ The next time any agent fetches `apis/stripe-key`, it gets the new value. No red
 
 ### Server-side rotation (auto-generated values)
 
-For credentials you control (database passwords, internal API keys), let 1claw generate a new value:
+For credentials you control (database passwords, internal API keys), let 1Claw generate a new value:
 
 <Tabs groupId="code-examples">
 <TabItem value="curl" label="curl">
@@ -130,7 +130,7 @@ Disabled versions return 410 Gone on read attempts.
 
 ## Execution Intents bindings
 
-Bindings are named handles that point to credentials stored in the vault. An agent calls `POST /v1/agents/{id}/execute` with the binding name and 1claw injects the credential at runtime. The agent never sees the raw credential value.
+Bindings are named handles that point to credentials stored in the vault. An agent calls `POST /v1/agents/{id}/execute` with the binding name and 1Claw injects the credential at runtime. The agent never sees the raw credential value.
 
 ### Why bindings matter for rotation
 
@@ -241,7 +241,7 @@ console.log(result.data?.result?.status); // 200
 console.log(result.data?.result?.body); // Stripe response
 ```
 
-The agent specifies what to call. 1claw handles credential injection, SSRF protection, and host allowlisting.
+The agent specifies what to call. 1Claw handles credential injection, SSRF protection, and host allowlisting.
 
 ### Supported binding types
 
@@ -304,7 +304,7 @@ curl -X POST "https://api.1claw.co/v1/vaults/$VAULT_ID/secret-version-disable/db
 
 ## Scheduled rotation
 
-1claw does not have built-in scheduled rotation (yet). For now, use a cron job or CI/CD pipeline:
+1Claw does not have built-in scheduled rotation (yet). For now, use a cron job or CI/CD pipeline:
 
 ```bash
 # In a GitHub Action or cron

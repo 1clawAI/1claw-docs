@@ -1,12 +1,12 @@
 ---
 title: Licensing
-description: Which parts of 1claw are open source under MIT (SDK, MCP server, CLI, OpenAPI spec) and which are proprietary services you access through 1claw.co.
+description: Which parts of 1Claw are open source under MIT (SDK, MCP server, CLI, OpenAPI spec) and which are proprietary services you access through 1claw.co.
 sidebar_position: 6
 ---
 
 # Licensing
 
-1claw uses a split licensing model. Client-side packages are fully open source under the MIT license. Server-side infrastructure is proprietary and accessed via 1claw.co.
+1Claw uses a split licensing model. Client-side packages are fully open source under the MIT license. Server-side infrastructure is proprietary and accessed via 1claw.co.
 
 ## MIT (free to use commercially)
 
@@ -36,4 +36,4 @@ The packages you install and run locally should be MIT so you can vendor, fork, 
 
 ## Self-hosting
 
-The Vault API source code is in the [1claw monorepo](https://github.com/1clawAI/1claw) under a proprietary license. If you need a self-hosted deployment (e.g., for air-gapped environments or regulatory requirements), contact [ops@1claw.co](mailto:ops@1claw.co) to discuss Enterprise licensing.
+The Vault API source code is in the [1Claw monorepo](https://github.com/1clawAI/1claw) under a proprietary license. If you need a self-hosted deployment (e.g., for air-gapped environments or regulatory requirements), contact [ops@1claw.co](mailto:ops@1claw.co) to discuss Enterprise licensing.

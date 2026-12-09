@@ -1,12 +1,12 @@
 ---
-title: Parts of 1claw
-description: "The three 1claw products, Vault, Shroud and Intents, and the ways to use them: the Dashboard, the Vault API, the MCP server, the CLI and the SDKs."
+title: Parts of 1Claw
+description: "The three 1Claw products, Vault, Shroud and Intents, and the ways to use them: the Dashboard, the Vault API, the MCP server, the CLI and the SDKs."
 sidebar_position: 4
 ---
 
-# Parts of 1claw
+# Parts of 1Claw
 
-1claw is built around **three products** and several **ways to use them**. Pick by product first, then by interface.
+1Claw is built around **three products** and several **ways to use them**. Pick by product first, then by interface.
 
 ## Three products
 
@@ -20,13 +20,13 @@ Vault is the foundation: Shroud and Intents extend it (Shroud for LLM traffic, I
 
 ---
 
-## Ways to use 1claw
+## Ways to use 1Claw
 
 ### Vault API
 
 **What it is:** The REST API that everything else talks to. Base URL: `https://api.1claw.co`. Handles auth, vaults, secrets, policies, agents, sharing, billing, and audit.
 
-**When to use it:** When you're integrating 1claw into your own app, script, or service. You send HTTP requests with a Bearer token (JWT or API key). Use the [API reference](/docs/reference/api-reference) and the [OpenAPI spec](https://github.com/1clawAI/1claw-openapi-spec) for full details.
+**When to use it:** When you're integrating 1Claw into your own app, script, or service. You send HTTP requests with a Bearer token (JWT or API key). Use the [API reference](/docs/reference/api-reference) and the [OpenAPI spec](https://github.com/1clawAI/1claw-openapi-spec) for full details.
 
 **You need:** A user JWT (from login or device flow) or a personal API key (`1ck_`), or an agent JWT (from `POST /v1/auth/agent-token` with an agent API key `ocv_`).
 
@@ -64,9 +64,9 @@ Vault is the foundation: Shroud and Intents extend it (Shroud for LLM traffic, I
 
 ### MCP Server
 
-**What it is:** A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes 1claw as tools (e.g. `list_secrets`, `get_secret`, `put_secret`, `create_vault`, `share_secret`, `simulate_transaction`, `submit_transaction`). AI assistants (Claude, Cursor, GPT, etc.) call these tools so they can use secrets and submit transactions at runtime.
+**What it is:** A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes 1Claw as tools (e.g. `list_secrets`, `get_secret`, `put_secret`, `create_vault`, `share_secret`, `simulate_transaction`, `submit_transaction`). AI assistants (Claude, Cursor, GPT, etc.) call these tools so they can use secrets and submit transactions at runtime.
 
-**When to use it:** When you want an AI agent to read or write secrets, create vaults, or sign transactions through 1claw. Configure your AI tool to use the 1claw MCP server (hosted at `mcp.1claw.co` or run locally). The agent uses its own API key; you control what it can do via policies.
+**When to use it:** When you want an AI agent to read or write secrets, create vaults, or sign transactions through 1Claw. Configure your AI tool to use the 1Claw MCP server (hosted at `mcp.1claw.co` or run locally). The agent uses its own API key; you control what it can do via policies.
 
 **You need:** An agent registered in the dashboard (or via API), with policies that grant the agent access to the vaults and paths it needs. See [MCP Setup](/docs/vaults/mcp/setup) and [Give an agent access](/docs/vaults/golden-path).
 
@@ -98,7 +98,7 @@ Vault is the foundation: Shroud and Intents extend it (Shroud for LLM traffic, I
 
 **When to use it:** When your agents perform high-risk or irreversible operations (e.g. large transactions, policy changes, secret deletion) and you want human-in-the-loop approval before they proceed. The app provides a queue of pending approval requests with risk-tier badges, and requires step-up authentication (biometric or passkey attestation) for critical decisions.
 
-**You need:** The mobile app (available via TestFlight for iOS, beta). Log in with your 1claw credentials, register a passkey on the device, and your pending approvals will appear in real time via push notifications.
+**You need:** The mobile app (available via TestFlight for iOS, beta). Log in with your 1Claw credentials, register a passkey on the device, and your pending approvals will appear in real time via push notifications.
 
 ---
 

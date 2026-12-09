@@ -1,6 +1,6 @@
 ---
 title: "Thirdweb integration"
-description: Integrate 1claw alongside Thirdweb's SDK for agent-side signing, backend key management, and secret storage in full-stack web3 applications.
+description: Integrate 1Claw alongside Thirdweb's SDK for agent-side signing, backend key management, and secret storage in full-stack web3 applications.
 sidebar_position: 62
 ---
 
@@ -9,11 +9,11 @@ import TabItem from '@theme/TabItem';
 
 # Thirdweb Integration
 
-[Thirdweb](https://thirdweb.com) is a full-stack web3 SDK covering wallet connection, smart accounts, contract deployment, and frontend components. Many projects use Thirdweb for the user-facing side and need something else for backend/agent operations. That is where 1claw fits.
+[Thirdweb](https://thirdweb.com) is a full-stack web3 SDK covering wallet connection, smart accounts, contract deployment, and frontend components. Many projects use Thirdweb for the user-facing side and need something else for backend/agent operations. That is where 1Claw fits.
 
 ## Where each tool fits
 
-| Concern | Thirdweb | 1claw |
+| Concern | Thirdweb | 1Claw |
 |---------|----------|-------|
 | User wallet connection | ConnectWallet, in-app wallets | Not the primary path |
 | Smart accounts (AA) | Engine + Account Factory | Agent signing keys as smart account owner |
@@ -23,11 +23,11 @@ import TabItem from '@theme/TabItem';
 | Transaction guardrails | Engine admin controls | Per-agent allowlists, spend caps, daily limits |
 | AI agent integration | Not built in | Native agent auth, MCP, policy engine |
 
-**Key difference:** Thirdweb Engine is a self-hosted backend signer you run on your own infrastructure. 1claw is a managed service where keys are envelope-encrypted under a KMS-held KEK and unwrapped only to sign (in the vault, or the Shroud TEE), with policy and guardrails in front. If you are already running Engine and happy with the ops burden, keep it. If you want managed signing with policy enforcement, use 1claw.
+**Key difference:** Thirdweb Engine is a self-hosted backend signer you run on your own infrastructure. 1Claw is a managed service where keys are envelope-encrypted under a KMS-held KEK and unwrapped only to sign (in the vault, or the Shroud TEE), with policy and guardrails in front. If you are already running Engine and happy with the ops burden, keep it. If you want managed signing with policy enforcement, use 1Claw.
 
-## Replacing Thirdweb Engine with 1claw
+## Replacing Thirdweb Engine with 1Claw
 
-Thirdweb Engine requires you to host a server, manage a database, and hold private keys in the Engine wallet. 1claw removes that infrastructure.
+Thirdweb Engine requires you to host a server, manage a database, and hold private keys in the Engine wallet. 1Claw removes that infrastructure.
 
 **Thirdweb Engine (before):**
 
@@ -49,7 +49,7 @@ const result = await engine.contract.write({
 });
 ```
 
-**1claw (after):**
+**1Claw (after):**
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -74,7 +74,7 @@ What changes:
 - No self-hosted Engine server to manage
 - Private keys are HSM-backed and never exposed
 - Transaction guardrails are enforced before signing
-- Full audit trail in 1claw
+- Full audit trail in 1Claw
 
 What stays the same:
 
@@ -114,9 +114,9 @@ const secret = await agent.secrets.get(vaultId, "thirdweb/secret-key");
 const thirdwebSecretKey = secret.data?.value;
 ```
 
-## Using 1claw with Thirdweb smart accounts
+## Using 1Claw with Thirdweb smart accounts
 
-Thirdweb smart accounts (via Account Factory) need an owner/signer. A 1claw agent's signing key works as that owner.
+Thirdweb smart accounts (via Account Factory) need an owner/signer. A 1Claw agent's signing key works as that owner.
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -145,7 +145,7 @@ See the [Account Abstraction guide](/docs/treasury/account-abstraction) for more
 
 ## Hybrid architecture
 
-Many teams keep Thirdweb for the frontend and use 1claw for the backend:
+Many teams keep Thirdweb for the frontend and use 1Claw for the backend:
 
 ```
 User (browser)                     Your server                   Blockchain
@@ -165,7 +165,7 @@ User (browser)                     Your server                   Blockchain
 
 ## Concept map
 
-| Thirdweb concept | 1claw equivalent |
+| Thirdweb concept | 1Claw equivalent |
 |-----------------|------------------|
 | Engine backend wallet | Agent signing key |
 | Engine access token | Agent API key (`ocv_`) |

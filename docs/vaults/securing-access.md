@@ -6,7 +6,7 @@ sidebar_position: 2
 
 # Securing Agent Access
 
-Agents are 1claw's primary use case — AI systems that need credentials at runtime. Because agents operate autonomously, a leaked or over-privileged token can do more damage than a leaked human token. This guide covers the controls available to minimize that risk.
+Agents are 1Claw's primary use case — AI systems that need credentials at runtime. Because agents operate autonomously, a leaked or over-privileged token can do more damage than a leaked human token. This guide covers the controls available to minimize that risk.
 
 ## The default is safe-by-default
 

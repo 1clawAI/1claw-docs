@@ -1,12 +1,12 @@
 ---
 title: Billing & Usage
-description: 1claw subscription tiers and limits, how usage is tracked, prepaid credits, x402 on-chain payment for overages, and how to monitor your consumption.
+description: 1Claw subscription tiers and limits, how usage is tracked, prepaid credits, x402 on-chain payment for overages, and how to monitor your consumption.
 sidebar_position: 5
 ---
 
 # Billing & Usage
 
-1claw tracks every API request and offers flexible billing through subscription tiers with optional prepaid credits or on-chain micropayments for overages.
+1Claw tracks every API request and offers flexible billing through subscription tiers with optional prepaid credits or on-chain micropayments for overages.
 
 :::tip Try it out
 Try out the examples in this repo: **[Ampersend x402](https://github.com/1clawAI/1claw-examples/tree/main/ampersend-x402)** (x402 with Ampersend + MCP/HTTP/hybrid) and **[x402 Payments](https://github.com/1clawAI/1claw-examples/tree/main/x402-payments)** (real x402 against 1Claw endpoints with EOA key).

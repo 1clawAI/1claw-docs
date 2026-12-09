@@ -1,12 +1,12 @@
 ---
-title: What is 1claw?
-description: 1claw is a cloud HSM-backed secrets manager for humans and AI agents with vaults, path-based secrets, and policy-based access.
+title: What is 1Claw?
+description: 1Claw is a cloud HSM-backed secrets manager for humans and AI agents with vaults, path-based secrets, and policy-based access.
 sidebar_position: 0
 ---
 
-# What is 1claw?
+# What is 1Claw?
 
-1claw is a **cloud-hosted secrets manager** built for both **humans** (developers, teams) and **AI agents** (Claude, GPT, MCP servers, custom bots). Secrets are stored in **vaults** and encrypted with keys held in a **Hardware Security Module (HSM)** — in production, Google Cloud KMS. Access is controlled by **policies** that tie a principal (user or agent) to path patterns and permissions, with optional expiry and conditions.
+1Claw is a **cloud-hosted secrets manager** built for both **humans** (developers, teams) and **AI agents** (Claude, GPT, MCP servers, custom bots). Secrets are stored in **vaults** and encrypted with keys held in a **Hardware Security Module (HSM)** — in production, Google Cloud KMS. Access is controlled by **policies** that tie a principal (user or agent) to path patterns and permissions, with optional expiry and conditions.
 
 ## Core ideas
 
@@ -21,7 +21,7 @@ Humans need to **create** vaults, **store** and **rotate** secrets, **register**
 
 ## Next
 
-- [Parts of 1claw](/docs/concepts/parts-of-1claw) — API, Dashboard, MCP, CLI, SDK: what each is for and when to use it.
+- [Parts of 1Claw](/docs/concepts/parts-of-1claw) — API, Dashboard, MCP, CLI, SDK: what each is for and when to use it.
 - [HSM architecture](/docs/concepts/hsm-architecture) — How keys and encryption work.
 - [Secrets model](/docs/concepts/secrets-model) — Paths, types, versioning.
 - [Human vs Agent API](/docs/concepts/human-vs-agent-api) — When to use which and how auth differs.

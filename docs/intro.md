@@ -1,13 +1,13 @@
 ---
 title: Introduction
-description: 1claw is a cloud HSM secrets manager that lets humans grant AI agents scoped, audited, revocable access to secrets without exposing raw credentials.
-keywords: [1claw, HSM, secrets manager, AI agents, vault, zero trust, cloud HSM]
+description: 1Claw is a cloud HSM secrets manager that lets humans grant AI agents scoped, audited, revocable access to secrets without exposing raw credentials.
+keywords: [1Claw, HSM, secrets manager, AI agents, vault, zero trust, cloud HSM]
 sidebar_position: 0
 ---
 
 # Introduction
 
-1claw is a **cloud-hosted Hardware Security Module (HSM) secrets manager** for humans and AI agents. It lets you store API keys, tokens, and other credentials in a vault encrypted by keys that never leave the HSM. You control which agents can access which secrets, with what permissions, and for how long — and agents fetch secrets at runtime instead of holding them in context or environment.
+1Claw is a **cloud-hosted Hardware Security Module (HSM) secrets manager** for humans and AI agents. It lets you store API keys, tokens, and other credentials in a vault encrypted by keys that never leave the HSM. You control which agents can access which secrets, with what permissions, and for how long — and agents fetch secrets at runtime instead of holding them in context or environment.
 
 :::tip Try it out
 Try out the examples in this repo: **[Basic](https://github.com/1clawAI/1claw-examples/tree/main/basic)** (vault, secrets, billing, sharing), **[LangChain Agent](https://github.com/1clawAI/1claw-examples/tree/main/langchain-agent)** (agent + vault), **[Shroud Demo](https://github.com/1clawAI/1claw-examples/tree/main/shroud/01-basic-demo)** (LLM proxy + Intents). See the [examples README](https://github.com/1clawAI/1claw-examples) for the full list.
@@ -15,7 +15,7 @@ Try out the examples in this repo: **[Basic](https://github.com/1clawAI/1claw-ex
 
 ## Products
 
-1claw is built around these products (they work together):
+1Claw is built around these products (they work together):
 
 | Product | What it does | Docs |
 |--------|----------------|------|
@@ -104,8 +104,8 @@ Base URL: `https://api.1claw.co` (or your Cloud Run URL). The dashboard at [1cla
 
 ## Next steps
 
-- [What is 1claw?](/docs/concepts/what-is-1claw) — Core concepts in more detail.
-- [Parts of 1claw](/docs/concepts/parts-of-1claw) — Three products (Vault, Shroud, Intents) and how to use them (Dashboard, API, MCP, CLI, SDK).
+- [What is 1Claw?](/docs/concepts/what-is-1claw) — Core concepts in more detail.
+- [Parts of 1Claw](/docs/concepts/parts-of-1claw) — Three products (Vault, Shroud, Intents) and how to use them (Dashboard, API, MCP, CLI, SDK).
 - [Quickstart](/docs/quickstart) — Fastest path: `1claw setup`, human path, or agent path.
 - [Shroud](/docs/agents/shroud/overview) — Route LLM traffic through Shroud for inspection and redaction.
 - [Intents API](/docs/agents/intents/overview) — Let agents sign transactions without seeing keys.

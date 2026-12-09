@@ -1,6 +1,6 @@
 ---
 title: MCP Setup Guide
-description: Step-by-step instructions for installing and configuring the 1claw MCP server with Claude Desktop, Cursor, and other MCP clients.
+description: Step-by-step instructions for installing and configuring the 1Claw MCP server with Claude Desktop, Cursor, and other MCP clients.
 sidebar_position: 1
 ---
 
@@ -13,7 +13,7 @@ import TabItem from '@theme/TabItem';
 
 Before configuring the MCP server, you need:
 
-1. **A 1claw account** — Sign up at [1claw.co](https://1claw.co)
+1. **A 1Claw account** — Sign up at [1claw.co](https://1claw.co)
 2. **A vault** — Create one from the dashboard
 3. **An agent** — Register an agent and save the API key (`ocv_...`)
 4. **A policy** — Grant the agent read access to the secret paths it needs
@@ -24,7 +24,7 @@ Try out the example in this repo: **[FastMCP Tool Server](https://github.com/1cl
 
 ## Option 1: Hosted server (recommended)
 
-The simplest setup — no local installation needed. The hosted MCP server runs at `mcp.1claw.co` and authenticates per-connection with a **Bearer JWT**. You get the JWT by calling the 1claw API with your **agent ID** and **API key** (`ocv_...`):
+The simplest setup — no local installation needed. The hosted MCP server runs at `mcp.1claw.co` and authenticates per-connection with a **Bearer JWT**. You get the JWT by calling the 1Claw API with your **agent ID** and **API key** (`ocv_...`):
 
 <Tabs groupId="code-examples">
 <TabItem value="curl" label="curl">
@@ -109,7 +109,7 @@ Add to `.cursor/mcp.json` in your project root:
 
 ### Claude Code
 
-Claude Code uses the same MCP configuration as Cursor. Use either the **hosted** or **local (stdio)** config above (Cursor section). Then optionally [install the 1claw skill](/docs/integrations/claude-code#2-optional-install-the-1claw-skill) so Claude knows when and how to use 1claw.
+Claude Code uses the same MCP configuration as Cursor. Use either the **hosted** or **local (stdio)** config above (Cursor section). Then optionally [install the 1Claw skill](/docs/integrations/claude-code#2-optional-install-the-1claw-skill) so Claude knows when and how to use 1Claw.
 
 ### Any MCP client
 
@@ -202,7 +202,7 @@ Swap `@1claw/mcp` for `@1claw/mcp-vault` (same env vars) or `@1claw/mcp-guard` (
 
 After configuration, ask your AI agent:
 
-> "List the secrets in my 1claw vault."
+> "List the secrets in my 1Claw vault."
 
 The agent should call `list_secrets` and return the paths and metadata of your secrets. If you get an authentication error, verify your agent credentials (agent ID + API key, or JWT) and vault ID.
 

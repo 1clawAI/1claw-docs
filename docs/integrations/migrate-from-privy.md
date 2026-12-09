@@ -1,6 +1,6 @@
 ---
 title: "Migrate from Privy"
-description: Integrate 1claw alongside Privy's embedded wallets. Use Privy for user wallets and 1claw for agent signing, treasury operations, and server-side key management.
+description: Integrate 1Claw alongside Privy's embedded wallets. Use Privy for user wallets and 1Claw for agent signing, treasury operations, and server-side key management.
 sidebar_position: 52
 ---
 
@@ -9,11 +9,11 @@ import TabItem from '@theme/TabItem';
 
 # Migrate from Privy
 
-[Privy](https://privy.io) gives you embedded wallets, server wallets, and auth flows for end users. If your application already uses Privy, this guide shows how to layer 1claw underneath for agent-side operations, server-side key management, and treasury workflows that Privy does not cover.
+[Privy](https://privy.io) gives you embedded wallets, server wallets, and auth flows for end users. If your application already uses Privy, this guide shows how to layer 1Claw underneath for agent-side operations, server-side key management, and treasury workflows that Privy does not cover.
 
 ## When to use which
 
-| Use case | Privy | 1claw |
+| Use case | Privy | 1Claw |
 |----------|-------|-------|
 | User login (email, social, passkey) | Privy Auth | Not the primary path. Available via [social login](/docs/treasury/embedded-wallets) for platform apps |
 | User-facing embedded wallet | Privy embedded wallets | Not needed for user wallets |
@@ -24,9 +24,9 @@ import TabItem from '@theme/TabItem';
 | Multisig treasury | Not available | Safe-based treasury proposals |
 | Audit trail | Limited | Hash-chained audit log with tamper detection |
 
-**The pattern:** Privy handles user authentication and user-owned wallets. 1claw handles everything behind the user: agent credentials, backend signing keys, treasury operations, and LLM security.
+**The pattern:** Privy handles user authentication and user-owned wallets. 1Claw handles everything behind the user: agent credentials, backend signing keys, treasury operations, and LLM security.
 
-## Architecture: Privy + 1claw together
+## Architecture: Privy + 1Claw together
 
 ```
 End user                           Your app backend               Blockchain
@@ -47,9 +47,9 @@ End user                           Your app backend               Blockchain
   |                                 - Secret redaction                |
 ```
 
-## Step 1: Move server wallet operations to 1claw
+## Step 1: Move server wallet operations to 1Claw
 
-Privy's server wallets use the `@privy-io/server-auth` SDK. The equivalent in 1claw is an agent with a provisioned signing key.
+Privy's server wallets use the `@privy-io/server-auth` SDK. The equivalent in 1Claw is an agent with a provisioned signing key.
 
 **Privy (before):**
 
@@ -77,7 +77,7 @@ const { hash } = await privy.walletApi.ethereum.sendTransaction({
 });
 ```
 
-**1claw (after):**
+**1Claw (after):**
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -103,13 +103,13 @@ console.log("tx_hash:", tx.data?.tx_hash);
 
 Differences worth noting:
 
-- Privy uses CAIP-2 chain identifiers (`eip155:8453`). 1claw uses chain names (`base`, `ethereum`, `sepolia`).
-- 1claw takes ETH as the value unit. The server converts to wei.
-- 1claw signing keys are provisioned by a human, not created by the agent. This separation is intentional: agents should not be able to create their own keys.
+- Privy uses CAIP-2 chain identifiers (`eip155:8453`). 1Claw uses chain names (`base`, `ethereum`, `sepolia`).
+- 1Claw takes ETH as the value unit. The server converts to wei.
+- 1Claw signing keys are provisioned by a human, not created by the agent. This separation is intentional: agents should not be able to create their own keys.
 
 ### Transaction guardrails
 
-Privy does not have native transaction guardrails. 1claw lets you set per-agent constraints:
+Privy does not have native transaction guardrails. 1Claw lets you set per-agent constraints:
 
 ```bash
 curl -X PATCH "https://api.1claw.co/v1/agents/$AGENT_ID" \
@@ -127,7 +127,7 @@ Every transaction is validated against these rules before signing. Violations re
 
 ## Step 2: Store backend secrets in the vault
 
-If you keep API keys, webhook secrets, or database credentials in environment variables or Privy's dashboard, move them to a 1claw vault.
+If you keep API keys, webhook secrets, or database credentials in environment variables or Privy's dashboard, move them to a 1Claw vault.
 
 ```bash
 # Store your Privy app secret itself in 1claw
@@ -150,9 +150,9 @@ const privySecret = secret.data?.value;
 
 This way your Privy credentials are HSM-encrypted, access-policy-gated, and audit-logged instead of sitting in an `.env` file or a CI/CD dashboard.
 
-## Step 3: Use 1claw for agent and automation workflows
+## Step 3: Use 1Claw for agent and automation workflows
 
-Privy is designed for user-facing flows. For backend processes that need to sign transactions, manage keys, or call APIs without a user clicking "approve" in a browser, 1claw is the better fit.
+Privy is designed for user-facing flows. For backend processes that need to sign transactions, manage keys, or call APIs without a user clicking "approve" in a browser, 1Claw is the better fit.
 
 **Example: an AI agent that rebalances a portfolio**
 
@@ -185,12 +185,12 @@ This agent has:
 
 - An HSM-backed signing key it cannot extract
 - Guardrails limiting which contracts it can call and how much it can spend
-- A full audit trail in 1claw
+- A full audit trail in 1Claw
 - Optional Tenderly simulation before committing
 
 ## Step 4: Add treasury operations (optional)
 
-If your project manages a multisig treasury, 1claw provides Safe-based proposals that work with agent delegation:
+If your project manages a multisig treasury, 1Claw provides Safe-based proposals that work with agent delegation:
 
 ```typescript
 // Agent proposes a treasury transaction
@@ -210,7 +210,7 @@ See the [Treasury guide](/docs/treasury/overview) for the full flow.
 
 ## Privy-to-1claw concept map
 
-| Privy concept | 1claw equivalent | Notes |
+| Privy concept | 1Claw equivalent | Notes |
 |---------------|------------------|-------|
 | App ID + App Secret | Org + human API key (`1ck_`) | Per-org isolation |
 | Server wallet | Agent signing key | HSM-backed, never exposed |

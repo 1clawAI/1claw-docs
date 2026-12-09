@@ -1,6 +1,6 @@
 ---
 title: "MCP for AI coding tools"
-description: "Configure the 1claw MCP server in Cursor, Claude Desktop, Claude Code, VS Code Copilot and Windsurf: per-client setup, security practices and advanced use."
+description: "Configure the 1Claw MCP server in Cursor, Claude Desktop, Claude Code, VS Code Copilot and Windsurf: per-client setup, security practices and advanced use."
 sidebar_position: 59
 ---
 
@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 # MCP for AI Coding Tools
 
-The [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is a standard for connecting AI tools to external data sources and actions. 1claw ships an MCP server that exposes vault operations, transaction signing, and more as tools that any MCP-compatible AI assistant can call.
+The [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is a standard for connecting AI tools to external data sources and actions. 1Claw ships an MCP server that exposes vault operations, transaction signing, and more as tools that any MCP-compatible AI assistant can call.
 
 This guide goes beyond the [basic MCP setup](/docs/integrations/mcp-integration) to cover configuration for specific tools, security best practices, and advanced usage patterns.
 
@@ -177,7 +177,7 @@ For fully local operation with encrypted secret storage:
 1claw setup --local      # configure AI clients for local mode
 ```
 
-In local mode, the MCP server connects to the daemon via Unix socket. Secrets are stored in an AES-256-GCM encrypted file at `~/.config/1claw/local-vault.enc`. No network calls to the 1claw API unless you explicitly sync.
+In local mode, the MCP server connects to the daemon via Unix socket. Secrets are stored in an AES-256-GCM encrypted file at `~/.config/1claw/local-vault.enc`. No network calls to the 1Claw API unless you explicitly sync.
 
 ## Available MCP tools
 
@@ -241,7 +241,7 @@ The assistant calls `get_secret` to fetch the key, then uses it in a subsequent 
 
 > "Sign and broadcast a transaction sending 0.001 ETH to 0xdead...beef on Sepolia"
 
-The assistant calls `submit_transaction` with the parameters. 1claw signs server-side and returns the tx hash.
+The assistant calls `submit_transaction` with the parameters. 1Claw signs server-side and returns the tx hash.
 
 ### Rotate credentials
 

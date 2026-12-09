@@ -6,11 +6,11 @@ sidebar_position: 5
 
 # Customer-Managed Encryption Keys (CMEK)
 
-CMEK adds a **client-side encryption layer** on top of 1claw's HSM-backed envelope encryption. Your key never touches 1claw servers — only its SHA-256 fingerprint is stored so the vault can track which key was used.
+CMEK adds a **client-side encryption layer** on top of 1Claw's HSM-backed envelope encryption. Your key never touches 1Claw servers — only its SHA-256 fingerprint is stored so the vault can track which key was used.
 
 ## Who this is for
 
-CMEK is designed for organizations that require **cryptographic proof that 1claw cannot access their secrets unilaterally**. If you don't have this requirement, the default HSM encryption is already strong — every vault gets its own KEK in the HSM, every secret version gets a fresh DEK, and plaintext keys exist only in memory during crypto operations.
+CMEK is designed for organizations that require **cryptographic proof that 1Claw cannot access their secrets unilaterally**. If you don't have this requirement, the default HSM encryption is already strong — every vault gets its own KEK in the HSM, every secret version gets a fresh DEK, and plaintext keys exist only in memory during crypto operations.
 
 CMEK is available on **Business** and **Enterprise** plans.
 
@@ -21,7 +21,7 @@ CMEK cannot be enabled or rotated on the signing-key vaults (`__agent-keys`, `__
 When CMEK is enabled on a vault, secrets are double-encrypted:
 
 1. **Client-side**: You encrypt the secret value with your CMEK key (AES-256-GCM) before it reaches the server.
-2. **Server-side**: 1claw applies its standard HSM envelope encryption on top.
+2. **Server-side**: 1Claw applies its standard HSM envelope encryption on top.
 
 At rest, each secret is wrapped in two independent encryption layers. A full server compromise yields only doubly-encrypted blobs — useless without your CMEK key.
 
@@ -118,7 +118,7 @@ The `cmek_encrypted` flag on the response tells you whether the value needs clie
 
 ## Key rotation
 
-Over time, you may need to rotate your CMEK key (policy requirements, suspected compromise, etc.). 1claw supports **server-assisted rotation** that handles large vaults efficiently.
+Over time, you may need to rotate your CMEK key (policy requirements, suspected compromise, etc.). 1Claw supports **server-assisted rotation** that handles large vaults efficiently.
 
 ### How server-assisted rotation works
 
@@ -170,8 +170,8 @@ If you do use CMEK with agents:
 
 | Threat | Protected? |
 |--------|-----------|
-| 1claw server compromise | Yes — attacker gets doubly-encrypted blobs |
-| 1claw operator reading secrets | Yes — operator cannot decrypt without your key |
+| 1Claw server compromise | Yes — attacker gets doubly-encrypted blobs |
+| 1Claw operator reading secrets | Yes — operator cannot decrypt without your key |
 | Database backup theft | Yes — backups contain only encrypted data |
 | Your CMEK key leaked | No — attacker with key + API access can read secrets |
 | Compromised agent environment | Partially — depends on how the key is stored |

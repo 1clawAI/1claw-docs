@@ -6,11 +6,11 @@ sidebar_position: 17
 
 # Multi-Party Computation (MPC)
 
-MPC splits each secret's data-encryption key (DEK) across multiple HSM providers. Even if one provider is fully compromised, the attacker cannot reconstruct the DEK — they hold only one share. This is an opt-in, vault-level feature that layers on top of 1claw's standard HSM envelope encryption.
+MPC splits each secret's data-encryption key (DEK) across multiple HSM providers. Even if one provider is fully compromised, the attacker cannot reconstruct the DEK — they hold only one share. This is an opt-in, vault-level feature that layers on top of 1Claw's standard HSM envelope encryption.
 
 ## Custody modes
 
-1claw supports three custody modes, each with different trust and operational trade-offs:
+1Claw supports three custody modes, each with different trust and operational trade-offs:
 
 ### `2of2_client_custody` — XOR split
 
@@ -18,7 +18,7 @@ The DEK is XOR-split into two shares: one stored on the server (encrypted by GCP
 
 - **Write:** `PUT` response includes `client_share` (base64). You must store this.
 - **Read:** `GET` requires the `X-Client-Share` header with your share.
-- **Trust model:** 1claw cannot decrypt without your share; you cannot decrypt without theirs.
+- **Trust model:** 1Claw cannot decrypt without your share; you cannot decrypt without theirs.
 
 Best for: maximum sovereignty when you can securely store the client share.
 
@@ -155,7 +155,7 @@ The Shamir implementation uses **GF(256)** arithmetic with a configurable thresh
 
 ## Use cases
 
-- **Regulatory compliance** — demonstrate that no single entity (including 1claw) can access secrets unilaterally
+- **Regulatory compliance** — demonstrate that no single entity (including 1Claw) can access secrets unilaterally
 - **High-security vaults** — signing keys, root credentials, and other crown-jewel secrets
 - **Multi-cloud strategy** — eliminate single-provider risk for your most sensitive data
 - **Key escrow** — client share acts as an independent recovery mechanism

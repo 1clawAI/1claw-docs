@@ -1,6 +1,6 @@
 ---
 title: Changelog 2026
-description: "1claw product and API release notes for 2026, newest first: Browser Bridge, Environment Variables, Cedar and OPA enforcement v2, billing quotas and more."
+description: "1Claw product and API release notes for 2026, newest first: Browser Bridge, Environment Variables, Cedar and OPA enforcement v2, billing quotas and more."
 sidebar_label: "2026"
 ---
 
@@ -1024,7 +1024,7 @@ Installing has no MCP tool: it stays a human action.
 
 An approval used to describe a transaction. It can now describe a refund, a
 post, an invoice — any business action — in plain language, with the risk tier
-decided by 1claw rather than by the agent asking.
+decided by 1Claw rather than by the agent asking.
 
 **`POST /v1/approvals/request` accepts business actions.** Name them
 `namespace.verb` (`refund.create`, `social.post`). Two new fields:
@@ -1034,7 +1034,7 @@ decided by 1claw rather than by the agent asking.
   derived from the payload, so a summary that flatters it changes what your
   operator reads and nothing about how strong the approval must be. The
   dashboard shows both.
-- `declared_risk_tier` — advisory. 1claw derives its own floor and takes the
+- `declared_risk_tier` — advisory. 1Claw derives its own floor and takes the
   higher of the two. You can ask for a stricter review, never a weaker one: an
   agent declaring tier 1 on a $500 refund gets tier 2, and the response returns
   `risk_tier` (enforced), `declared_risk_tier` (asked for) and
@@ -1047,7 +1047,7 @@ SMS, push, or email, rendered from your agent's `summary_template`.
 
 `policy_change`, `card_order`, `agent_transaction`, `agent_execution` and
 `agent_sign_intent` return **403** when an agent requests them directly. These
-are the approvals 1claw *executes* when a human approves — and the wording a
+are the approvals 1Claw *executes* when a human approves — and the wording a
 human reads has to come from the same place as the side effect that follows.
 They are still raised for you automatically by the endpoints that need them.
 

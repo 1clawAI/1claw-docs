@@ -1,12 +1,12 @@
 ---
 title: API & MCP Testing
-description: Complete guide to testing the 1claw API and MCP server using curl, including every endpoint group with working examples.
+description: Complete guide to testing the 1Claw API and MCP server using curl, including every endpoint group with working examples.
 sidebar_position: 1
 ---
 
 # API & MCP Testing
 
-This page provides ready-to-run `curl` commands for every area of the 1claw API and MCP server. Use these to verify your deployment, debug integrations, or explore the API interactively.
+This page provides ready-to-run `curl` commands for every area of the 1Claw API and MCP server. Use these to verify your deployment, debug integrations, or explore the API interactively.
 
 ## Setup
 

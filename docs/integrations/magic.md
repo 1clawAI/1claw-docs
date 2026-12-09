@@ -1,6 +1,6 @@
 ---
 title: "Magic integration"
-description: Use Magic for auth-focused embedded wallets and 1claw for agent signing, backend key management, and vault operations.
+description: Use Magic for auth-focused embedded wallets and 1Claw for agent signing, backend key management, and vault operations.
 sidebar_position: 63
 ---
 
@@ -9,16 +9,16 @@ import TabItem from '@theme/TabItem';
 
 # Magic Integration
 
-[Magic](https://magic.link) provides passwordless authentication and embedded wallets, primarily used in enterprise and B2B web3 applications. Users log in via email magic links or social auth and get an embedded wallet. 1claw handles the server-side: agent credentials, backend signing keys, and operations that run without a user present.
+[Magic](https://magic.link) provides passwordless authentication and embedded wallets, primarily used in enterprise and B2B web3 applications. Users log in via email magic links or social auth and get an embedded wallet. 1Claw handles the server-side: agent credentials, backend signing keys, and operations that run without a user present.
 
 ## Where each tool fits
 
-| Concern | Magic | 1claw |
+| Concern | Magic | 1Claw |
 |---------|-------|-------|
 | User login (email magic link, social) | Magic Auth / Magic Connect | Not the primary path |
 | User-facing embedded wallet | Magic wallet (Delegated Key Management) | Not needed for user wallets |
 | Backend signing | Not provided | Agent signing keys + Intents API |
-| Enterprise SSO (SAML, OIDC) | Magic Enterprise | 1claw supports SSO via WorkOS |
+| Enterprise SSO (SAML, OIDC) | Magic Enterprise | 1Claw supports SSO via WorkOS |
 | API credential storage | Not provided | Vault with HSM encryption |
 | Transaction guardrails | Not provided | Per-agent allowlists, spend caps |
 | LLM proxy | Not provided | Shroud TEE proxy |
@@ -45,9 +45,9 @@ const secret = await oneclaw.secrets.get(vaultId, "magic/secret-key");
 const magicSecretKey = secret.data?.value;
 ```
 
-## Backend operations with 1claw
+## Backend operations with 1Claw
 
-Magic handles user-facing auth and signing. For background operations that run without a user session, use 1claw:
+Magic handles user-facing auth and signing. For background operations that run without a user session, use 1Claw:
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -73,7 +73,7 @@ For enterprise B2B applications where Magic provides SSO login:
 
 1. Users authenticate through Magic with SAML/OIDC
 2. Your backend validates the Magic DID token
-3. Backend operations (batch mints, reward distributions, automated compliance) run through 1claw
+3. Backend operations (batch mints, reward distributions, automated compliance) run through 1Claw
 
 ```typescript
 // Validate Magic DID token (your existing auth)
@@ -92,13 +92,13 @@ const tx = await agent.agents.submitTransaction(agentId, {
 
 ## Concept map
 
-| Magic concept | 1claw equivalent |
+| Magic concept | 1Claw equivalent |
 |--------------|------------------|
 | Publishable API key | Not applicable (frontend only) |
 | Secret key | Vault secret |
 | DID token (user auth) | Agent JWT (agent auth) |
 | Delegated Key Management | HSM-backed signing keys |
-| Magic Admin SDK | 1claw SDK / Intents API |
+| Magic Admin SDK | 1Claw SDK / Intents API |
 
 ## Further reading
 

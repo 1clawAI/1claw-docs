@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 # Update a secret (new version)
 
-In 1claw, there is no separate "update" endpoint. To **update** a secret you **PUT** to the same vault and path with a new body. That creates a **new version** (version 2, 3, …). The previous version remains stored but the default "latest" read returns the newest version.
+In 1Claw, there is no separate "update" endpoint. To **update** a secret you **PUT** to the same vault and path with a new body. That creates a **new version** (version 2, 3, …). The previous version remains stored but the default "latest" read returns the newest version.
 
 **Endpoint:** `PUT /v1/vaults/:vault_id/secrets/:path`  
 **Authentication:** Bearer JWT

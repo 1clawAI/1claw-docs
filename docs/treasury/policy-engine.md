@@ -6,7 +6,7 @@ keywords: [policy engine, Cedar, OPA, consensus, pending approvals, contract ABI
 
 # Policy Engine — Cedar, OPA & Consensus
 
-1claw ships a **built-in policy engine** (glob paths, permissions, conditions, priority, deny/allow) on every tier. **Team+** orgs can add **Cedar** policies; **Business+** orgs can add **OPA (Rego/WASM)** policies. **v0.48.0** wires Cedar/OPA into live enforcement with **shadow mode** (observe-only) and **consensus triggers** (human approval before signing).
+1Claw ships a **built-in policy engine** (glob paths, permissions, conditions, priority, deny/allow) on every tier. **Team+** orgs can add **Cedar** policies; **Business+** orgs can add **OPA (Rego/WASM)** policies. **v0.48.0** wires Cedar/OPA into live enforcement with **shadow mode** (observe-only) and **consensus triggers** (human approval before signing).
 
 :::info Tier gating
 - **Cedar:** Team, Business, Enterprise

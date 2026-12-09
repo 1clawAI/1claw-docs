@@ -424,7 +424,7 @@ The Bankr key vending system issues short-lived `bk_usr_` API keys to agents on 
 
 ## First: keep the key off the agent's machine
 
-Key vending controls what 1claw hands out. It cannot control a key the Bankr CLI already holds. `bankr login` writes the key to `~/.bankr/config.json`, and the CLI also reads `BANKR_API_KEY`; an agent with a shell on that host can read either and call `api.bankr.bot` directly, bypassing every 1claw policy. So the first step of any setup is to make sure the key exists only inside 1claw, and every Bankr call goes through it:
+Key vending controls what 1Claw hands out. It cannot control a key the Bankr CLI already holds. `bankr login` writes the key to `~/.bankr/config.json`, and the CLI also reads `BANKR_API_KEY`; an agent with a shell on that host can read either and call `api.bankr.bot` directly, bypassing every 1Claw policy. So the first step of any setup is to make sure the key exists only inside 1Claw, and every Bankr call goes through it:
 
 ```
 BNKR agent ──► 1claw (binding "bankr") ──► host allowlist api.bankr.bot ──► X-API-Key injected ──► api.bankr.bot
@@ -476,7 +476,7 @@ curl -X POST "https://api.1claw.co/v1/agents/$AGENT_ID/execute" \
        "params":{"method":"POST","path":"/agent/prompt","body":{"prompt":"..."}}}'
 ```
 
-(or the `execute_http` MCP tool with `binding: "bankr"`), or keep using the Bankr CLI unchanged by pointing it at a local 1claw proxy:
+(or the `execute_http` MCP tool with `binding: "bankr"`), or keep using the Bankr CLI unchanged by pointing it at a local 1Claw proxy:
 
 ```bash
 export ONECLAW_PROXY_TOKEN="$(openssl rand -hex 24)"   # proxy token; without it the proxy prints a fresh one per run
@@ -498,13 +498,13 @@ export BANKR_API_URL=http://127.0.0.1:8787
 export BANKR_API_KEY="$ONECLAW_PROXY_TOKEN"
 ```
 
-The proxy turns each CLI request into `POST /v1/agents/{id}/execute` for the binding (or, with the daemon, into a policy-checked injection from the local vault). The vault checks the host and path allowlists and the agent's policies, injects the real key, and returns the upstream response. The proxy checks the credential the CLI sends (as `Authorization: Bearer` or `X-API-Key`) against its proxy token, answers 401 on a mismatch, and drops it before forwarding. Pass `--no-auth` to skip that check (not recommended). A 1claw refusal comes back as 403; if 1claw is unreachable the proxy answers 502 and the CLI stops. Every call is in the audit log.
+The proxy turns each CLI request into `POST /v1/agents/{id}/execute` for the binding (or, with the daemon, into a policy-checked injection from the local vault). The vault checks the host and path allowlists and the agent's policies, injects the real key, and returns the upstream response. The proxy checks the credential the CLI sends (as `Authorization: Bearer` or `X-API-Key`) against its proxy token, answers 401 on a mismatch, and drops it before forwarding. Pass `--no-auth` to skip that check (not recommended). A 1Claw refusal comes back as 403; if 1Claw is unreachable the proxy answers 502 and the CLI stops. Every call is in the audit log.
 
-**If the agent has a Bankr skill or system prompt**, strip every instruction that stores or reads a key (`bankr login`, "set BANKR_API_KEY to your key", reading `~/.bankr/config.json`). The `bankr ...` commands themselves stay as they are; the proxy env vars are the only setup the skill should mention, and the agent must be told that a 502 from Bankr means 1claw is unavailable and the task stops, not that it should look for another credential.
+**If the agent has a Bankr skill or system prompt**, strip every instruction that stores or reads a key (`bankr login`, "set BANKR_API_KEY to your key", reading `~/.bankr/config.json`). The `bankr ...` commands themselves stay as they are; the proxy env vars are the only setup the skill should mention, and the agent must be told that a 502 from Bankr means 1Claw is unavailable and the task stops, not that it should look for another credential.
 
 **The CLI's own session is a separate credential.** `1claw login` stores a cloud session token (24h) in `~/.config/1claw/config.json`, mode 0600. The local vault policy does not cover it, and no file mode can: an agent running as *your* Unix user can read anything you can. If the agent shares your account, run `1claw logout` on that host when you are done, or give the agent its own Unix user and share only the daemon socket with it: `1claw daemon start --socket-group <group>` (socket 0660 for that group; your config stays yours). Sensitive actions (treasury sends, wallet export, secret reads on accounts with `require_passkey_for_vaults`) also need a passkey or step-up the token alone cannot satisfy.
 
-Belt and braces: run the agent inside a 1claw runtime (there is no `~/.bankr` in the container), and block outbound `api.bankr.bot` from the agent host with a firewall rule so a leaked key would be useless from that machine.
+Belt and braces: run the agent inside a 1Claw runtime (there is no `~/.bankr` in the container), and block outbound `api.bankr.bot` from the agent host with a firewall rule so a leaked key would be useless from that machine.
 
 ## Setup: dynamic key vending
 
@@ -4288,7 +4288,7 @@ Part of the [Intents API](/docs/agents/intents/overview) guide.
 
 ## Multi-chain signing keys {#signing-keys}
 
-Instead of manually storing a raw private key in a vault, you can provision signing keys directly on the agent. 1claw generates the keypair in the vault and stores the private key in the org's `__agent-keys` vault, envelope-encrypted under a KEK that never leaves Cloud KMS (HSM on paid tiers). The agent never sees the key; the vault (or the Shroud TEE) unwraps it to sign and drops it. This is `custody: server` — 1Claw can sign on the agent's behalf. For keys 1Claw cannot sign with alone, see [Custody](/docs/security/custody).
+Instead of manually storing a raw private key in a vault, you can provision signing keys directly on the agent. 1Claw generates the keypair in the vault and stores the private key in the org's `__agent-keys` vault, envelope-encrypted under a KEK that never leaves Cloud KMS (HSM on paid tiers). The agent never sees the key; the vault (or the Shroud TEE) unwraps it to sign and drops it. This is `custody: server` — 1Claw can sign on the agent's behalf. For keys 1Claw cannot sign with alone, see [Custody](/docs/security/custody).
 
 ### Supported chains
 
@@ -4370,11 +4370,11 @@ The Intents API signs and broadcasts native transactions for **Bitcoin, Solana, 
 
 Bitcoin signing uses the official [`rust-bitcoin`](https://github.com/rust-bitcoin/rust-bitcoin) crate (v0.32) with full support for P2PKH, P2SH, P2WPKH, P2WSH, and P2TR (Taproot) recipient addresses. Solana signing uses the official [`solana-sdk`](https://docs.rs/solana-sdk) crate (v4) with native PDA derivation and SPL token transfer support. XRP uses [`xrpl-rust`](https://crates.io/crates/xrpl-rust) for **31 supported transaction types** — a 1Claw subset, not the full XRPL catalog.
 
-1claw fetches the chain-specific data it needs automatically (UTXOs and fee rate for Bitcoin, latest blockhash for Solana, account sequence for XRP, protocol parameters and UTXOs for Cardano, the reference block for Tron), signs, and (unless you use the sign-only endpoint) broadcasts via the chain's RPC.
+1Claw fetches the chain-specific data it needs automatically (UTXOs and fee rate for Bitcoin, latest blockhash for Solana, account sequence for XRP, protocol parameters and UTXOs for Cardano, the reference block for Tron), signs, and (unless you use the sign-only endpoint) broadcasts via the chain's RPC.
 
 ### Value units
 
-`value` is always the **human-readable major unit** as a decimal string (e.g. `"0.5"` for 0.5 BTC). 1claw converts to base units internally:
+`value` is always the **human-readable major unit** as a decimal string (e.g. `"0.5"` for 0.5 BTC). 1Claw converts to base units internally:
 
 | Chain | Base unit | Decimals | Address format |
 | --- | --- | --- | --- |
@@ -5327,16 +5327,16 @@ The agent detail page shows a **Memory** card with:
 
 ---
 
-## OIDC federation — use 1claw as an IdP for Anthropic WIF
+## OIDC federation — use 1Claw as an IdP for Anthropic WIF
 
 ---
-title: OIDC federation — use 1claw as an IdP for Anthropic WIF
-description: "Use 1claw as an OIDC issuer: mint short-lived RS256 JWTs and exchange them for Anthropic Workload Identity Federation tokens, with no static API keys."
+title: OIDC federation — use 1Claw as an IdP for Anthropic WIF
+description: "Use 1Claw as an OIDC issuer: mint short-lived RS256 JWTs and exchange them for Anthropic Workload Identity Federation tokens, with no static API keys."
 ---
 
 # OIDC federation — Anthropic Workload Identity Federation (WIF)
 
-1claw publishes a standard OpenID Connect issuer — discovery doc, JWKS, and an RFC 8693 token-exchange endpoint — so any external service that supports OIDC federation can validate 1claw-issued JWTs against the published JWKS. **No static Anthropic key, no static GCP service-account key, no static AWS access key sitting on disk.**
+1Claw publishes a standard OpenID Connect issuer — discovery doc, JWKS, and an RFC 8693 token-exchange endpoint — so any external service that supports OIDC federation can validate 1claw-issued JWTs against the published JWKS. **No static Anthropic key, no static GCP service-account key, no static AWS access key sitting on disk.**
 
 ## How it works
 
@@ -5375,9 +5375,9 @@ In the dashboard, open the agent detail page and find the **OIDC Federation (Ant
 2. Add an entry to **Allowed Audiences** — e.g. `https://api.anthropic.com`. The list is enforced server-side, so an empty list denies everything.
 3. Pick a **Token TTL** (default 15 min, hard cap 60 min).
 
-The card also shows the issuer URL, JWKS URL, and the agent's `sub` (`agent:<uuid>`). Copy these into the Anthropic Console when you register 1claw as an OIDC provider.
+The card also shows the issuer URL, JWKS URL, and the agent's `sub` (`agent:<uuid>`). Copy these into the Anthropic Console when you register 1Claw as an OIDC provider.
 
-## Step 2 — Register 1claw in the Anthropic Console
+## Step 2 — Register 1Claw in the Anthropic Console
 
 In the Anthropic Console go to **Workload Identity Federation → Add provider** and fill in:
 
@@ -5391,7 +5391,7 @@ In the Anthropic Console go to **Workload Identity Federation → Add provider**
 
 Anthropic caches the JWKS, so a key rotation may take a few minutes to propagate.
 
-## Step 3 — Exchange a 1claw credential for a federated JWT
+## Step 3 — Exchange a 1Claw credential for a federated JWT
 
 The token exchange endpoint accepts both JSON and `application/x-www-form-urlencoded`.
 
@@ -5495,12 +5495,12 @@ The header always includes `alg: RS256`, `typ: JWT`, and a `kid` that resolves a
 | `403 Federation not enabled` | Toggle the agent's federation switch in the dashboard. |
 | `403 audience not allowed` | Add the audience to the agent's allowlist. |
 | `400 audience must be an absolute URL` | Use `https://`; localhost and private CIDRs are blocked in production. |
-| `503 RS256 signing key not configured` | 1claw deployment misconfigured; contact ops@1claw.co. |
+| `503 RS256 signing key not configured` | 1Claw deployment misconfigured; contact ops@1claw.co. |
 | Anthropic complains about `iss` | Make sure the issuer in the Anthropic Console exactly matches `iss` in the JWT (no trailing slash). |
 
 ## Combine with Shroud for defense-in-depth
 
-A federated JWT is a bearer credential. Pair federation with [Shroud](/docs/agents/shroud/overview) so the upstream LLM call goes through 1claw's TEE proxy: Shroud holds the federated credential, redacts secrets in the prompt, enforces per-agent policy, and the agent never sees the upstream `sk-ant-oat01-…`.
+A federated JWT is a bearer credential. Pair federation with [Shroud](/docs/agents/shroud/overview) so the upstream LLM call goes through 1Claw's TEE proxy: Shroud holds the federated credential, redacts secrets in the prompt, enforces per-agent policy, and the agent never sees the upstream `sk-ant-oat01-…`.
 
 ## See also
 
@@ -6721,8 +6721,8 @@ Set up alerts for:
 
 ---
 title: IDE & tool setup (Shroud proxy)
-description: Route Cursor, Claude Code, Codex, Gemini CLI, VS Code Copilot and other editors through Shroud with an sk-shroud-v1 router key or the local 1claw proxy.
-sidebar_label: IDEs & Shroud (1claw proxy)
+description: Route Cursor, Claude Code, Codex, Gemini CLI, VS Code Copilot and other editors through Shroud with an sk-shroud-v1 router key or the local 1Claw proxy.
+sidebar_label: IDEs & Shroud (1Claw proxy)
 sidebar_position: 1
 tags: [shroud, cli, cursor, ide]
 ---
@@ -6906,7 +6906,7 @@ with Ollama or a `1claw proxy` you already have running), sets exactly the
 environment that agent reads, launches it, and shuts the proxy down when the
 agent exits.
 
-**Flag order matters.** Options for 1claw go *before* the agent name; anything
+**Flag order matters.** Options for 1Claw go *before* the agent name; anything
 after it is passed straight through to the agent:
 
 ```bash
@@ -6971,7 +6971,7 @@ tags: [shroud, security, threat-detection, tee, pipeline]
 
 # Shroud
 
-Shroud is 1claw’s **LLM proxy**: your agent sends requests to Shroud instead of directly to the provider. Shroud authenticates the agent, (optionally) resolves the provider API key from the vault, runs threat detection and secret redaction, then forwards the request to the upstream LLM. Use it to block prompt injection, redact secrets from prompts, centralize provider keys, and sign transactions inside the TEE.
+Shroud is 1Claw’s **LLM proxy**: your agent sends requests to Shroud instead of directly to the provider. Shroud authenticates the agent, (optionally) resolves the provider API key from the vault, runs threat detection and secret redaction, then forwards the request to the upstream LLM. Use it to block prompt injection, redact secrets from prompts, centralize provider keys, and sign transactions inside the TEE.
 
 ## On this page
 
@@ -9345,13 +9345,13 @@ See also: [Intents API](/docs/agents/intents/overview) (agent signing keys for x
 
 ---
 title: HSM architecture
-description: 1claw uses envelope encryption with DEKs per secret and HSM-backed KEKs; in production Google Cloud KMS holds the keys.
+description: 1Claw uses envelope encryption with DEKs per secret and HSM-backed KEKs; in production Google Cloud KMS holds the keys.
 sidebar_position: 1
 ---
 
 # HSM architecture
 
-1claw encrypts every secret with **envelope encryption**: a random **Data Encryption Key (DEK)** encrypts the secret; the DEK itself is encrypted (wrapped) by a **Key Encryption Key (KEK)** that lives in an HSM and never leaves it.
+1Claw encrypts every secret with **envelope encryption**: a random **Data Encryption Key (DEK)** encrypts the secret; the DEK itself is encrypted (wrapped) by a **Key Encryption Key (KEK)** that lives in an HSM and never leaves it.
 
 ## Key hierarchy
 
@@ -9397,7 +9397,7 @@ sidebar_position: 3
 
 # Human vs Agent API
 
-1claw exposes **one REST API** at a single base URL. Whether you’re a **human** (developer, team) or an **AI agent**, you use the same base URL and the same endpoint paths. What changes is **how you authenticate** and **which operations** you typically perform.
+1Claw exposes **one REST API** at a single base URL. Whether you’re a **human** (developer, team) or an **AI agent**, you use the same base URL and the same endpoint paths. What changes is **how you authenticate** and **which operations** you typically perform.
 
 ## Human API (secret owner)
 
@@ -9454,13 +9454,13 @@ Humans need long-lived sessions or API keys for dashboards and automation; agent
 
 ---
 title: Licensing
-description: Which parts of 1claw are open source under MIT (SDK, MCP server, CLI, OpenAPI spec) and which are proprietary services you access through 1claw.co.
+description: Which parts of 1Claw are open source under MIT (SDK, MCP server, CLI, OpenAPI spec) and which are proprietary services you access through 1claw.co.
 sidebar_position: 6
 ---
 
 # Licensing
 
-1claw uses a split licensing model. Client-side packages are fully open source under the MIT license. Server-side infrastructure is proprietary and accessed via 1claw.co.
+1Claw uses a split licensing model. Client-side packages are fully open source under the MIT license. Server-side infrastructure is proprietary and accessed via 1claw.co.
 
 ## MIT (free to use commercially)
 
@@ -9490,22 +9490,22 @@ The packages you install and run locally should be MIT so you can vendor, fork, 
 
 ## Self-hosting
 
-The Vault API source code is in the [1claw monorepo](https://github.com/1clawAI/1claw) under a proprietary license. If you need a self-hosted deployment (e.g., for air-gapped environments or regulatory requirements), contact [ops@1claw.co](mailto:ops@1claw.co) to discuss Enterprise licensing.
+The Vault API source code is in the [1Claw monorepo](https://github.com/1clawAI/1claw) under a proprietary license. If you need a self-hosted deployment (e.g., for air-gapped environments or regulatory requirements), contact [ops@1claw.co](mailto:ops@1claw.co) to discuss Enterprise licensing.
 
 
 ---
 
-## Parts of 1claw
+## Parts of 1Claw
 
 ---
-title: Parts of 1claw
-description: "The three 1claw products, Vault, Shroud and Intents, and the ways to use them: the Dashboard, the Vault API, the MCP server, the CLI and the SDKs."
+title: Parts of 1Claw
+description: "The three 1Claw products, Vault, Shroud and Intents, and the ways to use them: the Dashboard, the Vault API, the MCP server, the CLI and the SDKs."
 sidebar_position: 4
 ---
 
-# Parts of 1claw
+# Parts of 1Claw
 
-1claw is built around **three products** and several **ways to use them**. Pick by product first, then by interface.
+1Claw is built around **three products** and several **ways to use them**. Pick by product first, then by interface.
 
 ## Three products
 
@@ -9519,13 +9519,13 @@ Vault is the foundation: Shroud and Intents extend it (Shroud for LLM traffic, I
 
 ---
 
-## Ways to use 1claw
+## Ways to use 1Claw
 
 ### Vault API
 
 **What it is:** The REST API that everything else talks to. Base URL: `https://api.1claw.co`. Handles auth, vaults, secrets, policies, agents, sharing, billing, and audit.
 
-**When to use it:** When you're integrating 1claw into your own app, script, or service. You send HTTP requests with a Bearer token (JWT or API key). Use the [API reference](/docs/reference/api-reference) and the [OpenAPI spec](https://github.com/1clawAI/1claw-openapi-spec) for full details.
+**When to use it:** When you're integrating 1Claw into your own app, script, or service. You send HTTP requests with a Bearer token (JWT or API key). Use the [API reference](/docs/reference/api-reference) and the [OpenAPI spec](https://github.com/1clawAI/1claw-openapi-spec) for full details.
 
 **You need:** A user JWT (from login or device flow) or a personal API key (`1ck_`), or an agent JWT (from `POST /v1/auth/agent-token` with an agent API key `ocv_`).
 
@@ -9563,9 +9563,9 @@ Vault is the foundation: Shroud and Intents extend it (Shroud for LLM traffic, I
 
 ### MCP Server
 
-**What it is:** A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes 1claw as tools (e.g. `list_secrets`, `get_secret`, `put_secret`, `create_vault`, `share_secret`, `simulate_transaction`, `submit_transaction`). AI assistants (Claude, Cursor, GPT, etc.) call these tools so they can use secrets and submit transactions at runtime.
+**What it is:** A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes 1Claw as tools (e.g. `list_secrets`, `get_secret`, `put_secret`, `create_vault`, `share_secret`, `simulate_transaction`, `submit_transaction`). AI assistants (Claude, Cursor, GPT, etc.) call these tools so they can use secrets and submit transactions at runtime.
 
-**When to use it:** When you want an AI agent to read or write secrets, create vaults, or sign transactions through 1claw. Configure your AI tool to use the 1claw MCP server (hosted at `mcp.1claw.co` or run locally). The agent uses its own API key; you control what it can do via policies.
+**When to use it:** When you want an AI agent to read or write secrets, create vaults, or sign transactions through 1Claw. Configure your AI tool to use the 1Claw MCP server (hosted at `mcp.1claw.co` or run locally). The agent uses its own API key; you control what it can do via policies.
 
 **You need:** An agent registered in the dashboard (or via API), with policies that grant the agent access to the vaults and paths it needs. See [MCP Setup](/docs/vaults/mcp/setup) and [Give an agent access](/docs/vaults/golden-path).
 
@@ -9597,7 +9597,7 @@ Vault is the foundation: Shroud and Intents extend it (Shroud for LLM traffic, I
 
 **When to use it:** When your agents perform high-risk or irreversible operations (e.g. large transactions, policy changes, secret deletion) and you want human-in-the-loop approval before they proceed. The app provides a queue of pending approval requests with risk-tier badges, and requires step-up authentication (biometric or passkey attestation) for critical decisions.
 
-**You need:** The mobile app (available via TestFlight for iOS, beta). Log in with your 1claw credentials, register a passkey on the device, and your pending approvals will appear in real time via push notifications.
+**You need:** The mobile app (available via TestFlight for iOS, beta). Log in with your 1Claw credentials, register a passkey on the device, and your pending approvals will appear in real time via push notifications.
 
 ---
 
@@ -9672,13 +9672,13 @@ Values are never logged or returned in list/audit responses; only “secret acce
 
 ---
 title: Trust model
-description: 1claw trusts the HSM and the API to enforce policy; clients get secrets only after authentication and policy checks; all access is audited.
+description: 1Claw trusts the HSM and the API to enforce policy; clients get secrets only after authentication and policy checks; all access is audited.
 sidebar_position: 4
 ---
 
 # Trust model
 
-## What 1claw trusts
+## What 1Claw trusts
 
 - **HSM (e.g. Cloud KMS)** — Keys are generated and used only inside the HSM. The API never has access to raw KEKs or long-term signing keys; it only requests wrap/unwrap/sign operations.
 - **Database** — Stores ciphertext, wrapped DEKs, metadata, policies, and audit events. The database is not trusted with plaintext secrets; it only holds encrypted data and policy records.
@@ -9702,17 +9702,17 @@ See [Zero trust](/docs/security/zero-trust) for a longer treatment.
 
 ---
 
-## What is 1claw?
+## What is 1Claw?
 
 ---
-title: What is 1claw?
-description: 1claw is a cloud HSM-backed secrets manager for humans and AI agents with vaults, path-based secrets, and policy-based access.
+title: What is 1Claw?
+description: 1Claw is a cloud HSM-backed secrets manager for humans and AI agents with vaults, path-based secrets, and policy-based access.
 sidebar_position: 0
 ---
 
-# What is 1claw?
+# What is 1Claw?
 
-1claw is a **cloud-hosted secrets manager** built for both **humans** (developers, teams) and **AI agents** (Claude, GPT, MCP servers, custom bots). Secrets are stored in **vaults** and encrypted with keys held in a **Hardware Security Module (HSM)** — in production, Google Cloud KMS. Access is controlled by **policies** that tie a principal (user or agent) to path patterns and permissions, with optional expiry and conditions.
+1Claw is a **cloud-hosted secrets manager** built for both **humans** (developers, teams) and **AI agents** (Claude, GPT, MCP servers, custom bots). Secrets are stored in **vaults** and encrypted with keys held in a **Hardware Security Module (HSM)** — in production, Google Cloud KMS. Access is controlled by **policies** that tie a principal (user or agent) to path patterns and permissions, with optional expiry and conditions.
 
 ## Core ideas
 
@@ -9727,7 +9727,7 @@ Humans need to **create** vaults, **store** and **rotate** secrets, **register**
 
 ## Next
 
-- [Parts of 1claw](/docs/concepts/parts-of-1claw) — API, Dashboard, MCP, CLI, SDK: what each is for and when to use it.
+- [Parts of 1Claw](/docs/concepts/parts-of-1claw) — API, Dashboard, MCP, CLI, SDK: what each is for and when to use it.
 - [HSM architecture](/docs/concepts/hsm-architecture) — How keys and encryption work.
 - [Secrets model](/docs/concepts/secrets-model) — Paths, types, versioning.
 - [Human vs Agent API](/docs/concepts/human-vs-agent-api) — When to use which and how auth differs.
@@ -10433,7 +10433,7 @@ const { vars } = await client.envVars.resolve(vaultId);
 
 ---
 title: Audit and compliance
-description: 1claw records access and failures in an audit log; query events via GET /v1/audit/events; secret values are never logged.
+description: 1Claw records access and failures in an audit log; query events via GET /v1/audit/events; secret values are never logged.
 sidebar_position: 5
 ---
 
@@ -10549,13 +10549,13 @@ The TypeScript SDK supports an `AuditSink` plugin interface for forwarding audit
 
 ---
 title: Billing & Usage
-description: 1claw subscription tiers and limits, how usage is tracked, prepaid credits, x402 on-chain payment for overages, and how to monitor your consumption.
+description: 1Claw subscription tiers and limits, how usage is tracked, prepaid credits, x402 on-chain payment for overages, and how to monitor your consumption.
 sidebar_position: 5
 ---
 
 # Billing & Usage
 
-1claw tracks every API request and offers flexible billing through subscription tiers with optional prepaid credits or on-chain micropayments for overages.
+1Claw tracks every API request and offers flexible billing through subscription tiers with optional prepaid credits or on-chain micropayments for overages.
 
 :::tip Try it out
 Try out the examples in this repo: **[Ampersend x402](https://github.com/1clawAI/1claw-examples/tree/main/ampersend-x402)** (x402 with Ampersend + MCP/HTTP/hybrid) and **[x402 Payments](https://github.com/1clawAI/1claw-examples/tree/main/x402-payments)** (real x402 against 1Claw endpoints with EOA key).
@@ -11249,13 +11249,13 @@ offline apply.
 
 ---
 title: Deploying Updates
-description: "How each part of the 1claw stack deploys: auto-deploy on push to main for the vault API, MCP server, dashboard and docs, and how to deploy manually."
+description: "How each part of the 1Claw stack deploys: auto-deploy on push to main for the vault API, MCP server, dashboard and docs, and how to deploy manually."
 sidebar_position: 6
 ---
 
 # Deploying Updates
 
-Every component of 1claw auto-deploys on push to `main`. This guide explains how each deployment works and how to trigger manual deploys.
+Every component of 1Claw auto-deploys on push to `main`. This guide explains how each deployment works and how to trigger manual deploys.
 
 ## Auto-deploy on push
 
@@ -14415,7 +14415,7 @@ The whole thing takes about five minutes assuming you already have an account. I
 
 ## Prerequisites
 
-- A 1claw account (free tier works)
+- A 1Claw account (free tier works)
 - A human API key (`1ck_...`) or a session token from the dashboard
 - `curl` and `jq` installed (or use the SDK)
 
@@ -14563,7 +14563,7 @@ await client.access.grantAgent(vaultId, agentId, ["read"], {
 
 ## Step 5: Provision a signing key
 
-Provision an Ethereum signing key for the agent. 1claw generates the keypair inside the HSM and stores the private key in the `__agent-keys` vault. The agent never sees the raw key.
+Provision an Ethereum signing key for the agent. 1Claw generates the keypair inside the HSM and stores the private key in the `__agent-keys` vault. The agent never sees the raw key.
 
 <Tabs groupId="code-examples">
 <TabItem value="curl" label="curl">
@@ -14654,7 +14654,7 @@ The response includes the `tx_hash` you can look up on [Sepolia Etherscan](https
 
 - Add [transaction guardrails](/docs/agents/intents/guardrails#transaction-guardrails) (allowlists, daily spend caps, per-tx limits)
 - Enable [Shroud](/docs/agents/shroud/overview) to inspect and redact LLM traffic
-- Connect via [MCP](/docs/integrations/mcp-integration) so your AI coding tools call 1claw directly
+- Connect via [MCP](/docs/integrations/mcp-integration) so your AI coding tools call 1Claw directly
 - Set up [human-in-the-loop approvals](/docs/treasury/approvals) for high-value operations
 - Explore [multi-chain signing](/docs/agents/intents/multi-chain-signing) for Bitcoin, Solana, XRP, Cardano, and Tron
 
@@ -14665,7 +14665,7 @@ The response includes the `tx_hash` you can look up on [Sepolia Etherscan](https
 
 ---
 title: Paying x402 paywalls
-description: 1claw pay — let an agent pay for a gated resource, under a passkey or a capped spending grant, with the vault deciding what may be signed.
+description: 1Claw pay — let an agent pay for a gated resource, under a passkey or a capped spending grant, with the vault deciding what may be signed.
 sidebar_position: 7
 ---
 
@@ -15030,7 +15030,7 @@ keywords: [policy engine v2, Cedar, OPA, tx_conditions, consensus, pending appro
 
 # Policy Engine v2
 
-**Policy Engine v2** is 1claw's signing-time authorization stack: built-in glob policies with **`tx_conditions`**, optional **Cedar** (Team+) and **OPA** (Business+) backends, **contract ABI / Solana IDL** decoding, and **consensus triggers** that return **202** pending approval instead of signing immediately.
+**Policy Engine v2** is 1Claw's signing-time authorization stack: built-in glob policies with **`tx_conditions`**, optional **Cedar** (Team+) and **OPA** (Business+) backends, **contract ABI / Solana IDL** decoding, and **consensus triggers** that return **202** pending approval instead of signing immediately.
 
 :::tip Canonical docs
 This page is a guide entry point. Full reference lives under **Treasury → Policy Engine** in the sidebar.
@@ -15264,13 +15264,13 @@ fn require_human(caller: &CallerIdentity) -> Result<(), AppError> {
 
 ---
 title: Setup by client
-description: Connect 1claw to your preferred AI assistant or IDE — Claude Desktop, Cursor, Claude Code, OpenClaw, ChatGPT, or any MCP client.
+description: Connect 1Claw to your preferred AI assistant or IDE — Claude Desktop, Cursor, Claude Code, OpenClaw, ChatGPT, or any MCP client.
 sidebar_position: 1
 ---
 
 # Setup by client
 
-Use this page to jump to the right setup for your environment. Every path assumes you have a [1claw account](https://1claw.co), a vault, an **agent** (with API key), and a **policy** granting the agent access to the vault. See [Give an agent access](/docs/vaults/golden-path) if you haven’t set that up yet.
+Use this page to jump to the right setup for your environment. Every path assumes you have a [1Claw account](https://1claw.co), a vault, an **agent** (with API key), and a **policy** granting the agent access to the vault. See [Give an agent access](/docs/vaults/golden-path) if you haven’t set that up yet.
 
 ## Quick reference
 
@@ -15278,41 +15278,41 @@ Use this page to jump to the right setup for your environment. Every path assume
 |--------|----------------|-------|
 | **Claude Desktop** | MCP (hosted or local stdio) | [MCP Setup](/docs/vaults/mcp/setup) — Claude Desktop section |
 | **Cursor** | MCP (hosted or local stdio) | [MCP Setup](/docs/vaults/mcp/setup) — Cursor section |
-| **Claude Code** | MCP + optional 1claw skill | [Claude Code](/docs/integrations/claude-code) |
-| **OpenClaw** | 1claw skill via ClawHub | [Using 1claw with OpenClaw](/docs/integrations/openclaw) |
+| **Claude Code** | MCP + optional 1Claw skill | [Claude Code](/docs/integrations/claude-code) |
+| **OpenClaw** | 1Claw skill via ClawHub | [Using 1Claw with OpenClaw](/docs/integrations/openclaw) |
 | **ChatGPT / Custom GPTs** | REST API or Custom GPT Action | [ChatGPT & other API clients](/docs/guides/setup-by-client#chatgpt-and-other-api-clients) below |
 | **Any MCP client** | Hosted URL or stdio | [MCP Setup](/docs/vaults/mcp/setup) — Option 1 or 2 |
 
 ## Claude Desktop
 
-Configure the 1claw MCP server in Claude Desktop so the assistant can list and fetch secrets from your vault. Use either the **hosted** server (no local install) or a **local** stdio process.
+Configure the 1Claw MCP server in Claude Desktop so the assistant can list and fetch secrets from your vault. Use either the **hosted** server (no local install) or a **local** stdio process.
 
 **→ [MCP Setup Guide](/docs/vaults/mcp/setup)** — see the “Claude Desktop” sections for both options.
 
 ## Cursor
 
-Add the 1claw MCP server to your project (e.g. `.cursor/mcp.json`) so Cursor’s AI can use vault secrets via MCP tools. Hosted or local stdio.
+Add the 1Claw MCP server to your project (e.g. `.cursor/mcp.json`) so Cursor’s AI can use vault secrets via MCP tools. Hosted or local stdio.
 
 **→ [MCP Setup Guide](/docs/vaults/mcp/setup)** — see the “Cursor” sections.
 
 ## Claude Code
 
-[Claude Code](https://code.claude.com) supports MCP and the same [Agent Skills](https://agentskills.io/) style skills as OpenClaw. To use 1claw from Claude Code:
+[Claude Code](https://code.claude.com) supports MCP and the same [Agent Skills](https://agentskills.io/) style skills as OpenClaw. To use 1Claw from Claude Code:
 
 1. **Connect via MCP** — Same configuration as Cursor (hosted or local). See [MCP Setup](/docs/vaults/mcp/setup).
-2. **Optional: install the 1claw skill** — So Claude knows when and how to use 1claw (tools, auth, best practices). The same `SKILL.md` we use for OpenClaw works in Claude Code.
+2. **Optional: install the 1Claw skill** — So Claude knows when and how to use 1Claw (tools, auth, best practices). The same `SKILL.md` we use for OpenClaw works in Claude Code.
 
-**→ [Setup 1claw with Claude Code](/docs/integrations/claude-code)** for step-by-step MCP config and skill install.
+**→ [Setup 1Claw with Claude Code](/docs/integrations/claude-code)** for step-by-step MCP config and skill install.
 
 ## OpenClaw
 
-If you run an [OpenClaw](https://docs.openclaw.ai) gateway (WhatsApp, Telegram, Discord, etc.), install the **1claw skill** via ClawHub. The skill teaches your OpenClaw agent to use the 1Claw vault (list, get, put, share secrets) via the 1Claw MCP server.
+If you run an [OpenClaw](https://docs.openclaw.ai) gateway (WhatsApp, Telegram, Discord, etc.), install the **1Claw skill** via ClawHub. The skill teaches your OpenClaw agent to use the 1Claw vault (list, get, put, share secrets) via the 1Claw MCP server.
 
-**→ [Using 1claw with OpenClaw](/docs/integrations/openclaw)** — enrollment, `clawhub install 1claw`, and credentials.
+**→ [Using 1Claw with OpenClaw](/docs/integrations/openclaw)** — enrollment, `clawhub install 1claw`, and credentials.
 
 ## ChatGPT and other API clients
 
-ChatGPT does not support MCP. To use 1claw from ChatGPT or similar tools you can:
+ChatGPT does not support MCP. To use 1Claw from ChatGPT or similar tools you can:
 
 - **REST API** — Use the [Agent API](/docs/agents/api/overview): get a JWT via `POST /v1/auth/agent-token` with your agent ID and API key, then call the vault endpoints (e.g. list secrets, get secret by path). Use from a Custom GPT **Action** (OpenAPI schema pointing at `https://api.1claw.co`) or from your own backend that proxies requests.
 - **SDK** — Use [@1claw/sdk](https://www.npmjs.com/package/@1claw/sdk) in a small Node/TS service that your GPT or app calls.
@@ -15324,7 +15324,7 @@ We don’t yet have a dedicated “ChatGPT Custom GPT” step-by-step. If you bu
 Any client that supports MCP over HTTP or stdio can connect:
 
 - **Hosted:** `https://mcp.1claw.co/mcp` with headers `Authorization: Bearer <jwt>` and `X-Vault-ID: <vault-uuid>`. Get the JWT from `POST /v1/auth/agent-token`.
-- **Local:** Run the [1claw MCP server](https://www.npmjs.com/package/@1claw/mcp) with env vars `ONECLAW_AGENT_ID`, `ONECLAW_AGENT_API_KEY`, `ONECLAW_VAULT_ID`.
+- **Local:** Run the [1Claw MCP server](https://www.npmjs.com/package/@1claw/mcp) with env vars `ONECLAW_AGENT_ID`, `ONECLAW_AGENT_API_KEY`, `ONECLAW_VAULT_ID`.
 
 **→ [MCP Setup](/docs/vaults/mcp/setup)** and [MCP integration](/docs/integrations/mcp-integration) for details.
 
@@ -15335,7 +15335,7 @@ Any client that supports MCP over HTTP or stdio can connect:
 
 ---
 title: Troubleshooting
-description: Fixes for common problems with the 1claw API, SDK, CLI and MCP server, from connection errors and wrong base URLs to SDK calls that return null on a 403.
+description: Fixes for common problems with the 1Claw API, SDK, CLI and MCP server, from connection errors and wrong base URLs to SDK calls that return null on a 403.
 sidebar_position: 12
 ---
 
@@ -15435,7 +15435,7 @@ For a full list of error codes and response shapes, see [Error codes](/docs/refe
 
 ## Need help?
 
-- **Community:** [Join the 1claw Telegram group](https://t.me/+jG4Rm7XHJ79mNDRh) for questions and support.
+- **Community:** [Join the 1Claw Telegram group](https://t.me/+jG4Rm7XHJ79mNDRh) for questions and support.
 - **Email:** [ops@1claw.co](mailto:ops@1claw.co) for account or billing issues.
 
 
@@ -15445,13 +15445,13 @@ For a full list of error codes and response shapes, see [Error codes](/docs/refe
 
 ---
 title: x402 Micropayments
-description: "Pay for 1claw API overages on-chain with x402: read the 402 Payment Required response, pay in USDC on Base, and retry the request with an X-PAYMENT header."
+description: "Pay for 1Claw API overages on-chain with x402: read the 402 Payment Required response, pay in USDC on Base, and retry the request with an X-PAYMENT header."
 sidebar_position: 6
 ---
 
 # x402 Integration Guide
 
-When your organization's request quota is exceeded, the 1claw API can return **402 Payment Required** with an [x402](https://www.x402.org/)-compliant body. You can pay for overages on-chain (Base, USDC) and retry the request with an `X-PAYMENT` header so your agent can continue without prepaid credits.
+When your organization's request quota is exceeded, the 1Claw API can return **402 Payment Required** with an [x402](https://www.x402.org/)-compliant body. You can pay for overages on-chain (Base, USDC) and retry the request with an `X-PAYMENT` header so your agent can continue without prepaid credits.
 
 This guide covers the 402 response format, how to obtain and send a payment proof, and a minimal code example.
 
@@ -15490,7 +15490,7 @@ The response body follows the [x402 spec](https://docs.g402.ai/docs/api/response
 |-------|--------|
 | `accepts[].maxAmountRequired` | Amount in **atomic units** (USDC on Base has 6 decimals). Pay this amount (or the exact scheme amount) to the `payTo` address. |
 | `accepts[].resource` | Full URL of the request that triggered 402. Retry this URL with the `X-PAYMENT` header after paying. |
-| `accepts[].payTo` | Recipient address (1claw's receiving address on Base). |
+| `accepts[].payTo` | Recipient address (1Claw's receiving address on Base). |
 | `accepts[].asset` | USDC on Base mainnet contract address. |
 | `accepts[].network` | Chain: `eip155:8453` = Base. |
 
@@ -15498,7 +15498,7 @@ The response body follows the [x402 spec](https://docs.g402.ai/docs/api/response
 
 1. **Receive 402** — Your client gets `402 Payment Required` and parses the JSON body.
 2. **Pay on-chain** — Transfer the required USDC (atomic units) to `payTo` on Base, or use an x402-compatible wallet/SDK that produces a payment proof.
-3. **Obtain payment proof** — The proof is typically a signed message or transaction reference that the x402 **facilitator** can verify. 1claw uses the [Coinbase CDP facilitator](https://api.cdp.coinbase.com/platform/v2/x402) by default; the facilitator verifies the payment and returns a proof token.
+3. **Obtain payment proof** — The proof is typically a signed message or transaction reference that the x402 **facilitator** can verify. 1Claw uses the [Coinbase CDP facilitator](https://api.cdp.coinbase.com/platform/v2/x402) by default; the facilitator verifies the payment and returns a proof token.
 4. **Retry with header** — Send the **same request** again with header `X-PAYMENT: <proof>` (the value the facilitator gives you after verifying the payment).
 5. **API processes request** — The middleware verifies the proof with the facilitator, then allows the request through; after a successful response, the backend settles the payment with the facilitator.
 
@@ -15577,7 +15577,7 @@ async function payWithX402(
 
 ## Facilitator (CDP)
 
-1claw uses the Coinbase CDP x402 facilitator by default. The API sends the payment proof to the facilitator's **verify** endpoint before allowing the request, and to **settle** after a successful response. Your agent does not call the facilitator directly unless you implement a custom payment flow; most integrations use a wallet or SDK that speaks x402 and produces the proof the facilitator expects.
+1Claw uses the Coinbase CDP x402 facilitator by default. The API sends the payment proof to the facilitator's **verify** endpoint before allowing the request, and to **settle** after a successful response. Your agent does not call the facilitator directly unless you implement a custom payment flow; most integrations use a wallet or SDK that speaks x402 and produces the proof the facilitator expects.
 
 For more on the protocol and marketplace: [x402.org](https://www.x402.org/), [docs.g402.ai](https://docs.g402.ai/).
 
@@ -15668,7 +15668,7 @@ On [/for-ai](https://1claw.co/for-ai), when `navigator.modelContext` is availabl
 
 ---
 title: "Agent frameworks (Eliza, GOAT, LangChain, CrewAI)"
-description: Give AI agents 1claw signing keys, vault access, and approval flows. Integration patterns for elizaOS, GOAT SDK, LangChain, and CrewAI.
+description: Give AI agents 1Claw signing keys, vault access, and approval flows. Integration patterns for elizaOS, GOAT SDK, LangChain, and CrewAI.
 sidebar_position: 58
 ---
 
@@ -15687,16 +15687,16 @@ For dedicated packages, see [LangChain integration](/docs/integrations/langchain
 
 Regardless of which framework you use, the integration follows the same shape:
 
-1. **Register an agent** in 1claw (human does this once)
+1. **Register an agent** in 1Claw (human does this once)
 2. **Create policies** granting the agent access to specific secrets and paths
 3. **Configure the framework** with the agent's API key (`ocv_`) or connect via MCP
-4. **The agent calls 1claw** at runtime to fetch secrets, sign transactions, or store data
+4. **The agent calls 1Claw** at runtime to fetch secrets, sign transactions, or store data
 
 The agent never holds raw private keys. Secrets are fetched just-in-time. Transactions are signed server-side. Everything is audit-logged.
 
 ## elizaOS
 
-elizaOS has a dedicated 1claw plugin. See the full guide: [elizaOS plugin](/docs/integrations/elizaos).
+elizaOS has a dedicated 1Claw plugin. See the full guide: [elizaOS plugin](/docs/integrations/elizaos).
 
 Quick setup:
 
@@ -15714,11 +15714,11 @@ The plugin provides actions for vault access (`GET_SECRET`, `LIST_SECRETS`, `PUT
 
 ## GOAT SDK
 
-[GOAT](https://github.com/goat-sdk/goat) (Great Onchain Agent Toolkit) provides tools for AI agents to interact with blockchains. Integrate 1claw as the signing backend.
+[GOAT](https://github.com/goat-sdk/goat) (Great Onchain Agent Toolkit) provides tools for AI agents to interact with blockchains. Integrate 1Claw as the signing backend.
 
 ### Option 1: MCP tools (recommended)
 
-GOAT supports MCP tool providers. Point it at the 1claw MCP server:
+GOAT supports MCP tool providers. Point it at the 1Claw MCP server:
 
 ```json
 {
@@ -15775,7 +15775,7 @@ You can also integrate through MCP or custom tools if you prefer.
 
 ### MCP integration
 
-LangChain supports MCP tool servers. Configure the 1claw MCP server and LangChain auto-discovers all available tools.
+LangChain supports MCP tool servers. Configure the 1Claw MCP server and LangChain auto-discovers all available tools.
 
 ```python
 from langchain_mcp_adapters.client import MultiServerMCPClient
@@ -16024,7 +16024,7 @@ The MCP path is almost always the fastest. If your framework supports MCP tool s
 
 ---
 title: Add an agent template
-description: "Contribute a framework template to the public 1clawAI/agent-templates repo: fork it, build a template that passes CI and make it available in 1claw spawn."
+description: "Contribute a framework template to the public 1clawAI/agent-templates repo: fork it, build a template that passes CI and make it available in `1claw spawn`."
 sidebar_position: 12
 ---
 
@@ -16253,7 +16253,7 @@ See [CONTRIBUTING.md](https://github.com/1clawAI/agent-templates/blob/main/CONTR
 
 ---
 title: "Vercel AI SDK and OpenAI Agents SDK"
-description: Register 1claw operations as tools in the Vercel AI SDK or OpenAI Agents SDK, so agents fetch secrets, sign transactions and manage vaults without keys.
+description: Register 1Claw operations as tools in the Vercel AI SDK or OpenAI Agents SDK, so agents fetch secrets, sign transactions and manage vaults without keys.
 sidebar_position: 60
 ---
 
@@ -16262,11 +16262,11 @@ import TabItem from '@theme/TabItem';
 
 # Vercel AI SDK and OpenAI Agents SDK
 
-Both the [Vercel AI SDK](https://sdk.vercel.ai) and the [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) support tool calling, which lets you give AI agents the ability to interact with external systems. This guide shows how to register 1claw operations as tools so your agents can fetch secrets, sign transactions, and manage vaults without ever seeing raw key material.
+Both the [Vercel AI SDK](https://sdk.vercel.ai) and the [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) support tool calling, which lets you give AI agents the ability to interact with external systems. This guide shows how to register 1Claw operations as tools so your agents can fetch secrets, sign transactions, and manage vaults without ever seeing raw key material.
 
 ## Vercel AI SDK
 
-The Vercel AI SDK provides a `tool()` helper for defining type-safe tools. Here is a complete setup with 1claw tools.
+The Vercel AI SDK provides a `tool()` helper for defining type-safe tools. Here is a complete setup with 1Claw tools.
 
 ### Install
 
@@ -16274,7 +16274,7 @@ The Vercel AI SDK provides a `tool()` helper for defining type-safe tools. Here 
 npm install ai @ai-sdk/openai @1claw/sdk zod
 ```
 
-### Define 1claw tools
+### Define 1Claw tools
 
 ```typescript
 // lib/oneclaw-tools.ts
@@ -16440,7 +16440,7 @@ The [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) (Python)
 pip install openai-agents httpx
 ```
 
-### Define 1claw tools
+### Define 1Claw tools
 
 ```python
 # tools/oneclaw_tools.py
@@ -16885,46 +16885,46 @@ await client.agents.update("agent-uuid", {
 
 ---
 
-## Setup 1claw with Claude Code
+## Setup 1Claw with Claude Code
 
 ---
-title: Setup 1claw with Claude Code
-description: Connect Claude Code to your 1claw vault via MCP and optionally install the 1claw skill so Claude knows when and how to use it.
+title: Setup 1Claw with Claude Code
+description: Connect Claude Code to your 1Claw vault via MCP and optionally install the 1Claw skill so Claude knows when and how to use it.
 sidebar_position: 6
 ---
 
-# Setup 1claw with Claude Code
+# Setup 1Claw with Claude Code
 
-[Claude Code](https://code.claude.com) can use 1claw in two ways:
+[Claude Code](https://code.claude.com) can use 1Claw in two ways:
 
-1. **MCP** — Connect to the 1claw MCP server so Claude has tools to list, get, put, and manage secrets. Same configuration as Cursor.
-2. **Skill (optional)** — Install the 1claw skill so Claude knows when to use 1claw, which tools to call, and best practices (just-in-time fetch, no echoing secrets). Uses the same [Agent Skills](https://agentskills.io/) format as OpenClaw.
+1. **MCP** — Connect to the 1Claw MCP server so Claude has tools to list, get, put, and manage secrets. Same configuration as Cursor.
+2. **Skill (optional)** — Install the 1Claw skill so Claude knows when to use 1Claw, which tools to call, and best practices (just-in-time fetch, no echoing secrets). Uses the same [Agent Skills](https://agentskills.io/) format as OpenClaw.
 
 ## 1. Connect via MCP
 
 Claude Code supports MCP. Use the same setup as **Cursor**:
 
 - **Hosted:** Add the MCP server with URL `https://mcp.1claw.co/mcp` and header `Authorization: Bearer ocv_<agent-api-key>`. The server exchanges the key for a short-lived JWT and discovers the vault when the agent is bound to exactly one; add `X-Vault-ID: <vault-uuid>` to pick one when it can access several. For example: `claude mcp add --transport http 1claw https://mcp.1claw.co/mcp --header "Authorization: Bearer ocv_..."`.
-- **Local (stdio):** Run the 1claw MCP server locally (`npx -y @1claw/mcp`) with `ONECLAW_AGENT_API_KEY`. `ONECLAW_AGENT_ID` and `ONECLAW_VAULT_ID` are optional.
+- **Local (stdio):** Run the 1Claw MCP server locally (`npx -y @1claw/mcp`) with `ONECLAW_AGENT_API_KEY`. `ONECLAW_AGENT_ID` and `ONECLAW_VAULT_ID` are optional.
 
 Configure MCP in Claude Code (e.g. via `claude mcp add` or your Claude Code settings). Exact UI may vary; follow [Anthropic’s MCP docs](https://docs.anthropic.com/en/docs/claude-code/mcp) for your version.
 
 **→ Full config examples:** [MCP Setup Guide](/docs/vaults/mcp/setup) — use the Cursor sections; they apply to Claude Code.
 
-## 2. Optional: Install the 1claw skill
+## 2. Optional: Install the 1Claw skill
 
-Skills in Claude Code are `SKILL.md` files in a skill directory. The 1claw skill teaches Claude when to use 1claw (e.g. “I need an API key”), which MCP tools to call, and security practices (don’t store or echo secret values).
+Skills in Claude Code are `SKILL.md` files in a skill directory. The 1Claw skill teaches Claude when to use 1Claw (e.g. “I need an API key”), which MCP tools to call, and security practices (don’t store or echo secret values).
 
 ### Option A: Copy from the repo (personal, all projects)
 
-Clone or download the 1claw skill and put it in your personal skills folder so it’s available in every project:
+Clone or download the 1Claw skill and put it in your personal skills folder so it’s available in every project:
 
 ```bash
 mkdir -p ~/.claude/skills/1claw
 curl -sL https://raw.githubusercontent.com/1clawAI/1claw-skill/main/SKILL.md -o ~/.claude/skills/1claw/SKILL.md
 ```
 
-(If you have the 1claw monorepo cloned with the `skill` submodule, you can copy `skill/SKILL.md` to `~/.claude/skills/1claw/SKILL.md` instead.)
+(If you have the 1Claw monorepo cloned with the `skill` submodule, you can copy `skill/SKILL.md` to `~/.claude/skills/1claw/SKILL.md` instead.)
 
 ### Option B: Project-only skill
 
@@ -16953,15 +16953,15 @@ By default the runtime serves a chat bridge. To use Claude Code as a headless wo
 
 | Step | Action |
 |------|--------|
-| MCP | Add 1claw MCP server (hosted or local) — see [MCP Setup](/docs/vaults/mcp/setup) (Cursor section). |
+| MCP | Add 1Claw MCP server (hosted or local) — see [MCP Setup](/docs/vaults/mcp/setup) (Cursor section). |
 | Skill | Copy `skill/SKILL.md` to `~/.claude/skills/1claw/SKILL.md` or `.claude/skills/1claw/SKILL.md`. |
-| Test | In Claude Code, ask e.g. “List the secrets in my 1claw vault” or use `/1claw`. |
+| Test | In Claude Code, ask e.g. “List the secrets in my 1Claw vault” or use `/1claw`. |
 
 ## See also
 
 - [MCP Setup](/docs/vaults/mcp/setup) — Claude Desktop, Cursor, and Claude Code MCP config.
 - [Cloud Runtimes](/docs/runtimes/overview): run Claude Code in a managed container, with chat or headless.
-- [Using 1claw with OpenClaw](/docs/integrations/openclaw) — Same skill, installed via ClawHub for OpenClaw.
+- [Using 1Claw with OpenClaw](/docs/integrations/openclaw) — Same skill, installed via ClawHub for OpenClaw.
 - [Skill source](https://github.com/1clawAI/1claw-skill) — SKILL.md, EXAMPLES.md, CONFIG.md.
 
 
@@ -18014,7 +18014,7 @@ This flow does not require typing your password in the terminal.
 
 ---
 title: "Coinbase Wallet and Smart Wallet"
-description: Use 1claw alongside Coinbase Wallet and Coinbase Smart Wallet for agent operations, approvals, and server-side key management.
+description: Use 1Claw alongside Coinbase Wallet and Coinbase Smart Wallet for agent operations, approvals, and server-side key management.
 sidebar_position: 53
 ---
 
@@ -18023,21 +18023,21 @@ import TabItem from '@theme/TabItem';
 
 # Coinbase Wallet and Smart Wallet
 
-[Coinbase Wallet](https://www.coinbase.com/wallet) and [Coinbase Smart Wallet](https://www.smartwallet.dev/) are self-custody wallets. Smart Wallet uses passkeys and ERC-4337 account abstraction for gasless, recoverable accounts. 1claw does not replace either. Instead, it handles the operations that happen outside the user's wallet: agent-driven transactions, server-side signing, treasury management, and secret storage.
+[Coinbase Wallet](https://www.coinbase.com/wallet) and [Coinbase Smart Wallet](https://www.smartwallet.dev/) are self-custody wallets. Smart Wallet uses passkeys and ERC-4337 account abstraction for gasless, recoverable accounts. 1Claw does not replace either. Instead, it handles the operations that happen outside the user's wallet: agent-driven transactions, server-side signing, treasury management, and secret storage.
 
 ## How they complement each other
 
-| Concern | Coinbase Wallet / Smart Wallet | 1claw |
+| Concern | Coinbase Wallet / Smart Wallet | 1Claw |
 |---------|-------------------------------|-------|
-| User custody and signing | User holds keys (EOA or smart account) | Not applicable: 1claw does not hold user keys |
-| Passkey-based authentication | Smart Wallet uses passkeys for signing | 1claw uses passkeys for dashboard login and tx authorization |
+| User custody and signing | User holds keys (EOA or smart account) | Not applicable: 1Claw does not hold user keys |
+| Passkey-based authentication | Smart Wallet uses passkeys for signing | 1Claw uses passkeys for dashboard login and tx authorization |
 | Agent/backend operations | Not designed for headless agents | Agent API keys, signing keys, Intents API |
 | Transaction guardrails | Wallet-level UX confirmations | Server-side policy engine (allowlists, spend caps, chain restrictions) |
 | Secret management | Not applicable | HSM-encrypted vault with policies |
 | Multisig treasury | Not built in | Safe-based proposals with agent delegation |
 | LLM proxy | Not applicable | Shroud TEE proxy |
 
-**In short:** Coinbase Smart Wallet is a user's wallet. 1claw is the infrastructure behind your backend and your agents. Use both.
+**In short:** Coinbase Smart Wallet is a user's wallet. 1Claw is the infrastructure behind your backend and your agents. Use both.
 
 ## Architecture
 
@@ -18061,7 +18061,7 @@ User with Smart Wallet              Your backend + agents           Blockchain
 
 ## Use case 1: Agent operations alongside Smart Wallet
 
-Your users sign transactions with Coinbase Smart Wallet in the browser. Your agents handle background operations (rebalancing, liquidation protection, yield harvesting) through 1claw.
+Your users sign transactions with Coinbase Smart Wallet in the browser. Your agents handle background operations (rebalancing, liquidation protection, yield harvesting) through 1Claw.
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -18087,7 +18087,7 @@ The user's Smart Wallet and the agent's signing key are completely separate. The
 
 ## Use case 2: Store Coinbase API keys in the vault
 
-If you integrate with Coinbase's APIs (Commerce, Exchange, Onramp), store those credentials in a 1claw vault instead of environment variables.
+If you integrate with Coinbase's APIs (Commerce, Exchange, Onramp), store those credentials in a 1Claw vault instead of environment variables.
 
 ```bash
 curl -X PUT "https://api.1claw.co/v1/vaults/$VAULT_ID/secrets/coinbase/commerce-api-key" \
@@ -18116,7 +18116,7 @@ Benefits over environment variables:
 
 ## Use case 3: Human approvals for agent transactions
 
-Smart Wallet uses passkeys for user-level transaction confirmation. For agent-level governance, 1claw provides an approval system where agents propose actions and humans approve them.
+Smart Wallet uses passkeys for user-level transaction confirmation. For agent-level governance, 1Claw provides an approval system where agents propose actions and humans approve them.
 
 ```typescript
 // Agent requests approval for a high-value operation
@@ -18134,11 +18134,11 @@ The human approves or denies in the dashboard, mobile app, or via API. This is s
 
 ## Use case 4: Smart account as a Safe signer
 
-If you deploy a Safe multisig and want both a Smart Wallet user and a 1claw agent as signers:
+If you deploy a Safe multisig and want both a Smart Wallet user and a 1Claw agent as signers:
 
 1. Deploy a Safe with the Smart Wallet address and the agent's EOA as signers
 2. Set threshold to 2 (both must approve)
-3. The agent proposes transactions through 1claw's treasury API
+3. The agent proposes transactions through 1Claw's treasury API
 4. The human signs with their Smart Wallet
 
 ```typescript
@@ -18157,9 +18157,9 @@ await agent.treasury.executeProposal(treasuryId, proposal.data!.id);
 
 See the [Safe integration guide](/docs/treasury/safe-multisig) for the full setup.
 
-## Use case 5: ERC-4337 smart accounts with 1claw
+## Use case 5: ERC-4337 smart accounts with 1Claw
 
-Smart Wallet uses ERC-4337. 1claw also supports ERC-4337 for agent-owned smart accounts. The agent's signing key becomes the owner of a Safe deployed via 1claw:
+Smart Wallet uses ERC-4337. 1Claw also supports ERC-4337 for agent-owned smart accounts. The agent's signing key becomes the owner of a Safe deployed via 1Claw:
 
 ```typescript
 // Gasless transaction via ERC-4337 paymaster
@@ -18176,7 +18176,7 @@ This is useful when you want agents to operate smart accounts without holding na
 
 ## Concept map
 
-| Coinbase Smart Wallet concept | 1claw equivalent | Relationship |
+| Coinbase Smart Wallet concept | 1Claw equivalent | Relationship |
 |------------------------------|------------------|--------------|
 | Passkey signer | Dashboard passkey login | Different contexts: user vs. admin |
 | ERC-4337 UserOperation | `gasless: true` on Intents API | Same protocol, different actors |
@@ -18406,7 +18406,7 @@ Unified LLM interface for crypto agents — Claude, Gemini, GPT, Grok, and more 
 | **Docs** | [LLM Gateway overview](https://docs.bankr.bot/llm-gateway/overview/) |
 | **Provider header** | `X-Shroud-Provider: bankr` |
 | **Supported models** | [Reference](/docs/reference/shroud-supported-models#bankr-models) |
-| **Skill** | [1claw Bankr Skill](https://skills.bankr.bot/skills/1claw) |
+| **Skill** | [1Claw Bankr Skill](https://skills.bankr.bot/skills/1claw) |
 
 ---
 
@@ -18663,7 +18663,7 @@ After bootstrap, load secrets from `.env.elizaos` or paste values into your char
 
 ---
 title: "Fireblocks integration"
-description: "How 1claw complements Fireblocks: keep institutional custody and cold storage in Fireblocks, and use 1claw for agent hot signing and AI workflows."
+description: "How 1Claw complements Fireblocks: keep institutional custody and cold storage in Fireblocks, and use 1Claw for agent hot signing and AI workflows."
 sidebar_position: 64
 ---
 
@@ -18672,11 +18672,11 @@ import TabItem from '@theme/TabItem';
 
 # Fireblocks Integration
 
-[Fireblocks](https://www.fireblocks.com) is an enterprise custody and settlement platform used by institutions, exchanges, and funds. If your organization uses Fireblocks, this guide explains how 1claw complements it for agent-driven operations, AI workflows, and application-level key management.
+[Fireblocks](https://www.fireblocks.com) is an enterprise custody and settlement platform used by institutions, exchanges, and funds. If your organization uses Fireblocks, this guide explains how 1Claw complements it for agent-driven operations, AI workflows, and application-level key management.
 
 ## How they differ
 
-| Dimension | Fireblocks | 1claw |
+| Dimension | Fireblocks | 1Claw |
 |-----------|-----------|-------|
 | Target user | Institutional custody teams, treasury managers | Developers, AI agents, application backends |
 | Key storage | MPC-CMP across Fireblocks nodes | Google Cloud KMS HSM (FIPS 140-2 L3) |
@@ -18687,9 +18687,9 @@ import TabItem from '@theme/TabItem';
 | LLM proxy | Not provided | Shroud TEE proxy |
 | Smart contracts | Raw message signing | Full Intents API (sign, broadcast, simulate) |
 
-**In practice:** Fireblocks manages your institution's cold and warm wallets. 1claw manages your application's hot signing keys, agent credentials, and developer secrets. They operate at different layers.
+**In practice:** Fireblocks manages your institution's cold and warm wallets. 1Claw manages your application's hot signing keys, agent credentials, and developer secrets. They operate at different layers.
 
-## Architecture: Fireblocks + 1claw
+## Architecture: Fireblocks + 1Claw
 
 ```
 Institution                        Application layer               Blockchain
@@ -18709,7 +18709,7 @@ Institution                        Application layer               Blockchain
 
 ## Store Fireblocks API credentials in the vault
 
-Fireblocks API keys and private keys for API authentication should be stored in 1claw, not in files or environment variables:
+Fireblocks API keys and private keys for API authentication should be stored in 1Claw, not in files or environment variables:
 
 ```bash
 # Store the Fireblocks API secret key
@@ -18750,9 +18750,9 @@ Benefits:
 - Audit log tracks every access
 - Secret rotation via the vault API, no redeployment needed
 
-## Use 1claw for high-frequency hot operations
+## Use 1Claw for high-frequency hot operations
 
-Fireblocks excels at institutional-grade custody with human approval flows. For operations that happen frequently and at lower value (bot trading, gas refills, automated claim harvesting), use 1claw's Intents API:
+Fireblocks excels at institutional-grade custody with human approval flows. For operations that happen frequently and at lower value (bot trading, gas refills, automated claim harvesting), use 1Claw's Intents API:
 
 ```typescript
 // High-frequency: agent harvests yield every hour
@@ -18779,16 +18779,16 @@ Split by risk profile:
 
 | Operation | Tool | Reason |
 |-----------|------|--------|
-| Gas refills | 1claw | Low value, high frequency, no human needed |
-| Yield harvesting | 1claw | Automated, recurring, agent-driven |
-| Token swaps (small) | 1claw | Guardrails cap exposure |
+| Gas refills | 1Claw | Low value, high frequency, no human needed |
+| Yield harvesting | 1Claw | Automated, recurring, agent-driven |
+| Token swaps (small) | 1Claw | Guardrails cap exposure |
 | Large transfers | Fireblocks | TAP policies, multi-person approval |
 | Cold storage movements | Fireblocks | Institutional custody |
-| Treasury rebalancing | Fireblocks (or 1claw treasury) | Depends on value and policy |
+| Treasury rebalancing | Fireblocks (or 1Claw treasury) | Depends on value and policy |
 
 ## Agent workflows that call Fireblocks
 
-An agent can use 1claw to securely call the Fireblocks API:
+An agent can use 1Claw to securely call the Fireblocks API:
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -18816,7 +18816,7 @@ The agent never stores the Fireblocks credentials locally. They are fetched just
 
 ## Concept map
 
-| Fireblocks concept | 1claw equivalent |
+| Fireblocks concept | 1Claw equivalent |
 |-------------------|------------------|
 | Vault account | Vault |
 | API user (service account) | Agent |
@@ -19041,7 +19041,7 @@ For most Python LangChain projects, `langchain-1claw` is simpler: typed tools, n
 
 ---
 title: "Magic integration"
-description: Use Magic for auth-focused embedded wallets and 1claw for agent signing, backend key management, and vault operations.
+description: Use Magic for auth-focused embedded wallets and 1Claw for agent signing, backend key management, and vault operations.
 sidebar_position: 63
 ---
 
@@ -19050,16 +19050,16 @@ import TabItem from '@theme/TabItem';
 
 # Magic Integration
 
-[Magic](https://magic.link) provides passwordless authentication and embedded wallets, primarily used in enterprise and B2B web3 applications. Users log in via email magic links or social auth and get an embedded wallet. 1claw handles the server-side: agent credentials, backend signing keys, and operations that run without a user present.
+[Magic](https://magic.link) provides passwordless authentication and embedded wallets, primarily used in enterprise and B2B web3 applications. Users log in via email magic links or social auth and get an embedded wallet. 1Claw handles the server-side: agent credentials, backend signing keys, and operations that run without a user present.
 
 ## Where each tool fits
 
-| Concern | Magic | 1claw |
+| Concern | Magic | 1Claw |
 |---------|-------|-------|
 | User login (email magic link, social) | Magic Auth / Magic Connect | Not the primary path |
 | User-facing embedded wallet | Magic wallet (Delegated Key Management) | Not needed for user wallets |
 | Backend signing | Not provided | Agent signing keys + Intents API |
-| Enterprise SSO (SAML, OIDC) | Magic Enterprise | 1claw supports SSO via WorkOS |
+| Enterprise SSO (SAML, OIDC) | Magic Enterprise | 1Claw supports SSO via WorkOS |
 | API credential storage | Not provided | Vault with HSM encryption |
 | Transaction guardrails | Not provided | Per-agent allowlists, spend caps |
 | LLM proxy | Not provided | Shroud TEE proxy |
@@ -19086,9 +19086,9 @@ const secret = await oneclaw.secrets.get(vaultId, "magic/secret-key");
 const magicSecretKey = secret.data?.value;
 ```
 
-## Backend operations with 1claw
+## Backend operations with 1Claw
 
-Magic handles user-facing auth and signing. For background operations that run without a user session, use 1claw:
+Magic handles user-facing auth and signing. For background operations that run without a user session, use 1Claw:
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -19114,7 +19114,7 @@ For enterprise B2B applications where Magic provides SSO login:
 
 1. Users authenticate through Magic with SAML/OIDC
 2. Your backend validates the Magic DID token
-3. Backend operations (batch mints, reward distributions, automated compliance) run through 1claw
+3. Backend operations (batch mints, reward distributions, automated compliance) run through 1Claw
 
 ```typescript
 // Validate Magic DID token (your existing auth)
@@ -19133,13 +19133,13 @@ const tx = await agent.agents.submitTransaction(agentId, {
 
 ## Concept map
 
-| Magic concept | 1claw equivalent |
+| Magic concept | 1Claw equivalent |
 |--------------|------------------|
 | Publishable API key | Not applicable (frontend only) |
 | Secret key | Vault secret |
 | DID token (user auth) | Agent JWT (agent auth) |
 | Delegated Key Management | HSM-backed signing keys |
-| Magic Admin SDK | 1claw SDK / Intents API |
+| Magic Admin SDK | 1Claw SDK / Intents API |
 
 ## Further reading
 
@@ -19154,7 +19154,7 @@ const tx = await agent.agents.submitTransaction(agentId, {
 
 ---
 title: "MCP for AI coding tools"
-description: "Configure the 1claw MCP server in Cursor, Claude Desktop, Claude Code, VS Code Copilot and Windsurf: per-client setup, security practices and advanced use."
+description: "Configure the 1Claw MCP server in Cursor, Claude Desktop, Claude Code, VS Code Copilot and Windsurf: per-client setup, security practices and advanced use."
 sidebar_position: 59
 ---
 
@@ -19163,7 +19163,7 @@ import TabItem from '@theme/TabItem';
 
 # MCP for AI Coding Tools
 
-The [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is a standard for connecting AI tools to external data sources and actions. 1claw ships an MCP server that exposes vault operations, transaction signing, and more as tools that any MCP-compatible AI assistant can call.
+The [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is a standard for connecting AI tools to external data sources and actions. 1Claw ships an MCP server that exposes vault operations, transaction signing, and more as tools that any MCP-compatible AI assistant can call.
 
 This guide goes beyond the [basic MCP setup](/docs/integrations/mcp-integration) to cover configuration for specific tools, security best practices, and advanced usage patterns.
 
@@ -19331,7 +19331,7 @@ For fully local operation with encrypted secret storage:
 1claw setup --local      # configure AI clients for local mode
 ```
 
-In local mode, the MCP server connects to the daemon via Unix socket. Secrets are stored in an AES-256-GCM encrypted file at `~/.config/1claw/local-vault.enc`. No network calls to the 1claw API unless you explicitly sync.
+In local mode, the MCP server connects to the daemon via Unix socket. Secrets are stored in an AES-256-GCM encrypted file at `~/.config/1claw/local-vault.enc`. No network calls to the 1Claw API unless you explicitly sync.
 
 ## Available MCP tools
 
@@ -19395,7 +19395,7 @@ The assistant calls `get_secret` to fetch the key, then uses it in a subsequent 
 
 > "Sign and broadcast a transaction sending 0.001 ETH to 0xdead...beef on Sepolia"
 
-The assistant calls `submit_transaction` with the parameters. 1claw signs server-side and returns the tx hash.
+The assistant calls `submit_transaction` with the parameters. 1Claw signs server-side and returns the tx hash.
 
 ### Rotate credentials
 
@@ -19417,13 +19417,13 @@ The assistant calls `rotate_generate` with the path and charset parameters.
 
 ---
 title: MCP integration
-description: Connect AI agents to your 1claw vault using the Model Context Protocol. Hosted at mcp.1claw.co or run locally via stdio.
+description: Connect AI agents to your 1Claw vault using the Model Context Protocol. Hosted at mcp.1claw.co or run locally via stdio.
 sidebar_position: 4
 ---
 
 # MCP Integration
 
-The 1claw MCP server connects AI clients (Claude, Cursor, GPT, and others) to your vault through the [Model Context Protocol](https://modelcontextprotocol.io). Secrets are fetched at tool-call time, not pasted into system prompts or config files.
+The 1Claw MCP server connects AI clients (Claude, Cursor, GPT, and others) to your vault through the [Model Context Protocol](https://modelcontextprotocol.io). Secrets are fetched at tool-call time, not pasted into system prompts or config files.
 
 This is the fastest path for IDE agents: register an agent in the dashboard, grant read access to the paths it needs, and point your MCP client at `mcp.1claw.co` with the agent API key. The server exchanges the key for a short-lived JWT, refreshes it automatically, and discovers the vault when the agent is bound to one.
 
@@ -19437,7 +19437,7 @@ Try out the examples in this repo: **[FastMCP Tool Server](https://github.com/1c
 
 The fastest way to connect an AI agent to your vault:
 
-1. **Register an agent** in the [1claw dashboard](https://1claw.co/agents/new) — save the API key (`ocv_...`).
+1. **Register an agent** in the [1Claw dashboard](https://1claw.co/agents/new) — save the API key (`ocv_...`).
 2. **Create a policy** granting the agent `read` access to the paths it needs.
 3. **Configure your MCP client** with the hosted server using the agent API key directly:
 
@@ -19697,7 +19697,7 @@ Per-key encrypted env vars on vaults replace path-based `config/prod/*` bundles 
 
 ---
 title: "Migrate from Dynamic"
-description: Move from Dynamic's embedded wallets and server-side key management to 1claw's vault, signing keys, and agent-native architecture.
+description: Move from Dynamic's embedded wallets and server-side key management to 1Claw's vault, signing keys, and agent-native architecture.
 sidebar_position: 51
 ---
 
@@ -19706,11 +19706,11 @@ import TabItem from '@theme/TabItem';
 
 # Migrate from Dynamic
 
-[Dynamic](https://dynamic.xyz) provides embedded wallets, multi-chain auth, and server-side signing for web3 applications. If you are already using Dynamic for user-facing wallets and considering 1claw, this guide explains where each tool fits, what to migrate, and how to run them side by side.
+[Dynamic](https://dynamic.xyz) provides embedded wallets, multi-chain auth, and server-side signing for web3 applications. If you are already using Dynamic for user-facing wallets and considering 1Claw, this guide explains where each tool fits, what to migrate, and how to run them side by side.
 
 ## Where each tool fits
 
-| Concern | Dynamic | 1claw |
+| Concern | Dynamic | 1Claw |
 |---------|---------|-------|
 | User-facing wallet (login, sign in browser) | Embedded wallets via Dynamic SDK | Not the primary use case. Use [embedded wallets](/docs/treasury/embedded-wallets) if building a platform app |
 | Server-side key management | Dynamic's server wallets / Turnkey backend | Vault + HSM-backed signing keys |
@@ -19720,13 +19720,13 @@ import TabItem from '@theme/TabItem';
 | Multi-chain transaction signing | Available for select chains | Six chains (Ethereum, Bitcoin, Solana, XRP, Cardano, Tron) with guardrails |
 | Treasury multisig | Not available | Safe-based proposals and signing |
 
-The short version: keep Dynamic for user-facing wallet UX where you need it. Move your server-side key management, agent signing, and backend secret storage to 1claw.
+The short version: keep Dynamic for user-facing wallet UX where you need it. Move your server-side key management, agent signing, and backend secret storage to 1Claw.
 
 ## Migration path
 
 ### 1. Move server-side secrets to the vault
 
-If you store API keys, RPC URLs, or signing keys in Dynamic's environment or your own infra, migrate them into a 1claw vault.
+If you store API keys, RPC URLs, or signing keys in Dynamic's environment or your own infra, migrate them into a 1Claw vault.
 
 ```bash
 # Create a vault for your production secrets
@@ -19758,7 +19758,7 @@ Or bulk-import from a `.env` file using the CLI:
 
 ### 2. Replace server wallets with signing keys
 
-Dynamic's server wallets (powered by Turnkey under the hood) hold keys for backend-initiated transactions. In 1claw, you provision per-agent signing keys that live inside the HSM and are never exposed.
+Dynamic's server wallets (powered by Turnkey under the hood) hold keys for backend-initiated transactions. In 1Claw, you provision per-agent signing keys that live inside the HSM and are never exposed.
 
 **Dynamic (before):**
 
@@ -19778,7 +19778,7 @@ const signedTx = await dynamic.wallets.signTransaction(walletId, {
 });
 ```
 
-**1claw (after):**
+**1Claw (after):**
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -19801,13 +19801,13 @@ console.log("tx_hash:", tx.data?.tx_hash);
 
 Key differences:
 
-- 1claw uses ETH (not wei) for the `value` field. The server handles conversion.
+- 1Claw uses ETH (not wei) for the `value` field. The server handles conversion.
 - `simulate_first: true` runs a Tenderly simulation before signing. If the simulation reverts, you get a 422 instead of wasting gas.
 - The agent never sees the private key. You do not need to manage key material on your server.
 
-### 3. Map Dynamic's environment-based auth to 1claw policies
+### 3. Map Dynamic's environment-based auth to 1Claw policies
 
-Dynamic scopes server wallet access through environment IDs and API keys. 1claw uses explicit policies.
+Dynamic scopes server wallet access through environment IDs and API keys. 1Claw uses explicit policies.
 
 ```bash
 # Grant the agent read access to signing key paths
@@ -19838,7 +19838,7 @@ curl -X PATCH "https://api.1claw.co/v1/agents/$AGENT_ID" \
 
 ### 4. Keep Dynamic for user-facing wallets
 
-If you use Dynamic's embedded wallet SDK for user login and in-browser signing, keep it. 1claw is not trying to replace the user's wallet. The architecture looks like this:
+If you use Dynamic's embedded wallet SDK for user login and in-browser signing, keep it. 1Claw is not trying to replace the user's wallet. The architecture looks like this:
 
 ```
 User browser                      Your backend                    Blockchain
@@ -19854,9 +19854,9 @@ User browser                      Your backend                    Blockchain
     |                              (server-side signing)              |
 ```
 
-Your frontend uses Dynamic for wallet connection and user-driven transactions. Your backend uses 1claw for automated/agent-driven operations where no human is clicking "confirm" in a browser.
+Your frontend uses Dynamic for wallet connection and user-driven transactions. Your backend uses 1Claw for automated/agent-driven operations where no human is clicking "confirm" in a browser.
 
-### 5. Use 1claw's Intents API for backend automation
+### 5. Use 1Claw's Intents API for backend automation
 
 Anything that runs on a cron, responds to a webhook, or is triggered by an AI agent should go through the Intents API:
 
@@ -19881,7 +19881,7 @@ This gives you:
 
 ## Side-by-side reference
 
-| Dynamic concept | 1claw equivalent | Notes |
+| Dynamic concept | 1Claw equivalent | Notes |
 |-----------------|------------------|-------|
 | Environment ID | Org ID | Auto-created on signup |
 | Server wallet | Agent + signing key | Provisioned via `POST /v1/agents/{id}/signing-keys` |
@@ -19904,7 +19904,7 @@ This gives you:
 
 ---
 title: "Migrate from Privy"
-description: Integrate 1claw alongside Privy's embedded wallets. Use Privy for user wallets and 1claw for agent signing, treasury operations, and server-side key management.
+description: Integrate 1Claw alongside Privy's embedded wallets. Use Privy for user wallets and 1Claw for agent signing, treasury operations, and server-side key management.
 sidebar_position: 52
 ---
 
@@ -19913,11 +19913,11 @@ import TabItem from '@theme/TabItem';
 
 # Migrate from Privy
 
-[Privy](https://privy.io) gives you embedded wallets, server wallets, and auth flows for end users. If your application already uses Privy, this guide shows how to layer 1claw underneath for agent-side operations, server-side key management, and treasury workflows that Privy does not cover.
+[Privy](https://privy.io) gives you embedded wallets, server wallets, and auth flows for end users. If your application already uses Privy, this guide shows how to layer 1Claw underneath for agent-side operations, server-side key management, and treasury workflows that Privy does not cover.
 
 ## When to use which
 
-| Use case | Privy | 1claw |
+| Use case | Privy | 1Claw |
 |----------|-------|-------|
 | User login (email, social, passkey) | Privy Auth | Not the primary path. Available via [social login](/docs/treasury/embedded-wallets) for platform apps |
 | User-facing embedded wallet | Privy embedded wallets | Not needed for user wallets |
@@ -19928,9 +19928,9 @@ import TabItem from '@theme/TabItem';
 | Multisig treasury | Not available | Safe-based treasury proposals |
 | Audit trail | Limited | Hash-chained audit log with tamper detection |
 
-**The pattern:** Privy handles user authentication and user-owned wallets. 1claw handles everything behind the user: agent credentials, backend signing keys, treasury operations, and LLM security.
+**The pattern:** Privy handles user authentication and user-owned wallets. 1Claw handles everything behind the user: agent credentials, backend signing keys, treasury operations, and LLM security.
 
-## Architecture: Privy + 1claw together
+## Architecture: Privy + 1Claw together
 
 ```
 End user                           Your app backend               Blockchain
@@ -19951,9 +19951,9 @@ End user                           Your app backend               Blockchain
   |                                 - Secret redaction                |
 ```
 
-## Step 1: Move server wallet operations to 1claw
+## Step 1: Move server wallet operations to 1Claw
 
-Privy's server wallets use the `@privy-io/server-auth` SDK. The equivalent in 1claw is an agent with a provisioned signing key.
+Privy's server wallets use the `@privy-io/server-auth` SDK. The equivalent in 1Claw is an agent with a provisioned signing key.
 
 **Privy (before):**
 
@@ -19981,7 +19981,7 @@ const { hash } = await privy.walletApi.ethereum.sendTransaction({
 });
 ```
 
-**1claw (after):**
+**1Claw (after):**
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -20007,13 +20007,13 @@ console.log("tx_hash:", tx.data?.tx_hash);
 
 Differences worth noting:
 
-- Privy uses CAIP-2 chain identifiers (`eip155:8453`). 1claw uses chain names (`base`, `ethereum`, `sepolia`).
-- 1claw takes ETH as the value unit. The server converts to wei.
-- 1claw signing keys are provisioned by a human, not created by the agent. This separation is intentional: agents should not be able to create their own keys.
+- Privy uses CAIP-2 chain identifiers (`eip155:8453`). 1Claw uses chain names (`base`, `ethereum`, `sepolia`).
+- 1Claw takes ETH as the value unit. The server converts to wei.
+- 1Claw signing keys are provisioned by a human, not created by the agent. This separation is intentional: agents should not be able to create their own keys.
 
 ### Transaction guardrails
 
-Privy does not have native transaction guardrails. 1claw lets you set per-agent constraints:
+Privy does not have native transaction guardrails. 1Claw lets you set per-agent constraints:
 
 ```bash
 curl -X PATCH "https://api.1claw.co/v1/agents/$AGENT_ID" \
@@ -20031,7 +20031,7 @@ Every transaction is validated against these rules before signing. Violations re
 
 ## Step 2: Store backend secrets in the vault
 
-If you keep API keys, webhook secrets, or database credentials in environment variables or Privy's dashboard, move them to a 1claw vault.
+If you keep API keys, webhook secrets, or database credentials in environment variables or Privy's dashboard, move them to a 1Claw vault.
 
 ```bash
 # Store your Privy app secret itself in 1claw
@@ -20054,9 +20054,9 @@ const privySecret = secret.data?.value;
 
 This way your Privy credentials are HSM-encrypted, access-policy-gated, and audit-logged instead of sitting in an `.env` file or a CI/CD dashboard.
 
-## Step 3: Use 1claw for agent and automation workflows
+## Step 3: Use 1Claw for agent and automation workflows
 
-Privy is designed for user-facing flows. For backend processes that need to sign transactions, manage keys, or call APIs without a user clicking "approve" in a browser, 1claw is the better fit.
+Privy is designed for user-facing flows. For backend processes that need to sign transactions, manage keys, or call APIs without a user clicking "approve" in a browser, 1Claw is the better fit.
 
 **Example: an AI agent that rebalances a portfolio**
 
@@ -20089,12 +20089,12 @@ This agent has:
 
 - An HSM-backed signing key it cannot extract
 - Guardrails limiting which contracts it can call and how much it can spend
-- A full audit trail in 1claw
+- A full audit trail in 1Claw
 - Optional Tenderly simulation before committing
 
 ## Step 4: Add treasury operations (optional)
 
-If your project manages a multisig treasury, 1claw provides Safe-based proposals that work with agent delegation:
+If your project manages a multisig treasury, 1Claw provides Safe-based proposals that work with agent delegation:
 
 ```typescript
 // Agent proposes a treasury transaction
@@ -20114,7 +20114,7 @@ See the [Treasury guide](/docs/treasury/overview) for the full flow.
 
 ## Privy-to-1claw concept map
 
-| Privy concept | 1claw equivalent | Notes |
+| Privy concept | 1Claw equivalent | Notes |
 |---------------|------------------|-------|
 | App ID + App Secret | Org + human API key (`1ck_`) | Per-org isolation |
 | Server wallet | Agent signing key | HSM-backed, never exposed |
@@ -20441,19 +20441,19 @@ Errors are RFC 9457 problem JSON; a `401` means the token expired or Muse was di
 
 ---
 
-## 1claw OpenClaw Plugin
+## 1Claw OpenClaw Plugin
 
 ---
-title: 1claw OpenClaw Plugin
-description: Install and configure the official OpenClaw gateway plugin for native 1claw tools, secret redaction, Shroud routing, and slash commands.
+title: 1Claw OpenClaw Plugin
+description: Install and configure the official OpenClaw gateway plugin for native 1Claw tools, secret redaction, Shroud routing, and slash commands.
 sidebar_position: 8
 ---
 
-# 1claw OpenClaw Plugin
+# 1Claw OpenClaw Plugin
 
-The **@1claw/openclaw-plugin** runs inside your OpenClaw gateway. It adds native 1claw tools, secret redaction, optional secret injection, Shroud TEE routing, key-rotation monitoring, and slash commands. No separate MCP process is required for the tools this plugin provides.
+The **@1claw/openclaw-plugin** runs inside your OpenClaw gateway. It adds native 1Claw tools, secret redaction, optional secret injection, Shroud TEE routing, key-rotation monitoring, and slash commands. No separate MCP process is required for the tools this plugin provides.
 
-Use it when your agent lives in OpenClaw and you want vault access, signing, and LLM inspection in one install. For a lighter setup that only teaches the agent how to use 1claw via an external MCP server, see [Using 1claw with OpenClaw](/docs/integrations/openclaw) (skill-only path).
+Use it when your agent lives in OpenClaw and you want vault access, signing, and LLM inspection in one install. For a lighter setup that only teaches the agent how to use 1Claw via an external MCP server, see [Using 1Claw with OpenClaw](/docs/integrations/openclaw) (skill-only path).
 
 **Repository:** [github.com/1clawAI/1claw-openclaw-plugin](https://github.com/1clawAI/1claw-openclaw-plugin)  
 **npm:** [@1claw/openclaw-plugin](https://www.npmjs.com/package/@1claw/openclaw-plugin)
@@ -20471,7 +20471,7 @@ Use it when your agent lives in OpenClaw and you want vault access, signing, and
 | **Key rotation monitor** | Off | Background service that warns when secrets expire within 7 days. |
 | **Slash commands** | On | `/oneclaw`, `/oneclaw-list`, `/oneclaw-rotate`, `/oneclaw-bootstrap` (plus `/oneclaw-enroll`, always registered). |
 | **Gateway RPC** | — | `1claw.status` for programmatic health/status, `1claw.bootstrap` to run bootstrap. |
-| **Bundled skill** | — | 1claw skill (`skills/1claw/SKILL.md`) is auto-discovered by OpenClaw. |
+| **Bundled skill** | — | 1Claw skill (`skills/1claw/SKILL.md`) is auto-discovered by OpenClaw. |
 
 All of these are configurable via `plugins.entries.1claw.config.features`.
 
@@ -20487,7 +20487,7 @@ openclaw plugins install @1claw/openclaw-plugin
 
 Restart the OpenClaw Gateway after install. The plugin is enabled by default; configure it under `plugins.entries.1claw.config` (see [Config](#config) below).
 
-To install from a local path (e.g. the [1claw submodule](https://github.com/1clawAI/1claw) or a clone of the plugin repo):
+To install from a local path (e.g. the [1Claw submodule](https://github.com/1clawAI/1claw) or a clone of the plugin repo):
 
 ```bash
 openclaw plugins install -l ./path/to/1claw-openclaw-plugin
@@ -20530,7 +20530,7 @@ You can rely on env vars instead of (or as fallback for) the config file:
 | `ONECLAW_AGENT_API_KEY` | Agent API key (`ocv_...`). Required. |
 | `ONECLAW_AGENT_ID` | Agent UUID. Optional; resolved from the key if omitted. |
 | `ONECLAW_VAULT_ID` | Default vault UUID. Optional; auto-discovered from the token response or first vault. |
-| `ONECLAW_BASE_URL` | 1claw API base URL. Default: `https://api.1claw.co`. |
+| `ONECLAW_BASE_URL` | 1Claw API base URL. Default: `https://api.1claw.co`. |
 | `ONECLAW_SHROUD_URL` | Shroud proxy URL. Default: `https://shroud.1claw.co`. |
 | `ONECLAW_MCP_SANITIZATION_MODE` | Security mode for tool input inspection: `block`, `surgical`, or `log_only`. Default: `block`. |
 
@@ -20619,7 +20619,7 @@ To turn features on or off, set `plugins.entries.1claw.config.features`:
 
 ## Security and tool input inspection
 
-The plugin runs the same threat checks as the [1claw MCP server](/docs/vaults/mcp/security) on tool inputs (command injection, encoding obfuscation, social-engineering patterns, etc.). The mode is controlled by `plugins.entries.1claw.config.securityMode` or `ONECLAW_MCP_SANITIZATION_MODE`:
+The plugin runs the same threat checks as the [1Claw MCP server](/docs/vaults/mcp/security) on tool inputs (command injection, encoding obfuscation, social-engineering patterns, etc.). The mode is controlled by `plugins.entries.1claw.config.securityMode` or `ONECLAW_MCP_SANITIZATION_MODE`:
 
 - **`block`** (default) — Reject tool calls when high/critical threats are detected.
 - **`surgical`** — Normalize Unicode and confusables where possible; still block on critical.
@@ -20629,46 +20629,46 @@ The plugin runs the same threat checks as the [1claw MCP server](/docs/vaults/mc
 
 ## Plugin vs skill-only
 
-| | **Plugin** (@1claw/openclaw-plugin) | **Skill only** (e.g. clawhub install 1claw) |
+| | **Plugin** (@1claw/openclaw-plugin) | **Skill only** (e.g. clawhub install 1Claw) |
 |---|--------------------------------------|---------------------------------------------|
 | **Install** | `openclaw plugins install @1claw/openclaw-plugin` | `clawhub install 1claw` (or add skill manually) |
-| **Tools** | Native gateway tools (`oneclaw_*`) in-process | Uses 1claw MCP server (stdio or hosted); agent calls MCP tools |
+| **Tools** | Native gateway tools (`oneclaw_*`) in-process | Uses 1Claw MCP server (stdio or hosted); agent calls MCP tools |
 | **Redaction / injection** | Built-in hooks | Not provided by the skill |
 | **Shroud routing** | Built-in when agent has `shroud_enabled` | Configure separately if needed |
 | **Slash commands** | `/oneclaw`, `/oneclaw-list`, `/oneclaw-rotate` | None |
-| **Best for** | Full 1claw integration inside OpenClaw | Simple “agent knows how to use 1claw” with minimal gateway changes |
+| **Best for** | Full 1Claw integration inside OpenClaw | Simple “agent knows how to use 1Claw” with minimal gateway changes |
 
-You can use the plugin and still point the agent at an external MCP server for other tools; the plugin simply adds native 1claw capabilities and optional safety (redaction, Shroud) inside the gateway.
+You can use the plugin and still point the agent at an external MCP server for other tools; the plugin simply adds native 1Claw capabilities and optional safety (redaction, Shroud) inside the gateway.
 
 ---
 
 ## Next steps
 
-- [Using 1claw with OpenClaw](/docs/integrations/openclaw) — Skill-only setup and credential configuration.
+- [Using 1Claw with OpenClaw](/docs/integrations/openclaw) — Skill-only setup and credential configuration.
 - [OpenClaw Plugins](https://docs.openclaw.ai/tools/plugin) — Plugin system reference.
-- [MCP Server](/docs/vaults/mcp/overview) — 1claw MCP tools and when to use them alongside or instead of the plugin.
+- [MCP Server](/docs/vaults/mcp/overview) — 1Claw MCP tools and when to use them alongside or instead of the plugin.
 - [Give an agent access](/docs/vaults/golden-path) — Policies so the agent can access the right vault and paths.
 
 
 ---
 
-## Using 1claw with OpenClaw
+## Using 1Claw with OpenClaw
 
 ---
-title: Using 1claw with OpenClaw
-description: Add the 1claw skill or the full OpenClaw plugin so your AI agent can store and retrieve secrets from the vault.
+title: Using 1Claw with OpenClaw
+description: Add the 1Claw skill or the full OpenClaw plugin so your AI agent can store and retrieve secrets from the vault.
 sidebar_position: 7
 ---
 
-# Using 1claw with OpenClaw
+# Using 1Claw with OpenClaw
 
-[OpenClaw](https://docs.openclaw.ai) is a self-hosted gateway that connects chat apps (WhatsApp, Telegram, Discord, iMessage, and more) to AI coding agents. You can connect 1claw in two ways:
+[OpenClaw](https://docs.openclaw.ai) is a self-hosted gateway that connects chat apps (WhatsApp, Telegram, Discord, iMessage, and more) to AI coding agents. You can connect 1Claw in two ways:
 
 ---
 
-## Option 1: 1claw OpenClaw plugin (recommended)
+## Option 1: 1Claw OpenClaw plugin (recommended)
 
-The **@1claw/openclaw-plugin** runs inside your OpenClaw gateway and adds native 1claw support: agent tools (list/get/put secrets, vaults, sharing, EVM transactions), automatic secret redaction in messages, optional Shroud TEE routing, slash commands (`/oneclaw`, `/oneclaw-list`, `/oneclaw-rotate`), and a bundled skill. No separate MCP process is required for these tools.
+The **@1claw/openclaw-plugin** runs inside your OpenClaw gateway and adds native 1Claw support: agent tools (list/get/put secrets, vaults, sharing, EVM transactions), automatic secret redaction in messages, optional Shroud TEE routing, slash commands (`/oneclaw`, `/oneclaw-list`, `/oneclaw-rotate`), and a bundled skill. No separate MCP process is required for these tools.
 
 **Install:**
 
@@ -20676,17 +20676,17 @@ The **@1claw/openclaw-plugin** runs inside your OpenClaw gateway and adds native
 openclaw plugins install @1claw/openclaw-plugin
 ```
 
-Then set your agent API key in the plugin config or via `ONECLAW_AGENT_API_KEY`, restart the gateway, and allow the tools for your agent (e.g. `tools.allow: ["1claw"]`). Full details: [1claw OpenClaw Plugin](/docs/integrations/openclaw-plugin).
+Then set your agent API key in the plugin config or via `ONECLAW_AGENT_API_KEY`, restart the gateway, and allow the tools for your agent (e.g. `tools.allow: ["1claw"]`). Full details: [1Claw OpenClaw Plugin](/docs/integrations/openclaw-plugin).
 
 ---
 
 ## Option 2: Skill only (this page)
 
-Add only the **1claw skill** so your agent knows how to use 1claw; the agent calls the 1claw MCP server (you run it or use the hosted one). No gateway plugin — lighter setup, but no built-in redaction, Shroud routing, or slash commands.
+Add only the **1Claw skill** so your agent knows how to use 1Claw; the agent calls the 1Claw MCP server (you run it or use the hosted one). No gateway plugin — lighter setup, but no built-in redaction, Shroud routing, or slash commands.
 
 ## What you get (skill path)
 
-With the 1claw skill installed, your OpenClaw agent can:
+With the 1Claw skill installed, your OpenClaw agent can:
 
 - List and fetch secrets from a 1Claw vault by path
 - Store new secrets or rotate existing ones
@@ -20721,7 +20721,7 @@ Once you get the email (or finish the approval flow), configure the credentials 
 3. **An agent** — Register an agent in the dashboard (Vaults → select vault → Agents, or from the Agents page). Copy the **Agent ID** and the one-time **API key** (`ocv_...`); store the key securely.
 4. **Access for the agent** — Grant the agent read (and optionally write) access to the vault via a policy. See [Give an agent access](/docs/vaults/golden-path).
 
-## Install the 1claw skill
+## Install the 1Claw skill
 
 Install the skill using the ClawHub CLI:
 
@@ -20729,11 +20729,11 @@ Install the skill using the ClawHub CLI:
 clawhub install 1claw
 ```
 
-This installs the 1claw skill so your OpenClaw gateway can use 1Claw for secret management.
+This installs the 1Claw skill so your OpenClaw gateway can use 1Claw for secret management.
 
 ## Configure credentials
 
-The 1claw skill expects these environment variables (or equivalent in your OpenClaw config):
+The 1Claw skill expects these environment variables (or equivalent in your OpenClaw config):
 
 | Variable | Description |
 | -------- | ----------- |
@@ -20741,11 +20741,11 @@ The 1claw skill expects these environment variables (or equivalent in your OpenC
 | `ONECLAW_AGENT_API_KEY` | The agent's API key (`ocv_...`). Sent to the human's email during enrollment, or shown once during manual registration. |
 | `ONECLAW_VAULT_ID` | The vault UUID the agent will read from and write to. |
 
-Set them in your OpenClaw environment or in the config your gateway uses when running the 1claw MCP server (the skill uses the [1Claw MCP server](https://www.npmjs.com/package/@1claw/mcp) under the hood).
+Set them in your OpenClaw environment or in the config your gateway uses when running the 1Claw MCP server (the skill uses the [1Claw MCP server](https://www.npmjs.com/package/@1claw/mcp) under the hood).
 
 ## How it works
 
-The 1claw skill teaches your agent how to call 1Claw's MCP tools (e.g. `list_secrets`, `get_secret`, `put_secret`, `create_vault`, `share_secret`). When the agent needs a credential, it calls the tool; the MCP server authenticates to the 1Claw API with your agent credentials and returns the secret value. The agent uses it for the task and does not store it in long-term context.
+The 1Claw skill teaches your agent how to call 1Claw's MCP tools (e.g. `list_secrets`, `get_secret`, `put_secret`, `create_vault`, `share_secret`). When the agent needs a credential, it calls the tool; the MCP server authenticates to the 1Claw API with your agent credentials and returns the secret value. The agent uses it for the task and does not store it in long-term context.
 
 - **MCP server** — The skill uses `@1claw/mcp`. You can run it as a local process (stdio) or use the hosted MCP at `https://mcp.1claw.co/mcp` if your OpenClaw setup supports remote MCP.
 - **Permissions** — The agent's 1Claw policies control what it can read and write. Restrict by path pattern (e.g. `prod/*` only) and use the dashboard to revoke or rotate access anytime.
@@ -20753,7 +20753,7 @@ The 1claw skill teaches your agent how to call 1Claw's MCP tools (e.g. `list_sec
 
 ## Next steps
 
-- [1claw OpenClaw Plugin](/docs/integrations/openclaw-plugin) — Full gateway plugin (native tools, redaction, Shroud, slash commands).
+- [1Claw OpenClaw Plugin](/docs/integrations/openclaw-plugin) — Full gateway plugin (native tools, redaction, Shroud, slash commands).
 - [OpenClaw documentation](https://docs.openclaw.ai) — Gateway setup, channels, and configuration.
 - [MCP Server](/docs/vaults/mcp/overview) — 1Claw MCP tools and setup in detail.
 - [Give an agent access](/docs/vaults/golden-path) — Create policies so your agent can access the right vault and paths.
@@ -20896,7 +20896,7 @@ ONECLAW_VAULT_ID=your-vault-uuid
 
 ---
 title: "Thirdweb integration"
-description: Integrate 1claw alongside Thirdweb's SDK for agent-side signing, backend key management, and secret storage in full-stack web3 applications.
+description: Integrate 1Claw alongside Thirdweb's SDK for agent-side signing, backend key management, and secret storage in full-stack web3 applications.
 sidebar_position: 62
 ---
 
@@ -20905,11 +20905,11 @@ import TabItem from '@theme/TabItem';
 
 # Thirdweb Integration
 
-[Thirdweb](https://thirdweb.com) is a full-stack web3 SDK covering wallet connection, smart accounts, contract deployment, and frontend components. Many projects use Thirdweb for the user-facing side and need something else for backend/agent operations. That is where 1claw fits.
+[Thirdweb](https://thirdweb.com) is a full-stack web3 SDK covering wallet connection, smart accounts, contract deployment, and frontend components. Many projects use Thirdweb for the user-facing side and need something else for backend/agent operations. That is where 1Claw fits.
 
 ## Where each tool fits
 
-| Concern | Thirdweb | 1claw |
+| Concern | Thirdweb | 1Claw |
 |---------|----------|-------|
 | User wallet connection | ConnectWallet, in-app wallets | Not the primary path |
 | Smart accounts (AA) | Engine + Account Factory | Agent signing keys as smart account owner |
@@ -20919,11 +20919,11 @@ import TabItem from '@theme/TabItem';
 | Transaction guardrails | Engine admin controls | Per-agent allowlists, spend caps, daily limits |
 | AI agent integration | Not built in | Native agent auth, MCP, policy engine |
 
-**Key difference:** Thirdweb Engine is a self-hosted backend signer you run on your own infrastructure. 1claw is a managed service where keys are envelope-encrypted under a KMS-held KEK and unwrapped only to sign (in the vault, or the Shroud TEE), with policy and guardrails in front. If you are already running Engine and happy with the ops burden, keep it. If you want managed signing with policy enforcement, use 1claw.
+**Key difference:** Thirdweb Engine is a self-hosted backend signer you run on your own infrastructure. 1Claw is a managed service where keys are envelope-encrypted under a KMS-held KEK and unwrapped only to sign (in the vault, or the Shroud TEE), with policy and guardrails in front. If you are already running Engine and happy with the ops burden, keep it. If you want managed signing with policy enforcement, use 1Claw.
 
-## Replacing Thirdweb Engine with 1claw
+## Replacing Thirdweb Engine with 1Claw
 
-Thirdweb Engine requires you to host a server, manage a database, and hold private keys in the Engine wallet. 1claw removes that infrastructure.
+Thirdweb Engine requires you to host a server, manage a database, and hold private keys in the Engine wallet. 1Claw removes that infrastructure.
 
 **Thirdweb Engine (before):**
 
@@ -20945,7 +20945,7 @@ const result = await engine.contract.write({
 });
 ```
 
-**1claw (after):**
+**1Claw (after):**
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -20970,7 +20970,7 @@ What changes:
 - No self-hosted Engine server to manage
 - Private keys are HSM-backed and never exposed
 - Transaction guardrails are enforced before signing
-- Full audit trail in 1claw
+- Full audit trail in 1Claw
 
 What stays the same:
 
@@ -21010,9 +21010,9 @@ const secret = await agent.secrets.get(vaultId, "thirdweb/secret-key");
 const thirdwebSecretKey = secret.data?.value;
 ```
 
-## Using 1claw with Thirdweb smart accounts
+## Using 1Claw with Thirdweb smart accounts
 
-Thirdweb smart accounts (via Account Factory) need an owner/signer. A 1claw agent's signing key works as that owner.
+Thirdweb smart accounts (via Account Factory) need an owner/signer. A 1Claw agent's signing key works as that owner.
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -21041,7 +21041,7 @@ See the [Account Abstraction guide](/docs/treasury/account-abstraction) for more
 
 ## Hybrid architecture
 
-Many teams keep Thirdweb for the frontend and use 1claw for the backend:
+Many teams keep Thirdweb for the frontend and use 1Claw for the backend:
 
 ```
 User (browser)                     Your server                   Blockchain
@@ -21061,7 +21061,7 @@ User (browser)                     Your server                   Blockchain
 
 ## Concept map
 
-| Thirdweb concept | 1claw equivalent |
+| Thirdweb concept | 1Claw equivalent |
 |-----------------|------------------|
 | Engine backend wallet | Agent signing key |
 | Engine access token | Agent API key (`ocv_`) |
@@ -21084,7 +21084,7 @@ User (browser)                     Your server                   Blockchain
 
 ---
 title: "wagmi + RainbowKit integration"
-description: Integrate 1claw into a standard wagmi and RainbowKit dapp for agent-side operations, secret management, and backend signing.
+description: Integrate 1Claw into a standard wagmi and RainbowKit dapp for agent-side operations, secret management, and backend signing.
 sidebar_position: 57
 ---
 
@@ -21093,16 +21093,16 @@ import TabItem from '@theme/TabItem';
 
 # wagmi + RainbowKit Integration
 
-[wagmi](https://wagmi.sh) and [RainbowKit](https://rainbowkit.com) are the standard stack for connecting wallets and interacting with contracts in React-based dapps. This guide shows how 1claw fits into a wagmi + RainbowKit project for backend operations that run alongside the user's connected wallet.
+[wagmi](https://wagmi.sh) and [RainbowKit](https://rainbowkit.com) are the standard stack for connecting wallets and interacting with contracts in React-based dapps. This guide shows how 1Claw fits into a wagmi + RainbowKit project for backend operations that run alongside the user's connected wallet.
 
-## Where 1claw fits
+## Where 1Claw fits
 
 In a typical wagmi dapp:
 
 - **Frontend**: wagmi hooks + RainbowKit handle wallet connection, reads, and user-signed writes
 - **Backend**: Your API server or agent handles automated operations, monitoring, and background tasks
 
-1claw handles the backend side. The frontend wallet connection stays exactly as it is.
+1Claw handles the backend side. The frontend wallet connection stays exactly as it is.
 
 ```
 Browser (wagmi + RainbowKit)           Your backend             Blockchain
@@ -21153,7 +21153,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
 Users connect their wallet, sign transactions in the browser. That flow is untouched.
 
-## Step 2: Add 1claw to your backend
+## Step 2: Add 1Claw to your backend
 
 Install the SDK in your backend or API routes:
 
@@ -21177,7 +21177,7 @@ export const oneclaw = createClient({
 The agent API key (`ocv_`) must stay server-side. Never import it in client components or expose it in `NEXT_PUBLIC_` environment variables.
 :::
 
-## Step 3: Use 1claw for backend operations
+## Step 3: Use 1Claw for backend operations
 
 ### Example: Server-side transaction in a Next.js API route
 
@@ -21271,7 +21271,7 @@ publicClient.watchEvent({
 
 ## Step 4: Combine frontend reads with backend writes
 
-A common pattern: the frontend reads contract state with wagmi, and when action is needed, calls a backend endpoint that uses 1claw.
+A common pattern: the frontend reads contract state with wagmi, and when action is needed, calls a backend endpoint that uses 1Claw.
 
 ```typescript
 // components/VaultCard.tsx
@@ -21319,7 +21319,7 @@ export function VaultCard({ vaultAddress }: { vaultAddress: string }) {
 In this example:
 
 - `useReadContract` reads on-chain state in the browser (no signing needed)
-- "Harvest" calls a server endpoint that signs via 1claw (no wallet popup for the user)
+- "Harvest" calls a server endpoint that signs via 1Claw (no wallet popup for the user)
 - The agent has guardrails limiting which contracts it can interact with
 
 ## Using Scaffold-ETH 2
@@ -21343,7 +21343,7 @@ const { writeContractAsync } = useScaffoldWriteContract({
 await writeContractAsync({ functionName: "deposit", value: parseEther("1") });
 ```
 
-For backend/agent operations, use 1claw in your API routes or backend scripts as shown above.
+For backend/agent operations, use 1Claw in your API routes or backend scripts as shown above.
 
 ## What to store in the vault
 
@@ -21357,10 +21357,10 @@ For backend/agent operations, use 1claw in your API routes or backend scripts as
 
 ## Further reading
 
-- [Five-minute walkthrough](/docs/guides/five-minute-walkthrough) for a complete 1claw onboarding
+- [Five-minute walkthrough](/docs/guides/five-minute-walkthrough) for a complete 1Claw onboarding
 - [Intents API](/docs/agents/intents/overview) for the full transaction signing reference
 - [Give an agent access](/docs/vaults/golden-path) for vault, secret, and policy setup
-- [Scaffold-Agent](/docs/integrations/scaffold-agent) for a full monorepo template with 1claw + Scaffold-ETH
+- [Scaffold-Agent](/docs/integrations/scaffold-agent) for a full monorepo template with 1Claw + Scaffold-ETH
 
 
 ---
@@ -21369,7 +21369,7 @@ For backend/agent operations, use 1claw in your API routes or backend scripts as
 
 ---
 title: "Web3Auth integration"
-description: Use Web3Auth for user-facing social login wallets and 1claw for agent signing, backend key management, and vault operations.
+description: Use Web3Auth for user-facing social login wallets and 1Claw for agent signing, backend key management, and vault operations.
 sidebar_position: 61
 ---
 
@@ -21378,11 +21378,11 @@ import TabItem from '@theme/TabItem';
 
 # Web3Auth Integration
 
-[Web3Auth](https://web3auth.io) (formerly Torus) provides social login wallets with MPC key splitting for consumer dapps. Users log in with Google, Twitter, or email and get a non-custodial wallet without managing seed phrases. 1claw handles the other side: backend agents, server-side signing, credential storage, and transaction guardrails.
+[Web3Auth](https://web3auth.io) (formerly Torus) provides social login wallets with MPC key splitting for consumer dapps. Users log in with Google, Twitter, or email and get a non-custodial wallet without managing seed phrases. 1Claw handles the other side: backend agents, server-side signing, credential storage, and transaction guardrails.
 
 ## When to use which
 
-| Use case | Web3Auth | 1claw |
+| Use case | Web3Auth | 1Claw |
 |----------|----------|-------|
 | User login (Google, Twitter, email) | Web3Auth PnP or Core Kit | Not the primary path |
 | User-facing wallet in the browser | Web3Auth-managed MPC wallet | Not needed |
@@ -21391,7 +21391,7 @@ import TabItem from '@theme/TabItem';
 | Transaction guardrails | Not provided | Allowlists, spend caps, daily limits |
 | LLM secret redaction | Not provided | Shroud TEE proxy |
 
-**Pattern:** Web3Auth handles user onboarding and in-browser signing. 1claw handles everything that runs without a user clicking a button.
+**Pattern:** Web3Auth handles user onboarding and in-browser signing. 1Claw handles everything that runs without a user clicking a button.
 
 ## Architecture
 
@@ -21413,7 +21413,7 @@ User (browser)                    Your backend                  Blockchain
 
 ## Step 1: Store Web3Auth credentials in the vault
 
-Your Web3Auth client ID and verifier secrets should not sit in `.env` files. Store them in a 1claw vault:
+Your Web3Auth client ID and verifier secrets should not sit in `.env` files. Store them in a 1Claw vault:
 
 ```bash
 curl -X PUT "https://api.1claw.co/v1/vaults/$VAULT_ID/secrets/web3auth/client-id" \
@@ -21442,9 +21442,9 @@ const clientId = await oneclaw.secrets.get(vaultId, "web3auth/client-id");
 const clientSecret = await oneclaw.secrets.get(vaultId, "web3auth/client-secret");
 ```
 
-## Step 2: Use 1claw for backend agent operations
+## Step 2: Use 1Claw for backend agent operations
 
-Web3Auth wallets are user-controlled. For operations that do not have a user driving them (yield farming bots, automated rebalancing, scheduled contract calls), use a 1claw agent:
+Web3Auth wallets are user-controlled. For operations that do not have a user driving them (yield farming bots, automated rebalancing, scheduled contract calls), use a 1Claw agent:
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -21494,12 +21494,12 @@ export async function POST(req: Request) {
 
 ## Web3Auth-to-1claw concept map
 
-| Web3Auth concept | 1claw equivalent | Notes |
+| Web3Auth concept | 1Claw equivalent | Notes |
 |-----------------|------------------|-------|
-| Client ID | Org + human API key | 1claw auto-creates on signup |
+| Client ID | Org + human API key | 1Claw auto-creates on signup |
 | Verifier (custom JWT verifier) | Access policy + agent JWT | Policy-based, not verifier-based |
 | MPC wallet (user) | Agent signing key (backend) | Different actors, same chains |
-| `web3auth.provider` (ethers/viem) | Intents API | Web3Auth: browser. 1claw: server. |
+| `web3auth.provider` (ethers/viem) | Intents API | Web3Auth: browser. 1Claw: server. |
 | Custom auth (bring your own JWT) | Agent token exchange | Exchange `ocv_` key for short-lived JWT |
 | Social recovery | Key rotation via API | `POST /v1/agents/{id}/signing-keys/{chain}/rotate` |
 
@@ -21517,14 +21517,14 @@ export async function POST(req: Request) {
 
 ---
 title: Introduction
-description: 1claw is a cloud HSM secrets manager that lets humans grant AI agents scoped, audited, revocable access to secrets without exposing raw credentials.
-keywords: [1claw, HSM, secrets manager, AI agents, vault, zero trust, cloud HSM]
+description: 1Claw is a cloud HSM secrets manager that lets humans grant AI agents scoped, audited, revocable access to secrets without exposing raw credentials.
+keywords: [1Claw, HSM, secrets manager, AI agents, vault, zero trust, cloud HSM]
 sidebar_position: 0
 ---
 
 # Introduction
 
-1claw is a **cloud-hosted Hardware Security Module (HSM) secrets manager** for humans and AI agents. It lets you store API keys, tokens, and other credentials in a vault encrypted by keys that never leave the HSM. You control which agents can access which secrets, with what permissions, and for how long — and agents fetch secrets at runtime instead of holding them in context or environment.
+1Claw is a **cloud-hosted Hardware Security Module (HSM) secrets manager** for humans and AI agents. It lets you store API keys, tokens, and other credentials in a vault encrypted by keys that never leave the HSM. You control which agents can access which secrets, with what permissions, and for how long — and agents fetch secrets at runtime instead of holding them in context or environment.
 
 :::tip Try it out
 Try out the examples in this repo: **[Basic](https://github.com/1clawAI/1claw-examples/tree/main/basic)** (vault, secrets, billing, sharing), **[LangChain Agent](https://github.com/1clawAI/1claw-examples/tree/main/langchain-agent)** (agent + vault), **[Shroud Demo](https://github.com/1clawAI/1claw-examples/tree/main/shroud/01-basic-demo)** (LLM proxy + Intents). See the [examples README](https://github.com/1clawAI/1claw-examples) for the full list.
@@ -21532,7 +21532,7 @@ Try out the examples in this repo: **[Basic](https://github.com/1clawAI/1claw-ex
 
 ## Products
 
-1claw is built around these products (they work together):
+1Claw is built around these products (they work together):
 
 | Product | What it does | Docs |
 |--------|----------------|------|
@@ -21621,8 +21621,8 @@ Base URL: `https://api.1claw.co` (or your Cloud Run URL). The dashboard at [1cla
 
 ## Next steps
 
-- [What is 1claw?](/docs/concepts/what-is-1claw) — Core concepts in more detail.
-- [Parts of 1claw](/docs/concepts/parts-of-1claw) — Three products (Vault, Shroud, Intents) and how to use them (Dashboard, API, MCP, CLI, SDK).
+- [What is 1Claw?](/docs/concepts/what-is-1claw) — Core concepts in more detail.
+- [Parts of 1Claw](/docs/concepts/parts-of-1claw) — Three products (Vault, Shroud, Intents) and how to use them (Dashboard, API, MCP, CLI, SDK).
 - [Quickstart](/docs/quickstart) — Fastest path: `1claw setup`, human path, or agent path.
 - [Shroud](/docs/agents/shroud/overview) — Route LLM traffic through Shroud for inspection and redaction.
 - [Intents API](/docs/agents/intents/overview) — Let agents sign transactions without seeing keys.
@@ -21831,7 +21831,7 @@ plan = client.platform.rollout_fleet(app_id, template_id, dry_run=True).data
 
 ---
 title: "Platform API (multi-tenant)"
-description: Build a SaaS product on top of 1claw using the Platform API. Provision users, vaults, agents, and policies with bootstrap templates.
+description: Build a SaaS product on top of 1Claw using the Platform API. Provision users, vaults, agents, and policies with bootstrap templates.
 sidebar_position: 66
 ---
 
@@ -21840,7 +21840,7 @@ import TabItem from '@theme/TabItem';
 
 # Platform API (Multi-Tenant)
 
-The Platform API lets you build products on top of 1claw. You register a platform app, define a bootstrap template, and provision 1claw resources (vaults, agents, policies, signing keys) for each of your end users. Your users get secure key management and signing without you building the infrastructure.
+The Platform API lets you build products on top of 1Claw. You register a platform app, define a bootstrap template, and provision 1Claw resources (vaults, agents, policies, signing keys) for each of your end users. Your users get secure key management and signing without you building the infrastructure.
 
 :::info Requirements
 The Platform API requires a **Pro or higher** subscription. The dashboard shows an upgrade prompt if you are on the free tier.
@@ -21923,7 +21923,7 @@ const appId = app.data.id;
 | Mode | Behavior |
 |------|----------|
 | `silent` | User is provisioned without interaction. Your OIDC token is sufficient. |
-| `user_signin` | User must sign in to 1claw to claim resources. |
+| `user_signin` | User must sign in to 1Claw to claim resources. |
 | `configurable` | You choose per connection. |
 
 ### Billing models
@@ -22160,7 +22160,7 @@ Configure `oidc_jwks_url` and `oidc_issuer` on your platform app to enable JWT v
 
 ## Step 4: Use the bootstrapped agent
 
-Once bootstrapped, the agent API key works like any other 1claw agent:
+Once bootstrapped, the agent API key works like any other 1Claw agent:
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -24773,7 +24773,7 @@ The human sees the share in their **Inbound** shares in the dashboard and accept
 
 ---
 title: Quickstart for humans
-description: Exchange email and password for a JWT, create a vault, then store a secret and read it back with the 1claw Human API. Also shows the faster CLI path.
+description: Exchange email and password for a JWT, create a vault, then store a secret and read it back with the 1Claw Human API. Also shows the faster CLI path.
 sidebar_position: 0
 ---
 
@@ -25057,7 +25057,7 @@ Returns `{ "secrets": [ ... ] }` with id, path, type, version, metadata, created
 ---
 title: Quickstart
 description: "Get started with 1Claw in minutes: run npx @1claw/cli setup to create a vault, agent and policy and configure MCP, then follow the human and agent flows."
-keywords: [1claw quickstart, CLI setup, agent onboarding, vault tutorial]
+keywords: [1Claw quickstart, CLI setup, agent onboarding, vault tutorial]
 slug: /quickstart
 ---
 
@@ -25451,13 +25451,13 @@ The shortest manual path if you are not using `1claw setup`:
 
 ---
 title: API & MCP Testing
-description: Complete guide to testing the 1claw API and MCP server using curl, including every endpoint group with working examples.
+description: Complete guide to testing the 1Claw API and MCP server using curl, including every endpoint group with working examples.
 sidebar_position: 1
 ---
 
 # API & MCP Testing
 
-This page provides ready-to-run `curl` commands for every area of the 1claw API and MCP server. Use these to verify your deployment, debug integrations, or explore the API interactively.
+This page provides ready-to-run `curl` commands for every area of the 1Claw API and MCP server. Use these to verify your deployment, debug integrations, or explore the API interactively.
 
 ## Setup
 
@@ -26233,7 +26233,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' | \
 
 ---
 title: API reference
-description: Index of every v1 endpoint in the 1claw vault API, grouped by domain, with base URLs and auth. The @1claw/openapi-spec package holds the canonical schemas.
+description: Index of every v1 endpoint in the 1Claw vault API, grouped by domain, with base URLs and auth. The @1claw/openapi-spec package holds the canonical schemas.
 sidebar_position: 0
 ---
 
@@ -27069,7 +27069,7 @@ Human-controlled inter-agent delegation authorization.
 
 ---
 title: Changelog 2026
-description: "1claw product and API release notes for 2026, newest first: Browser Bridge, Environment Variables, Cedar and OPA enforcement v2, billing quotas and more."
+description: "1Claw product and API release notes for 2026, newest first: Browser Bridge, Environment Variables, Cedar and OPA enforcement v2, billing quotas and more."
 sidebar_label: "2026"
 ---
 
@@ -28093,7 +28093,7 @@ Installing has no MCP tool: it stays a human action.
 
 An approval used to describe a transaction. It can now describe a refund, a
 post, an invoice — any business action — in plain language, with the risk tier
-decided by 1claw rather than by the agent asking.
+decided by 1Claw rather than by the agent asking.
 
 **`POST /v1/approvals/request` accepts business actions.** Name them
 `namespace.verb` (`refund.create`, `social.post`). Two new fields:
@@ -28103,7 +28103,7 @@ decided by 1claw rather than by the agent asking.
   derived from the payload, so a summary that flatters it changes what your
   operator reads and nothing about how strong the approval must be. The
   dashboard shows both.
-- `declared_risk_tier` — advisory. 1claw derives its own floor and takes the
+- `declared_risk_tier` — advisory. 1Claw derives its own floor and takes the
   higher of the two. You can ask for a stricter review, never a weaker one: an
   agent declaring tier 1 on a $500 refund gets tier 2, and the response returns
   `risk_tier` (enforced), `declared_risk_tier` (asked for) and
@@ -28116,7 +28116,7 @@ SMS, push, or email, rendered from your agent's `summary_template`.
 
 `policy_change`, `card_order`, `agent_transaction`, `agent_execution` and
 `agent_sign_intent` return **403** when an agent requests them directly. These
-are the approvals 1claw *executes* when a human approves — and the wording a
+are the approvals 1Claw *executes* when a human approves — and the wording a
 human reads has to come from the same place as the side effect that follows.
 They are still raised for you automatically by the endpoints that need them.
 
@@ -30049,7 +30049,7 @@ First-class per-key environment variables on vaults, bringing Vercel-style env m
 
 ---
 title: Changelog
-description: "The 1claw product and API changelog: release notes by year, where to find detailed history on GitHub, and the stability promise for the /v1 API."
+description: "The 1Claw product and API changelog: release notes by year, where to find detailed history on GitHub, and the stability promise for the /v1 API."
 sidebar_position: 3
 ---
 
@@ -30078,7 +30078,7 @@ Release notes by year:
 
 ---
 title: Error codes
-description: HTTP status codes and RFC 7807 problem-details returned by the 1claw API; 400, 401, 403, 404, 409, 410, 429, 500.
+description: HTTP status codes and RFC 7807 problem-details returned by the 1Claw API; 400, 401, 403, 404, 409, 410, 429, 500.
 sidebar_position: 1
 ---
 
@@ -30150,7 +30150,7 @@ For **422**, the response body includes `simulation_id`, `simulation_status`, an
 
 ---
 title: Glossary
-description: Definitions of terms used across the 1claw API, dashboard, SDK and CLI, including agents, ocv_ and 1ck_ API keys, vaults, secrets, policies and billing.
+description: Definitions of terms used across the 1Claw API, dashboard, SDK and CLI, including agents, ocv_ and 1ck_ API keys, vaults, secrets, policies and billing.
 sidebar_position: 4
 ---
 
@@ -30166,17 +30166,17 @@ Terms you’ll see in the API, dashboard, SDK, and CLI.
 
 **DEK (Data Encryption Key)** — A random key generated per secret (or per write). Used with AES-256-GCM to encrypt the secret value. The DEK is then wrapped by the vault’s KEK and stored with the ciphertext. See [Key hierarchy](/docs/security/key-hierarchy).
 
-**Envelope encryption** — The pattern 1claw uses: encrypt the secret with a DEK, then encrypt (wrap) the DEK with a KEK that lives in the HSM. The database only stores ciphertext and the wrapped DEK, so a DB compromise does not expose secrets without HSM access.
+**Envelope encryption** — The pattern 1Claw uses: encrypt the secret with a DEK, then encrypt (wrap) the DEK with a KEK that lives in the HSM. The database only stores ciphertext and the wrapped DEK, so a DB compromise does not expose secrets without HSM access.
 
 **Grant** — Same as **Policy** below. In the API and dashboard sidebar, “grant” and “policy” refer to the same access-control rule: a principal (user or agent) gets read/write permission on secret path patterns in a vault. Human API endpoints live under `/v1/vaults/{id}/policies`; the sidebar label is **Grants (Policies)**. See [Create a policy](/docs/vaults/human-api/grants/create-grant).
 
-**HSM (Hardware Security Module)** — A secure vault for keys. In 1claw, production uses Google Cloud KMS; keys never leave the HSM. Used for KEKs and JWT signing. See [HSM architecture](/docs/concepts/hsm-architecture).
+**HSM (Hardware Security Module)** — A secure vault for keys. In 1Claw, production uses Google Cloud KMS; keys never leave the HSM. Used for KEKs and JWT signing. See [HSM architecture](/docs/concepts/hsm-architecture).
 
 **KEK (Key Encryption Key)** — One per vault, stored in the HSM. Used only to wrap and unwrap DEKs when storing or reading secrets. See [Key hierarchy](/docs/security/key-hierarchy).
 
 **JWT (JSON Web Token)** — The short-lived token returned after login or agent-token exchange. Sent as `Authorization: Bearer <token>`. Contains claims such as user/agent id, org id, and (for agents) scopes.
 
-**MCP (Model Context Protocol)** — A protocol that lets AI tools (e.g. Claude, Cursor) call 1claw tools (list secrets, get secret, etc.) over stdio or HTTP. The 1claw MCP server is available at mcp.1claw.co or as a local process. See [MCP Server](/docs/vaults/mcp/overview).
+**MCP (Model Context Protocol)** — A protocol that lets AI tools (e.g. Claude, Cursor) call 1Claw tools (list secrets, get secret, etc.) over stdio or HTTP. The 1Claw MCP server is available at mcp.1claw.co or as a local process. See [MCP Server](/docs/vaults/mcp/overview).
 
 **Path** — A slash-separated identifier for a secret inside a vault (e.g. `api-keys/stripe`, `config/prod/db`). Used in policies as glob patterns (e.g. `**`, `prod/*`). See [Secrets model](/docs/concepts/secrets-model).
 
@@ -30196,7 +30196,7 @@ Terms you’ll see in the API, dashboard, SDK, and CLI.
 
 **Share** — A time-limited, optionally passphrase- and IP-restricted link or grant that lets someone (user, agent, or anyone with the link) access a secret. Created via `POST /v1/secrets/:id/share`. See [Sharing secrets](/docs/sharing/overview).
 
-**Vault** — A named container for secrets (e.g. "Production", "CI"). Each vault has its own KEK in the HSM. You create vaults, then store secrets at paths inside them. Access is controlled by policies on the vault. See [What is 1claw?](/docs/concepts/what-is-1claw).
+**Vault** — A named container for secrets (e.g. "Production", "CI"). Each vault has its own KEK in the HSM. You create vaults, then store secrets at paths inside them. Access is controlled by policies on the vault. See [What is 1Claw?](/docs/concepts/what-is-1claw).
 
 **x402** — A protocol for per-request payment. When your tier’s request quota is exceeded and you’ve chosen x402 as your overage method, the API can return 402 Payment Required with payment details; after payment, you retry the request. See [Billing & Usage](/docs/guides/billing-and-usage).
 
@@ -30876,7 +30876,7 @@ curl "https://api.1claw.co/v1/runtimes/slug-check/my-agent-name" \
 
 ## Cold start behavior
 
-A running runtime scales to zero between requests. The next request starts an instance and is held until it answers, usually within a few seconds. Runtimes that run the 1claw sidecar (shell access, Shroud, a chat template, or `api_key`/`jwt` inbound auth) are metered only while an instance is up; others are metered on wall-clock time while running.
+A running runtime scales to zero between requests. The next request starts an instance and is held until it answers, usually within a few seconds. Runtimes that run the 1Claw sidecar (shell access, Shroud, a chat template, or `api_key`/`jwt` inbound auth) are metered only while an instance is up; others are metered on wall-clock time while running.
 
 A *stopped* runtime is different: stopping (by idle timeout or a stop call) removes its service, so its address returns 404 and a request does not start it. Start it with `POST /v1/runtimes/{id}/start` (or the platform route `POST /v1/platform/connections/{connection_id}/runtimes/{runtime_id}/start`), wait for status `running`, then send the request.
 
@@ -31401,7 +31401,7 @@ Cloud Runtimes require Pro or higher — `POST /v1/runtimes` returns 403 `upgrad
 
 ---
 title: curl examples
-description: "Copy-paste curl commands for the 1claw API: get human and agent JWTs, create a vault and secret, self-enroll an agent, list secrets and create a policy."
+description: "Copy-paste curl commands for the 1Claw API: get human and agent JWTs, create a vault and secret, self-enroll an agent, list secrets and create a policy."
 sidebar_position: 3
 ---
 
@@ -32496,7 +32496,7 @@ Events before **`2026-08-21T00:00:00Z`** used a separate Rust-side timestamp in 
 
 ---
 title: Compliance
-description: "How 1claw supports compliance: HSM-backed envelope encryption, policy-based access control, audit logging with SIEM export, revocation and GDPR export."
+description: "How 1Claw supports compliance: HSM-backed envelope encryption, policy-based access control, audit logging with SIEM export, revocation and GDPR export."
 sidebar_position: 3
 ---
 
@@ -32553,7 +32553,7 @@ Every key that existed before 2026-09-18 is `server`. `client_tss` keys are FROS
 
 | `custody` | Where the private material is | Who can sign alone |
 |---|---|---|
-| `passkey_owner` (EVM Safes) | Nowhere. The Safe's only owner is Safe's WebAuthn shared signer, configured on-chain with your passkey's P-256 public key. Signing is a WebAuthn assertion whose challenge is the SafeTx hash, verified on-chain through the RIP-7212 precompile (Base, OP, Arbitrum, Polygon) or a Solidity verifier. | **Only your passkey.** 1claw computes the hash, checks the assertion, and relays; the relayer pays gas and is not an owner. |
+| `passkey_owner` (EVM Safes) | Nowhere. The Safe's only owner is Safe's WebAuthn shared signer, configured on-chain with your passkey's P-256 public key. Signing is a WebAuthn assertion whose challenge is the SafeTx hash, verified on-chain through the RIP-7212 precompile (Base, OP, Arbitrum, Polygon) or a Solidity verifier. | **Only your passkey.** 1Claw computes the hash, checks the assertion, and relays; the relayer pays gas and is not an owner. |
 
 Read the label on any key: `custody` is on `GET /v1/treasury/wallets` and `GET /v1/agents/{id}/signing-keys` responses, and the dashboard shows a **Custodial** or **Self-custody** badge on each wallet.
 
@@ -32631,7 +32631,7 @@ Treasury → **Tron · 2-of-3 multisig (beta)** (`multisig_chains` on `GET /v1/k
 Treasury → **Passkey-owned Safes** → *New passkey Safe*. Pick a chain (Base, Optimism, Arbitrum, Polygon, Ethereum, or the Sepolia testnets) and the passkey that will own it. The Safe (v1.4.1, canonical Safe deployments) is counterfactual — a CREATE2 address you can fund immediately — and is deployed by your first send.
 
 - **Sending**: `POST /v1/treasury/passkey-safes/{id}/prepare` (optional `approval_id`) runs wallet access, the sanctions screen, your spend policies, the Cedar/OPA transaction policy and `treasury_send` consensus (a `202` with `pending_approval_id`; call again with `approval_id` once approved, and pass the same `approval_id` to `execute`), reads the Safe's nonce, and returns the SafeTx hash. Your browser signs that hash as a WebAuthn challenge with `userVerification: "required"`. `POST …/execute` recomputes the hash, verifies the assertion itself (this passkey, this hash, a 1Claw origin, UV flag), wraps it in Safe's contract-signature format and relays `execTransaction` (and the proxy deployment on the first send) from your Ethereum treasury wallet. That wallet pays gas — keep a little native gas token on each chain you use (the first send also deploys the Safe, ~0.0006 ETH on Base); `execute` checks its balance before signing and names the address if it is short. It is not an owner and cannot move the Safe's funds.
-- **What 1claw holds**: your passkey's public key and the Safe address. There is no private key, share, or export.
+- **What 1Claw holds**: your passkey's public key and the Safe address. There is no private key, share, or export.
 - **Which passkey**: only the one chosen at creation can ever sign for the Safe, and a WebAuthn credential is bound to the domain it was registered on — a passkey registered on `1claw.xyz` cannot sign on `1claw.co` (the browser shows the cross-device QR and waits). The card names the owning passkey, the create dialog only offers passkeys registered on the current domain, and `create`/`prepare` refuse a passkey from another domain with the reason. `prepare` returns the passkey's `transports` so a Mac passkey gets Touch ID rather than the QR.
 - **Recovery** is the passkey's: a synced platform passkey (iCloud Keychain, Google Password Manager) survives device loss; a hardware key does not. Adding a second owner to the Safe is on the roadmap; until then, use a synced passkey.
 - **Agent spending (Allowance Module)**: *Agent spending* on the Safe card grants one agent a per-period cap through Safe's Allowance Module v1.0.0. One touch signs a Safe transaction (delegatecall into MultiSendCallOnly — the only delegatecall `execute` accepts, and only for calldata the vault prepared) that enables the module, adds the agent's Ethereum signing key as a delegate and sets the allowance (`POST …/{id}/grants`). The agent then spends with `POST /v1/agents/{agent_id}/passkey-safes/{safe_id}/spend` (SDK `agents.spendFromPasskeySafe`, Python `spend_from_passkey_safe`): its guardrails and the sanctions screen run, the vault reads the module's remaining allowance and nonce, the agent key signs the module's transfer hash, and the owner's Ethereum treasury wallet relays `executeAllowanceTransfer`. The cap is enforced by the module on chain — 1Claw holding the agent's key gives it exactly the allowance and nothing more; revoke with one more touch (`POST …/grants/{grant_id}/revoke` → `removeDelegate`).
@@ -32713,13 +32713,13 @@ Nothing, until the owner acts. Every existing key stays `server` and signs exact
 
 ---
 title: HSM overview
-description: 1claw uses an HSM to hold KEKs and the JWT signing key; in production this is Google Cloud KMS; secrets are encrypted with keys that never leave the HSM.
+description: 1Claw uses an HSM to hold KEKs and the JWT signing key; in production this is Google Cloud KMS; secrets are encrypted with keys that never leave the HSM.
 sidebar_position: 0
 ---
 
 # HSM overview
 
-1claw encrypts secrets with keys that never leave a **Hardware Security Module (HSM)**. In production the HSM is **Google Cloud KMS**: a key ring holds the JWT signing key (Ed25519) and one Key Encryption Key (KEK) per vault (symmetric). The vault API runs on Cloud Run and has IAM permissions to use KMS for sign, encrypt, and decrypt; it never has access to raw key material.
+1Claw encrypts secrets with keys that never leave a **Hardware Security Module (HSM)**. In production the HSM is **Google Cloud KMS**: a key ring holds the JWT signing key (Ed25519) and one Key Encryption Key (KEK) per vault (symmetric). The vault API runs on Cloud Run and has IAM permissions to use KMS for sign, encrypt, and decrypt; it never has access to raw key material.
 
 ## What the HSM protects
 
@@ -33859,7 +33859,7 @@ See the [Platform API docs](/docs/platform-api/overview) and the [`@1claw/wallet
 
 ---
 title: Zero trust
-description: "1claw enforces zero-trust style guarantees: secrets at rest encrypted, access only after auth and policy check, revocation immediate, all access audited."
+description: "1Claw enforces zero-trust style guarantees: secrets at rest encrypted, access only after auth and policy check, revocation immediate, all access audited."
 sidebar_position: 2
 ---
 
@@ -34266,7 +34266,7 @@ For bulk operations across many agents, see [Managing Agent Fleets](/docs/agents
 
 ---
 title: "Account Abstraction (ERC-4337)"
-description: Use 1claw signing keys as the owner or signer on ERC-4337 smart accounts via ZeroDev, Alchemy Account Kit, Biconomy, or Pimlico.
+description: Use 1Claw signing keys as the owner or signer on ERC-4337 smart accounts via ZeroDev, Alchemy Account Kit, Biconomy, or Pimlico.
 sidebar_position: 55
 ---
 
@@ -34275,11 +34275,11 @@ import TabItem from '@theme/TabItem';
 
 # Account Abstraction (ERC-4337)
 
-ERC-4337 smart accounts let you batch transactions, sponsor gas, enforce session policies, and recover access through modular signers. 1claw fits into this stack as the **signer layer**: the agent's HSM-backed signing key becomes the owner or session key on a smart account, and all signing happens through the Intents API without the agent ever touching raw key material.
+ERC-4337 smart accounts let you batch transactions, sponsor gas, enforce session policies, and recover access through modular signers. 1Claw fits into this stack as the **signer layer**: the agent's HSM-backed signing key becomes the owner or session key on a smart account, and all signing happens through the Intents API without the agent ever touching raw key material.
 
-This guide covers integration patterns with four major AA providers: ZeroDev, Alchemy Account Kit, Biconomy, and Pimlico. It also covers 1claw's built-in ERC-4337 support (`gasless: true`).
+This guide covers integration patterns with four major AA providers: ZeroDev, Alchemy Account Kit, Biconomy, and Pimlico. It also covers 1Claw's built-in ERC-4337 support (`gasless: true`).
 
-## Where 1claw fits in the AA stack
+## Where 1Claw fits in the AA stack
 
 ```
 Your agent / backend
@@ -34296,7 +34296,7 @@ Your agent / backend
   Blockchain (UserOperation)
 ```
 
-1claw provides the **signer**. The AA SDK provides the **smart account** logic (bundler, paymaster, modules). This separation means:
+1Claw provides the **signer**. The AA SDK provides the **smart account** logic (bundler, paymaster, modules). This separation means:
 
 - The agent never holds a private key
 - Transaction guardrails apply before any UserOp is signed
@@ -34305,7 +34305,7 @@ Your agent / backend
 
 ## Built-in gasless transactions
 
-The simplest path: set `gasless: true` on a transaction and 1claw handles everything. The agent's smart account (Safe 1.4.1 deployed via Pimlico) wraps the transaction as a UserOperation with sponsored gas.
+The simplest path: set `gasless: true` on a transaction and 1Claw handles everything. The agent's smart account (Safe 1.4.1 deployed via Pimlico) wraps the transaction as a UserOperation with sponsored gas.
 
 ```typescript
 const tx = await agentClient.agents.submitTransaction(agentId, {
@@ -34323,13 +34323,13 @@ Requirements:
 
 - Agent must have `intents_api_enabled: true` and `allow_erc4337: true`
 - Agent must be in `smart_account` mode (a Safe is deployed per chain)
-- `PIMLICO_API_KEY` must be configured on the 1claw deployment
+- `PIMLICO_API_KEY` must be configured on the 1Claw deployment
 
 This is the zero-config path. For custom smart account setups, read on.
 
-## Pattern 1: 1claw signer with ZeroDev
+## Pattern 1: 1Claw signer with ZeroDev
 
-[ZeroDev](https://zerodev.app) provides Kernel smart accounts with session keys, plugins, and a built-in bundler. You can use 1claw as the primary signer.
+[ZeroDev](https://zerodev.app) provides Kernel smart accounts with session keys, plugins, and a built-in bundler. You can use 1Claw as the primary signer.
 
 ```typescript
 import { createKernelAccount, createKernelAccountClient } from "@zerodev/sdk";
@@ -34391,11 +34391,11 @@ const hash = await kernelClient.sendUserOperation({
 });
 ```
 
-The key insight: ZeroDev calls `signMessage` or `signTypedData` on the signer, which calls 1claw's unified sign endpoint. The private key never leaves 1claw's HSM.
+The key insight: ZeroDev calls `signMessage` or `signTypedData` on the signer, which calls 1Claw's unified sign endpoint. The private key never leaves 1Claw's HSM.
 
-## Pattern 2: 1claw signer with Alchemy Account Kit
+## Pattern 2: 1Claw signer with Alchemy Account Kit
 
-[Alchemy Account Kit](https://accountkit.alchemy.com) (formerly aa-sdk) provides modular smart accounts. Here is how to wire a 1claw signer:
+[Alchemy Account Kit](https://accountkit.alchemy.com) (formerly aa-sdk) provides modular smart accounts. Here is how to wire a 1Claw signer:
 
 ```typescript
 import { createModularAccountAlchemyClient } from "@account-kit/smart-contracts";
@@ -34446,7 +34446,7 @@ const { hash } = await client.sendUserOperation({
 });
 ```
 
-## Pattern 3: 1claw signer with Biconomy
+## Pattern 3: 1Claw signer with Biconomy
 
 [Biconomy](https://biconomy.io) smart accounts use a similar signer interface:
 
@@ -34526,7 +34526,7 @@ const hash = await smartAccountClient.sendTransaction({
 
 ## Transaction guardrails and AA
 
-1claw's transaction guardrails apply at the signing layer, before the UserOperation reaches the bundler. This means:
+1Claw's transaction guardrails apply at the signing layer, before the UserOperation reaches the bundler. This means:
 
 - `tx_to_allowlist` restricts which contracts the smart account can call
 - `tx_max_value_eth` limits per-transaction value
@@ -34539,8 +34539,8 @@ These are enforced server-side in the Intents API. The AA SDK never sees a signa
 
 | Approach | When to use |
 |----------|------------|
-| `gasless: true` (built-in) | Fastest path. 1claw manages the Safe and paymaster. Good for simple agent operations. |
-| ZeroDev / Alchemy / Biconomy | You need custom modules (session keys, plugins, specific paymaster logic). 1claw provides the signer; the AA SDK handles everything else. |
+| `gasless: true` (built-in) | Fastest path. 1Claw manages the Safe and paymaster. Good for simple agent operations. |
+| ZeroDev / Alchemy / Biconomy | You need custom modules (session keys, plugins, specific paymaster logic). 1Claw provides the signer; the AA SDK handles everything else. |
 | Direct Pimlico | You want full control over the Safe deployment, bundler selection, and paymaster configuration. |
 
 ## Further reading
@@ -34566,7 +34566,7 @@ import TabItem from '@theme/TabItem';
 
 # Human-in-the-Loop Approvals
 
-Agents operate autonomously, but some actions need human sign-off. 1claw's approval system lets agents request permission for sensitive operations while humans retain final control. Approvals work through the dashboard, API, or the mobile companion app.
+Agents operate autonomously, but some actions need human sign-off. 1Claw's approval system lets agents request permission for sensitive operations while humans retain final control. Approvals work through the dashboard, API, or the mobile companion app.
 
 ## How it works
 
@@ -34593,7 +34593,7 @@ Agent                           1claw                         Human
 
 1. The agent creates an approval request: what the action is, a `summary` for the
    human, and a `payload` describing what will actually happen.
-2. 1claw derives the risk tier from the agent's approval policy and the payload,
+2. 1Claw derives the risk tier from the agent's approval policy and the payload,
    and routes the request to the human who registered the agent (`agents.created_by`).
 3. The human reviews and decides (approve or deny) through the dashboard, mobile app, or API.
 
@@ -34602,12 +34602,12 @@ Agent                           1claw                         Human
 Two families:
 
 - **Business actions**, named `namespace.verb` — `refund.create`, `social.post`,
-  `invoice.send`. These are yours to define; 1claw does not act on them, it asks
+  `invoice.send`. These are yours to define; 1Claw does not act on them, it asks
   a human and tells you the answer.
 - **Access requests** — `access_request`, `policy_request`, `binding_request`.
   These ask a human to widen what the agent itself may do.
 
-Actions that 1claw executes on your behalf when approved — `policy_change`,
+Actions that 1Claw executes on your behalf when approved — `policy_change`,
 `card_order`, `agent_transaction`, `agent_execution`, `agent_sign_intent` — are
 created by the platform and **rejected** on this endpoint with a 403. They are
 raised for you when you call the endpoint that needs them (ordering a card, say),
@@ -34696,7 +34696,7 @@ summary that disagrees with its payload is visible rather than persuasive.
 | 3 | High risk | TOTP code + countdown timer |
 
 **The server sets the tier.** You may send `declared_risk_tier` to say how
-sensitive *you* believe an action is, and 1claw takes the higher of that and the
+sensitive *you* believe an action is, and 1Claw takes the higher of that and the
 floor it derives itself:
 
 - an amount at or above the threshold in the agent's `action_approval_policy`
@@ -34712,7 +34712,7 @@ that keeps under-declaring is worth looking at.
 
 `risk_tier` is still accepted as the old name for `declared_risk_tier`.
 
-### Telling 1claw when to ask
+### Telling 1Claw when to ask
 
 Set `action_approval_policy` on the agent — in the dashboard under the agent's
 guardrails, or over the API:
@@ -34777,13 +34777,13 @@ await client.approvals.decide(approvalId, "rejected", { reason: "Not this order"
 
 ### Auto-execution on approval
 
-Some approvals do something when approved: 1claw applies the policy change,
+Some approvals do something when approved: 1Claw applies the policy change,
 places the card order, or submits the transaction, so the human does not have to
 go and do it afterwards.
 
-Those approvals are created by 1claw itself, on the endpoint that needs them —
+Those approvals are created by 1Claw itself, on the endpoint that needs them —
 which is why an agent cannot request one directly. A business action is the
-other way round: 1claw records the decision and your code acts on it.
+other way round: 1Claw records the decision and your code acts on it.
 
 ## Listing pending approvals
 
@@ -35123,7 +35123,7 @@ All treasury wallet endpoints enforce `require_human()`. Agents calling any trea
 
 ## The `__treasury-keys` vault
 
-When you generate your first treasury wallet, 1claw auto-creates a `__treasury-keys` vault in your org. This vault:
+When you generate your first treasury wallet, 1Claw auto-creates a `__treasury-keys` vault in your org. This vault:
 
 - Is **not** counted toward your vault or secrets quota
 - Is **excluded** from the `GET /v1/vaults` listing (never appears in the dashboard vault list)
@@ -35619,7 +35619,7 @@ keywords: [policy engine, Cedar, OPA, consensus, pending approvals, contract ABI
 
 # Policy Engine — Cedar, OPA & Consensus
 
-1claw ships a **built-in policy engine** (glob paths, permissions, conditions, priority, deny/allow) on every tier. **Team+** orgs can add **Cedar** policies; **Business+** orgs can add **OPA (Rego/WASM)** policies. **v0.48.0** wires Cedar/OPA into live enforcement with **shadow mode** (observe-only) and **consensus triggers** (human approval before signing).
+1Claw ships a **built-in policy engine** (glob paths, permissions, conditions, priority, deny/allow) on every tier. **Team+** orgs can add **Cedar** policies; **Business+** orgs can add **OPA (Rego/WASM)** policies. **v0.48.0** wires Cedar/OPA into live enforcement with **shadow mode** (observe-only) and **consensus triggers** (human approval before signing).
 
 :::info Tier gating
 - **Cedar:** Team, Business, Enterprise
@@ -35951,7 +35951,7 @@ Use built-in `to_address_in` (populated from the constructed output address):
 
 ---
 title: Policy language
-description: "Reference for 1claw signing policies: the four layers and their order, TransactionContext fields, Cedar attributes, OPA input and consensus JSON."
+description: "Reference for 1Claw signing policies: the four layers and their order, TransactionContext fields, Cedar attributes, OPA input and consensus JSON."
 keywords: [policy language, Cedar, OPA, tx_conditions, TransactionContext, consensus, deep_inspect, match_mode, time_window]
 ---
 
@@ -36366,7 +36366,7 @@ This restricts the policy to weekdays 9 AM–5 PM London time. The cron expressi
 
 ---
 title: "Safe (Gnosis Safe) integration"
-description: Use 1claw's treasury API with Safe multisigs. Agents propose transactions, humans approve, and auto-execute fires when threshold is met.
+description: Use 1Claw's treasury API with Safe multisigs. Agents propose transactions, humans approve, and auto-execute fires when threshold is met.
 sidebar_position: 54
 ---
 
@@ -36375,9 +36375,9 @@ import TabItem from '@theme/TabItem';
 
 # Safe (Gnosis Safe) Integration
 
-1claw uses [Safe](https://safe.global) (formerly Gnosis Safe) as the multisig layer for treasury operations. This guide covers how to connect an existing Safe, how agents propose and sign transactions, and how auto-execute works when the signer threshold is met.
+1Claw uses [Safe](https://safe.global) (formerly Gnosis Safe) as the multisig layer for treasury operations. This guide covers how to connect an existing Safe, how agents propose and sign transactions, and how auto-execute works when the signer threshold is met.
 
-If you already run a Safe for your DAO, project treasury, or team funds, this is how you wire it into 1claw so agents can propose transactions and humans retain final approval.
+If you already run a Safe for your DAO, project treasury, or team funds, this is how you wire it into 1Claw so agents can propose transactions and humans retain final approval.
 
 :::tip Looking for a Safe 1Claw creates for you?
 This page is about connecting a Safe you already run. 1Claw can also create two kinds of self-custody Safe: a **passkey-owned Safe** (your passkey is the only owner) and a **2-of-3 Safe** (beta: your device key, your recovery key and 1Claw's key, threshold 2, recoverable offline). Both are described on [Key custody](/docs/security/custody#passkey-owned-safes-on-evm-available-now).
@@ -36408,17 +36408,17 @@ Agent                     1claw Vault                    Safe (on-chain)
 
 1. An agent (or human) creates a proposal with the target address, value, and calldata.
 2. Signers approve by submitting EIP-712 signatures.
-3. When the number of approvals reaches the Safe's threshold, 1claw builds the `execTransaction` calldata (sorted signatures, as Safe requires), broadcasts it, and updates the proposal to `executed`.
+3. When the number of approvals reaches the Safe's threshold, 1Claw builds the `execTransaction` calldata (sorted signatures, as Safe requires), broadcasts it, and updates the proposal to `executed`.
 
 ## Prerequisites
 
 - A deployed Safe on a supported EVM chain
-- A 1claw account on Pro or higher
+- A 1Claw account on Pro or higher
 - At least one agent with `intents_api_enabled: true`
 
 ## Step 1: Create a treasury
 
-Register your Safe with 1claw:
+Register your Safe with 1Claw:
 
 <Tabs groupId="code-examples">
 <TabItem value="curl" label="curl">
@@ -36595,7 +36595,7 @@ curl -X POST "https://api.1claw.co/v1/treasury/$TREASURY_ID/proposals/$PROPOSAL_
 
 When the number of `approve` signatures reaches the Safe's threshold:
 
-1. 1claw collects all approve signatures, sorted by signer address (Safe requirement)
+1. 1Claw collects all approve signatures, sorted by signer address (Safe requirement)
 2. Builds `execTransaction` calldata using `crypto/safe_exec.rs`
 3. Broadcasts the transaction via RPC
 4. Updates the proposal to `executed` with the on-chain `executed_tx_hash`
@@ -36609,7 +36609,7 @@ curl -X POST "https://api.1claw.co/v1/treasury/$TREASURY_ID/proposals/$PROPOSAL_
 
 ## Auto-approve rules
 
-For low-value, routine transactions, you can configure auto-approve rules on the delegation. When an agent creates a proposal matching a rule, 1claw automatically inserts the agent's signature. If that meets the threshold, the transaction executes immediately with no human interaction.
+For low-value, routine transactions, you can configure auto-approve rules on the delegation. When an agent creates a proposal matching a rule, 1Claw automatically inserts the agent's signature. If that meets the threshold, the transaction executes immediately with no human interaction.
 
 ```json
 {
@@ -36653,16 +36653,16 @@ Proposal statuses:
 
 ## Dashboard
 
-The treasury detail page in the 1claw dashboard has a **Proposals** tab showing all proposals with their signature status. Signers can approve or reject directly from the UI without needing to craft API calls.
+The treasury detail page in the 1Claw dashboard has a **Proposals** tab showing all proposals with their signature status. Signers can approve or reject directly from the UI without needing to craft API calls.
 
 ## For existing Safe users
 
-If you already manage a Safe through the Safe app (app.safe.global), you can continue to use it alongside 1claw. The Safe's on-chain state is the source of truth. 1claw adds:
+If you already manage a Safe through the Safe app (app.safe.global), you can continue to use it alongside 1Claw. The Safe's on-chain state is the source of truth. 1Claw adds:
 
 - Agent delegation (let bots propose transactions)
 - Server-side auto-execute (no manual relay step)
 - Per-delegation guardrails (spend caps, allowlists)
-- Audit trail in 1claw for every proposal and signature
+- Audit trail in 1Claw for every proposal and signature
 
 ## Further reading
 
@@ -37272,11 +37272,11 @@ sidebar_position: 5
 
 # Customer-Managed Encryption Keys (CMEK)
 
-CMEK adds a **client-side encryption layer** on top of 1claw's HSM-backed envelope encryption. Your key never touches 1claw servers — only its SHA-256 fingerprint is stored so the vault can track which key was used.
+CMEK adds a **client-side encryption layer** on top of 1Claw's HSM-backed envelope encryption. Your key never touches 1Claw servers — only its SHA-256 fingerprint is stored so the vault can track which key was used.
 
 ## Who this is for
 
-CMEK is designed for organizations that require **cryptographic proof that 1claw cannot access their secrets unilaterally**. If you don't have this requirement, the default HSM encryption is already strong — every vault gets its own KEK in the HSM, every secret version gets a fresh DEK, and plaintext keys exist only in memory during crypto operations.
+CMEK is designed for organizations that require **cryptographic proof that 1Claw cannot access their secrets unilaterally**. If you don't have this requirement, the default HSM encryption is already strong — every vault gets its own KEK in the HSM, every secret version gets a fresh DEK, and plaintext keys exist only in memory during crypto operations.
 
 CMEK is available on **Business** and **Enterprise** plans.
 
@@ -37287,7 +37287,7 @@ CMEK cannot be enabled or rotated on the signing-key vaults (`__agent-keys`, `__
 When CMEK is enabled on a vault, secrets are double-encrypted:
 
 1. **Client-side**: You encrypt the secret value with your CMEK key (AES-256-GCM) before it reaches the server.
-2. **Server-side**: 1claw applies its standard HSM envelope encryption on top.
+2. **Server-side**: 1Claw applies its standard HSM envelope encryption on top.
 
 At rest, each secret is wrapped in two independent encryption layers. A full server compromise yields only doubly-encrypted blobs — useless without your CMEK key.
 
@@ -37384,7 +37384,7 @@ The `cmek_encrypted` flag on the response tells you whether the value needs clie
 
 ## Key rotation
 
-Over time, you may need to rotate your CMEK key (policy requirements, suspected compromise, etc.). 1claw supports **server-assisted rotation** that handles large vaults efficiently.
+Over time, you may need to rotate your CMEK key (policy requirements, suspected compromise, etc.). 1Claw supports **server-assisted rotation** that handles large vaults efficiently.
 
 ### How server-assisted rotation works
 
@@ -37436,8 +37436,8 @@ If you do use CMEK with agents:
 
 | Threat | Protected? |
 |--------|-----------|
-| 1claw server compromise | Yes — attacker gets doubly-encrypted blobs |
-| 1claw operator reading secrets | Yes — operator cannot decrypt without your key |
+| 1Claw server compromise | Yes — attacker gets doubly-encrypted blobs |
+| 1Claw operator reading secrets | Yes — operator cannot decrypt without your key |
 | Database backup theft | Yes — backups contain only encrypted data |
 | Your CMEK key leaked | No — attacker with key + API access can read secrets |
 | Compromised agent environment | Partially — depends on how the key is stored |
@@ -38053,7 +38053,7 @@ This enforcement means the agent can never exfiltrate raw signing keys — it ca
 
 ---
 title: Authentication
-description: Get a JWT for the 1claw Human API by exchanging an email and password, a Google id_token or a personal 1ck_ API key, then send it as a Bearer token.
+description: Get a JWT for the 1Claw Human API by exchanging an email and password, a Google id_token or a personal 1ck_ API key, then send it as a Bearer token.
 sidebar_position: 1
 ---
 
@@ -39197,7 +39197,7 @@ import TabItem from '@theme/TabItem';
 
 # Update a secret (new version)
 
-In 1claw, there is no separate "update" endpoint. To **update** a secret you **PUT** to the same vault and path with a new body. That creates a **new version** (version 2, 3, …). The previous version remains stored but the default "latest" read returns the newest version.
+In 1Claw, there is no separate "update" endpoint. To **update** a secret you **PUT** to the same vault and path with a new body. That creates a **new version** (version 2, 3, …). The previous version remains stored but the default "latest" read returns the newest version.
 
 **Endpoint:** `PUT /v1/vaults/:vault_id/secrets/:path`  
 **Authentication:** Bearer JWT
@@ -39261,7 +39261,7 @@ To read a **specific** version, use `GET /v1/vaults/:vault_id/secret-version/:pa
 
 ---
 title: MCP Deployment
-description: Deploy the 1claw MCP server to Cloud Run for hosted access at mcp.1claw.co, or self-host on any container platform.
+description: Deploy the 1Claw MCP server to Cloud Run for hosted access at mcp.1claw.co, or self-host on any container platform.
 sidebar_position: 4
 ---
 
@@ -39338,14 +39338,14 @@ To self-host a narrower server, build the split packages from the same tree: `np
 
 ---
 title: MCP Server Overview
-description: The 1claw MCP server gives AI agents just-in-time access to vault secrets over the Model Context Protocol, as a hosted service or a local stdio process.
+description: The 1Claw MCP server gives AI agents just-in-time access to vault secrets over the Model Context Protocol, as a hosted service or a local stdio process.
 keywords: [MCP, Model Context Protocol, Claude Desktop, Cursor, agent secrets]
 sidebar_position: 0
 ---
 
 # MCP Server
 
-The **1claw MCP server** (`@1claw/mcp`) implements the [Model Context Protocol](https://modelcontextprotocol.io) to give AI agents secure, just-in-time access to secrets stored in a 1claw vault — and a standalone security scanner for detecting malicious LLM content.
+The **1Claw MCP server** (`@1claw/mcp`) implements the [Model Context Protocol](https://modelcontextprotocol.io) to give AI agents secure, just-in-time access to secrets stored in a 1Claw vault — and a standalone security scanner for detecting malicious LLM content.
 
 Secrets are fetched at runtime and never persisted in the LLM context window beyond the moment they are used. The `inspect_content` tool can run **without vault credentials**, making it available to anyone running local models.
 
@@ -39382,7 +39382,7 @@ Secrets are fetched at runtime and never persisted in the LLM context window bey
 
 ### Local-only mode
 
-Set `ONECLAW_LOCAL_ONLY=true` to start the server with only the `inspect_content` tool. No 1claw account or API keys required. Useful for users running local models (Ollama, LM Studio, llama.cpp) who want threat detection without secret management.
+Set `ONECLAW_LOCAL_ONLY=true` to start the server with only the `inspect_content` tool. No 1Claw account or API keys required. Useful for users running local models (Ollama, LM Studio, llama.cpp) who want threat detection without secret management.
 
 ```json
 {
@@ -39490,7 +39490,7 @@ The table below is a sample; see the [Tool Reference](/docs/vaults/mcp/tools) fo
 
 ---
 title: MCP Security
-description: "Security model for the 1claw MCP server: secret values are never logged or cached, how credentials are handled, and best practices against threats."
+description: "Security model for the 1Claw MCP server: secret values are never logged or cached, how credentials are handled, and best practices against threats."
 sidebar_position: 3
 ---
 
@@ -39498,7 +39498,7 @@ sidebar_position: 3
 
 ## Security model
 
-The 1claw MCP server is designed around the principle that **secrets should exist in an agent's context for the shortest possible time**.
+The 1Claw MCP server is designed around the principle that **secrets should exist in an agent's context for the shortest possible time**.
 
 :::tip Try it out
 Try out the examples in this repo: **[Local Inspect](https://github.com/1clawAI/1claw-examples/tree/main/local-inspect)** (inspection offline, no account) and **[Shroud Security](https://github.com/1clawAI/1claw-examples/tree/main/shroud/04-security-offline)** (MCP threat detection in local-only mode).
@@ -39525,7 +39525,7 @@ The MCP server itself does not enforce access control. Authorization is handled 
 2. Every API call (list, read, write, delete) is checked against the **policies** attached to that agent.
 3. If the agent doesn't have a policy granting access to a path, the vault returns `403 Forbidden`.
 
-This means you control what the AI agent can access by configuring policies in the 1claw dashboard — the MCP server just relays requests.
+This means you control what the AI agent can access by configuring policies in the 1Claw dashboard — the MCP server just relays requests.
 
 ### Audit trail
 
@@ -39594,7 +39594,7 @@ In addition to the automatic pipeline, the `inspect_content` tool lets you proac
 - **Checking LLM outputs** before acting on them (e.g., before running generated code)
 - **Validating user inputs** before passing them to tools
 - **Auditing messages** between agents in multi-agent setups
-- **Local model safety** — run with `ONECLAW_LOCAL_ONLY=true` to use the scanner without a 1claw account
+- **Local model safety** — run with `ONECLAW_LOCAL_ONLY=true` to use the scanner without a 1Claw account
 
 The tool runs the same detection engine as the automatic pipeline and returns a structured verdict with threat details.
 
@@ -39663,7 +39663,7 @@ The MCP server translates vault API errors into clear, actionable messages:
 
 ---
 title: MCP Setup Guide
-description: Step-by-step instructions for installing and configuring the 1claw MCP server with Claude Desktop, Cursor, and other MCP clients.
+description: Step-by-step instructions for installing and configuring the 1Claw MCP server with Claude Desktop, Cursor, and other MCP clients.
 sidebar_position: 1
 ---
 
@@ -39676,7 +39676,7 @@ import TabItem from '@theme/TabItem';
 
 Before configuring the MCP server, you need:
 
-1. **A 1claw account** — Sign up at [1claw.co](https://1claw.co)
+1. **A 1Claw account** — Sign up at [1claw.co](https://1claw.co)
 2. **A vault** — Create one from the dashboard
 3. **An agent** — Register an agent and save the API key (`ocv_...`)
 4. **A policy** — Grant the agent read access to the secret paths it needs
@@ -39687,7 +39687,7 @@ Try out the example in this repo: **[FastMCP Tool Server](https://github.com/1cl
 
 ## Option 1: Hosted server (recommended)
 
-The simplest setup — no local installation needed. The hosted MCP server runs at `mcp.1claw.co` and authenticates per-connection with a **Bearer JWT**. You get the JWT by calling the 1claw API with your **agent ID** and **API key** (`ocv_...`):
+The simplest setup — no local installation needed. The hosted MCP server runs at `mcp.1claw.co` and authenticates per-connection with a **Bearer JWT**. You get the JWT by calling the 1Claw API with your **agent ID** and **API key** (`ocv_...`):
 
 <Tabs groupId="code-examples">
 <TabItem value="curl" label="curl">
@@ -39772,7 +39772,7 @@ Add to `.cursor/mcp.json` in your project root:
 
 ### Claude Code
 
-Claude Code uses the same MCP configuration as Cursor. Use either the **hosted** or **local (stdio)** config above (Cursor section). Then optionally [install the 1claw skill](/docs/integrations/claude-code#2-optional-install-the-1claw-skill) so Claude knows when and how to use 1claw.
+Claude Code uses the same MCP configuration as Cursor. Use either the **hosted** or **local (stdio)** config above (Cursor section). Then optionally [install the 1Claw skill](/docs/integrations/claude-code#2-optional-install-the-1claw-skill) so Claude knows when and how to use 1Claw.
 
 ### Any MCP client
 
@@ -39865,7 +39865,7 @@ Swap `@1claw/mcp` for `@1claw/mcp-vault` (same env vars) or `@1claw/mcp-guard` (
 
 After configuration, ask your AI agent:
 
-> "List the secrets in my 1claw vault."
+> "List the secrets in my 1Claw vault."
 
 The agent should call `list_secrets` and return the paths and metadata of your secrets. If you get an authentication error, verify your agent credentials (agent ID + API key, or JWT) and vault ID.
 
@@ -39886,7 +39886,7 @@ pnpm inspect
 
 ---
 title: MCP Tool Reference
-description: Detailed documentation for every tool provided by the 1claw MCP server, including parameters, examples, and error handling.
+description: Detailed documentation for every tool provided by the 1Claw MCP server, including parameters, examples, and error handling.
 sidebar_position: 2
 ---
 
@@ -41237,11 +41237,11 @@ sidebar_position: 17
 
 # Multi-Party Computation (MPC)
 
-MPC splits each secret's data-encryption key (DEK) across multiple HSM providers. Even if one provider is fully compromised, the attacker cannot reconstruct the DEK — they hold only one share. This is an opt-in, vault-level feature that layers on top of 1claw's standard HSM envelope encryption.
+MPC splits each secret's data-encryption key (DEK) across multiple HSM providers. Even if one provider is fully compromised, the attacker cannot reconstruct the DEK — they hold only one share. This is an opt-in, vault-level feature that layers on top of 1Claw's standard HSM envelope encryption.
 
 ## Custody modes
 
-1claw supports three custody modes, each with different trust and operational trade-offs:
+1Claw supports three custody modes, each with different trust and operational trade-offs:
 
 ### `2of2_client_custody` — XOR split
 
@@ -41249,7 +41249,7 @@ The DEK is XOR-split into two shares: one stored on the server (encrypted by GCP
 
 - **Write:** `PUT` response includes `client_share` (base64). You must store this.
 - **Read:** `GET` requires the `X-Client-Share` header with your share.
-- **Trust model:** 1claw cannot decrypt without your share; you cannot decrypt without theirs.
+- **Trust model:** 1Claw cannot decrypt without your share; you cannot decrypt without theirs.
 
 Best for: maximum sovereignty when you can securely store the client share.
 
@@ -41386,7 +41386,7 @@ The Shamir implementation uses **GF(256)** arithmetic with a configurable thresh
 
 ## Use cases
 
-- **Regulatory compliance** — demonstrate that no single entity (including 1claw) can access secrets unilaterally
+- **Regulatory compliance** — demonstrate that no single entity (including 1Claw) can access secrets unilaterally
 - **High-security vaults** — signing keys, root credentials, and other crown-jewel secrets
 - **Multi-cloud strategy** — eliminate single-provider risk for your most sensitive data
 - **Key escrow** — client share acts as an independent recovery mechanism
@@ -41819,7 +41819,7 @@ import TabItem from '@theme/TabItem';
 
 # Secret Rotation and Bindings
 
-Secrets go stale. API keys expire, passwords get compromised, compliance requires periodic rotation. This guide covers two approaches to handling credential lifecycle in 1claw:
+Secrets go stale. API keys expire, passwords get compromised, compliance requires periodic rotation. This guide covers two approaches to handling credential lifecycle in 1Claw:
 
 1. **Secret rotation** in the vault (manual or server-generated)
 2. **Execution Intents bindings** with vault references (credentials rotate automatically without touching the agent)
@@ -41866,7 +41866,7 @@ The next time any agent fetches `apis/stripe-key`, it gets the new value. No red
 
 ### Server-side rotation (auto-generated values)
 
-For credentials you control (database passwords, internal API keys), let 1claw generate a new value:
+For credentials you control (database passwords, internal API keys), let 1Claw generate a new value:
 
 <Tabs groupId="code-examples">
 <TabItem value="curl" label="curl">
@@ -41940,7 +41940,7 @@ Disabled versions return 410 Gone on read attempts.
 
 ## Execution Intents bindings
 
-Bindings are named handles that point to credentials stored in the vault. An agent calls `POST /v1/agents/{id}/execute` with the binding name and 1claw injects the credential at runtime. The agent never sees the raw credential value.
+Bindings are named handles that point to credentials stored in the vault. An agent calls `POST /v1/agents/{id}/execute` with the binding name and 1Claw injects the credential at runtime. The agent never sees the raw credential value.
 
 ### Why bindings matter for rotation
 
@@ -42051,7 +42051,7 @@ console.log(result.data?.result?.status); // 200
 console.log(result.data?.result?.body); // Stripe response
 ```
 
-The agent specifies what to call. 1claw handles credential injection, SSRF protection, and host allowlisting.
+The agent specifies what to call. 1Claw handles credential injection, SSRF protection, and host allowlisting.
 
 ### Supported binding types
 
@@ -42114,7 +42114,7 @@ curl -X POST "https://api.1claw.co/v1/vaults/$VAULT_ID/secret-version-disable/db
 
 ## Scheduled rotation
 
-1claw does not have built-in scheduled rotation (yet). For now, use a cron job or CI/CD pipeline:
+1Claw does not have built-in scheduled rotation (yet). For now, use a cron job or CI/CD pipeline:
 
 ```bash
 # In a GitHub Action or cron
@@ -42187,7 +42187,7 @@ sidebar_position: 2
 
 # Securing Agent Access
 
-Agents are 1claw's primary use case — AI systems that need credentials at runtime. Because agents operate autonomously, a leaked or over-privileged token can do more damage than a leaked human token. This guide covers the controls available to minimize that risk.
+Agents are 1Claw's primary use case — AI systems that need credentials at runtime. Because agents operate autonomously, a leaked or over-privileged token can do more damage than a leaked human token. This guide covers the controls available to minimize that risk.
 
 ## The default is safe-by-default
 

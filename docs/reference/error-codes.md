@@ -1,6 +1,6 @@
 ---
 title: Error codes
-description: HTTP status codes and RFC 7807 problem-details returned by the 1claw API; 400, 401, 403, 404, 409, 410, 429, 500.
+description: HTTP status codes and RFC 7807 problem-details returned by the 1Claw API; 400, 401, 403, 404, 409, 410, 429, 500.
 sidebar_position: 1
 ---
 

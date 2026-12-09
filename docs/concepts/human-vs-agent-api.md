@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # Human vs Agent API
 
-1claw exposes **one REST API** at a single base URL. Whether you’re a **human** (developer, team) or an **AI agent**, you use the same base URL and the same endpoint paths. What changes is **how you authenticate** and **which operations** you typically perform.
+1Claw exposes **one REST API** at a single base URL. Whether you’re a **human** (developer, team) or an **AI agent**, you use the same base URL and the same endpoint paths. What changes is **how you authenticate** and **which operations** you typically perform.
 
 ## Human API (secret owner)
 

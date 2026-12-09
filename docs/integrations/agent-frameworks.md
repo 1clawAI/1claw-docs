@@ -1,6 +1,6 @@
 ---
 title: "Agent frameworks (Eliza, GOAT, LangChain, CrewAI)"
-description: Give AI agents 1claw signing keys, vault access, and approval flows. Integration patterns for elizaOS, GOAT SDK, LangChain, and CrewAI.
+description: Give AI agents 1Claw signing keys, vault access, and approval flows. Integration patterns for elizaOS, GOAT SDK, LangChain, and CrewAI.
 sidebar_position: 58
 ---
 
@@ -19,16 +19,16 @@ For dedicated packages, see [LangChain integration](/docs/integrations/langchain
 
 Regardless of which framework you use, the integration follows the same shape:
 
-1. **Register an agent** in 1claw (human does this once)
+1. **Register an agent** in 1Claw (human does this once)
 2. **Create policies** granting the agent access to specific secrets and paths
 3. **Configure the framework** with the agent's API key (`ocv_`) or connect via MCP
-4. **The agent calls 1claw** at runtime to fetch secrets, sign transactions, or store data
+4. **The agent calls 1Claw** at runtime to fetch secrets, sign transactions, or store data
 
 The agent never holds raw private keys. Secrets are fetched just-in-time. Transactions are signed server-side. Everything is audit-logged.
 
 ## elizaOS
 
-elizaOS has a dedicated 1claw plugin. See the full guide: [elizaOS plugin](/docs/integrations/elizaos).
+elizaOS has a dedicated 1Claw plugin. See the full guide: [elizaOS plugin](/docs/integrations/elizaos).
 
 Quick setup:
 
@@ -46,11 +46,11 @@ The plugin provides actions for vault access (`GET_SECRET`, `LIST_SECRETS`, `PUT
 
 ## GOAT SDK
 
-[GOAT](https://github.com/goat-sdk/goat) (Great Onchain Agent Toolkit) provides tools for AI agents to interact with blockchains. Integrate 1claw as the signing backend.
+[GOAT](https://github.com/goat-sdk/goat) (Great Onchain Agent Toolkit) provides tools for AI agents to interact with blockchains. Integrate 1Claw as the signing backend.
 
 ### Option 1: MCP tools (recommended)
 
-GOAT supports MCP tool providers. Point it at the 1claw MCP server:
+GOAT supports MCP tool providers. Point it at the 1Claw MCP server:
 
 ```json
 {
@@ -107,7 +107,7 @@ You can also integrate through MCP or custom tools if you prefer.
 
 ### MCP integration
 
-LangChain supports MCP tool servers. Configure the 1claw MCP server and LangChain auto-discovers all available tools.
+LangChain supports MCP tool servers. Configure the 1Claw MCP server and LangChain auto-discovers all available tools.
 
 ```python
 from langchain_mcp_adapters.client import MultiServerMCPClient

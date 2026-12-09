@@ -1,6 +1,6 @@
 ---
 title: "Account Abstraction (ERC-4337)"
-description: Use 1claw signing keys as the owner or signer on ERC-4337 smart accounts via ZeroDev, Alchemy Account Kit, Biconomy, or Pimlico.
+description: Use 1Claw signing keys as the owner or signer on ERC-4337 smart accounts via ZeroDev, Alchemy Account Kit, Biconomy, or Pimlico.
 sidebar_position: 55
 ---
 
@@ -9,11 +9,11 @@ import TabItem from '@theme/TabItem';
 
 # Account Abstraction (ERC-4337)
 
-ERC-4337 smart accounts let you batch transactions, sponsor gas, enforce session policies, and recover access through modular signers. 1claw fits into this stack as the **signer layer**: the agent's HSM-backed signing key becomes the owner or session key on a smart account, and all signing happens through the Intents API without the agent ever touching raw key material.
+ERC-4337 smart accounts let you batch transactions, sponsor gas, enforce session policies, and recover access through modular signers. 1Claw fits into this stack as the **signer layer**: the agent's HSM-backed signing key becomes the owner or session key on a smart account, and all signing happens through the Intents API without the agent ever touching raw key material.
 
-This guide covers integration patterns with four major AA providers: ZeroDev, Alchemy Account Kit, Biconomy, and Pimlico. It also covers 1claw's built-in ERC-4337 support (`gasless: true`).
+This guide covers integration patterns with four major AA providers: ZeroDev, Alchemy Account Kit, Biconomy, and Pimlico. It also covers 1Claw's built-in ERC-4337 support (`gasless: true`).
 
-## Where 1claw fits in the AA stack
+## Where 1Claw fits in the AA stack
 
 ```
 Your agent / backend
@@ -30,7 +30,7 @@ Your agent / backend
   Blockchain (UserOperation)
 ```
 
-1claw provides the **signer**. The AA SDK provides the **smart account** logic (bundler, paymaster, modules). This separation means:
+1Claw provides the **signer**. The AA SDK provides the **smart account** logic (bundler, paymaster, modules). This separation means:
 
 - The agent never holds a private key
 - Transaction guardrails apply before any UserOp is signed
@@ -39,7 +39,7 @@ Your agent / backend
 
 ## Built-in gasless transactions
 
-The simplest path: set `gasless: true` on a transaction and 1claw handles everything. The agent's smart account (Safe 1.4.1 deployed via Pimlico) wraps the transaction as a UserOperation with sponsored gas.
+The simplest path: set `gasless: true` on a transaction and 1Claw handles everything. The agent's smart account (Safe 1.4.1 deployed via Pimlico) wraps the transaction as a UserOperation with sponsored gas.
 
 ```typescript
 const tx = await agentClient.agents.submitTransaction(agentId, {
@@ -57,13 +57,13 @@ Requirements:
 
 - Agent must have `intents_api_enabled: true` and `allow_erc4337: true`
 - Agent must be in `smart_account` mode (a Safe is deployed per chain)
-- `PIMLICO_API_KEY` must be configured on the 1claw deployment
+- `PIMLICO_API_KEY` must be configured on the 1Claw deployment
 
 This is the zero-config path. For custom smart account setups, read on.
 
-## Pattern 1: 1claw signer with ZeroDev
+## Pattern 1: 1Claw signer with ZeroDev
 
-[ZeroDev](https://zerodev.app) provides Kernel smart accounts with session keys, plugins, and a built-in bundler. You can use 1claw as the primary signer.
+[ZeroDev](https://zerodev.app) provides Kernel smart accounts with session keys, plugins, and a built-in bundler. You can use 1Claw as the primary signer.
 
 ```typescript
 import { createKernelAccount, createKernelAccountClient } from "@zerodev/sdk";
@@ -125,11 +125,11 @@ const hash = await kernelClient.sendUserOperation({
 });
 ```
 
-The key insight: ZeroDev calls `signMessage` or `signTypedData` on the signer, which calls 1claw's unified sign endpoint. The private key never leaves 1claw's HSM.
+The key insight: ZeroDev calls `signMessage` or `signTypedData` on the signer, which calls 1Claw's unified sign endpoint. The private key never leaves 1Claw's HSM.
 
-## Pattern 2: 1claw signer with Alchemy Account Kit
+## Pattern 2: 1Claw signer with Alchemy Account Kit
 
-[Alchemy Account Kit](https://accountkit.alchemy.com) (formerly aa-sdk) provides modular smart accounts. Here is how to wire a 1claw signer:
+[Alchemy Account Kit](https://accountkit.alchemy.com) (formerly aa-sdk) provides modular smart accounts. Here is how to wire a 1Claw signer:
 
 ```typescript
 import { createModularAccountAlchemyClient } from "@account-kit/smart-contracts";
@@ -180,7 +180,7 @@ const { hash } = await client.sendUserOperation({
 });
 ```
 
-## Pattern 3: 1claw signer with Biconomy
+## Pattern 3: 1Claw signer with Biconomy
 
 [Biconomy](https://biconomy.io) smart accounts use a similar signer interface:
 
@@ -260,7 +260,7 @@ const hash = await smartAccountClient.sendTransaction({
 
 ## Transaction guardrails and AA
 
-1claw's transaction guardrails apply at the signing layer, before the UserOperation reaches the bundler. This means:
+1Claw's transaction guardrails apply at the signing layer, before the UserOperation reaches the bundler. This means:
 
 - `tx_to_allowlist` restricts which contracts the smart account can call
 - `tx_max_value_eth` limits per-transaction value
@@ -273,8 +273,8 @@ These are enforced server-side in the Intents API. The AA SDK never sees a signa
 
 | Approach | When to use |
 |----------|------------|
-| `gasless: true` (built-in) | Fastest path. 1claw manages the Safe and paymaster. Good for simple agent operations. |
-| ZeroDev / Alchemy / Biconomy | You need custom modules (session keys, plugins, specific paymaster logic). 1claw provides the signer; the AA SDK handles everything else. |
+| `gasless: true` (built-in) | Fastest path. 1Claw manages the Safe and paymaster. Good for simple agent operations. |
+| ZeroDev / Alchemy / Biconomy | You need custom modules (session keys, plugins, specific paymaster logic). 1Claw provides the signer; the AA SDK handles everything else. |
 | Direct Pimlico | You want full control over the Safe deployment, bundler selection, and paymaster configuration. |
 
 ## Further reading

@@ -1,6 +1,6 @@
 ---
 title: "Migrate from Dynamic"
-description: Move from Dynamic's embedded wallets and server-side key management to 1claw's vault, signing keys, and agent-native architecture.
+description: Move from Dynamic's embedded wallets and server-side key management to 1Claw's vault, signing keys, and agent-native architecture.
 sidebar_position: 51
 ---
 
@@ -9,11 +9,11 @@ import TabItem from '@theme/TabItem';
 
 # Migrate from Dynamic
 
-[Dynamic](https://dynamic.xyz) provides embedded wallets, multi-chain auth, and server-side signing for web3 applications. If you are already using Dynamic for user-facing wallets and considering 1claw, this guide explains where each tool fits, what to migrate, and how to run them side by side.
+[Dynamic](https://dynamic.xyz) provides embedded wallets, multi-chain auth, and server-side signing for web3 applications. If you are already using Dynamic for user-facing wallets and considering 1Claw, this guide explains where each tool fits, what to migrate, and how to run them side by side.
 
 ## Where each tool fits
 
-| Concern | Dynamic | 1claw |
+| Concern | Dynamic | 1Claw |
 |---------|---------|-------|
 | User-facing wallet (login, sign in browser) | Embedded wallets via Dynamic SDK | Not the primary use case. Use [embedded wallets](/docs/treasury/embedded-wallets) if building a platform app |
 | Server-side key management | Dynamic's server wallets / Turnkey backend | Vault + HSM-backed signing keys |
@@ -23,13 +23,13 @@ import TabItem from '@theme/TabItem';
 | Multi-chain transaction signing | Available for select chains | Six chains (Ethereum, Bitcoin, Solana, XRP, Cardano, Tron) with guardrails |
 | Treasury multisig | Not available | Safe-based proposals and signing |
 
-The short version: keep Dynamic for user-facing wallet UX where you need it. Move your server-side key management, agent signing, and backend secret storage to 1claw.
+The short version: keep Dynamic for user-facing wallet UX where you need it. Move your server-side key management, agent signing, and backend secret storage to 1Claw.
 
 ## Migration path
 
 ### 1. Move server-side secrets to the vault
 
-If you store API keys, RPC URLs, or signing keys in Dynamic's environment or your own infra, migrate them into a 1claw vault.
+If you store API keys, RPC URLs, or signing keys in Dynamic's environment or your own infra, migrate them into a 1Claw vault.
 
 ```bash
 # Create a vault for your production secrets
@@ -61,7 +61,7 @@ Or bulk-import from a `.env` file using the CLI:
 
 ### 2. Replace server wallets with signing keys
 
-Dynamic's server wallets (powered by Turnkey under the hood) hold keys for backend-initiated transactions. In 1claw, you provision per-agent signing keys that live inside the HSM and are never exposed.
+Dynamic's server wallets (powered by Turnkey under the hood) hold keys for backend-initiated transactions. In 1Claw, you provision per-agent signing keys that live inside the HSM and are never exposed.
 
 **Dynamic (before):**
 
@@ -81,7 +81,7 @@ const signedTx = await dynamic.wallets.signTransaction(walletId, {
 });
 ```
 
-**1claw (after):**
+**1Claw (after):**
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -104,13 +104,13 @@ console.log("tx_hash:", tx.data?.tx_hash);
 
 Key differences:
 
-- 1claw uses ETH (not wei) for the `value` field. The server handles conversion.
+- 1Claw uses ETH (not wei) for the `value` field. The server handles conversion.
 - `simulate_first: true` runs a Tenderly simulation before signing. If the simulation reverts, you get a 422 instead of wasting gas.
 - The agent never sees the private key. You do not need to manage key material on your server.
 
-### 3. Map Dynamic's environment-based auth to 1claw policies
+### 3. Map Dynamic's environment-based auth to 1Claw policies
 
-Dynamic scopes server wallet access through environment IDs and API keys. 1claw uses explicit policies.
+Dynamic scopes server wallet access through environment IDs and API keys. 1Claw uses explicit policies.
 
 ```bash
 # Grant the agent read access to signing key paths
@@ -141,7 +141,7 @@ curl -X PATCH "https://api.1claw.co/v1/agents/$AGENT_ID" \
 
 ### 4. Keep Dynamic for user-facing wallets
 
-If you use Dynamic's embedded wallet SDK for user login and in-browser signing, keep it. 1claw is not trying to replace the user's wallet. The architecture looks like this:
+If you use Dynamic's embedded wallet SDK for user login and in-browser signing, keep it. 1Claw is not trying to replace the user's wallet. The architecture looks like this:
 
 ```
 User browser                      Your backend                    Blockchain
@@ -157,9 +157,9 @@ User browser                      Your backend                    Blockchain
     |                              (server-side signing)              |
 ```
 
-Your frontend uses Dynamic for wallet connection and user-driven transactions. Your backend uses 1claw for automated/agent-driven operations where no human is clicking "confirm" in a browser.
+Your frontend uses Dynamic for wallet connection and user-driven transactions. Your backend uses 1Claw for automated/agent-driven operations where no human is clicking "confirm" in a browser.
 
-### 5. Use 1claw's Intents API for backend automation
+### 5. Use 1Claw's Intents API for backend automation
 
 Anything that runs on a cron, responds to a webhook, or is triggered by an AI agent should go through the Intents API:
 
@@ -184,7 +184,7 @@ This gives you:
 
 ## Side-by-side reference
 
-| Dynamic concept | 1claw equivalent | Notes |
+| Dynamic concept | 1Claw equivalent | Notes |
 |-----------------|------------------|-------|
 | Environment ID | Org ID | Auto-created on signup |
 | Server wallet | Agent + signing key | Provisioned via `POST /v1/agents/{id}/signing-keys` |

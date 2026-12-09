@@ -20,7 +20,7 @@ The whole thing takes about five minutes assuming you already have an account. I
 
 ## Prerequisites
 
-- A 1claw account (free tier works)
+- A 1Claw account (free tier works)
 - A human API key (`1ck_...`) or a session token from the dashboard
 - `curl` and `jq` installed (or use the SDK)
 
@@ -168,7 +168,7 @@ await client.access.grantAgent(vaultId, agentId, ["read"], {
 
 ## Step 5: Provision a signing key
 
-Provision an Ethereum signing key for the agent. 1claw generates the keypair inside the HSM and stores the private key in the `__agent-keys` vault. The agent never sees the raw key.
+Provision an Ethereum signing key for the agent. 1Claw generates the keypair inside the HSM and stores the private key in the `__agent-keys` vault. The agent never sees the raw key.
 
 <Tabs groupId="code-examples">
 <TabItem value="curl" label="curl">
@@ -259,6 +259,6 @@ The response includes the `tx_hash` you can look up on [Sepolia Etherscan](https
 
 - Add [transaction guardrails](/docs/agents/intents/guardrails#transaction-guardrails) (allowlists, daily spend caps, per-tx limits)
 - Enable [Shroud](/docs/agents/shroud/overview) to inspect and redact LLM traffic
-- Connect via [MCP](/docs/integrations/mcp-integration) so your AI coding tools call 1claw directly
+- Connect via [MCP](/docs/integrations/mcp-integration) so your AI coding tools call 1Claw directly
 - Set up [human-in-the-loop approvals](/docs/treasury/approvals) for high-value operations
 - Explore [multi-chain signing](/docs/agents/intents/multi-chain-signing) for Bitcoin, Solana, XRP, Cardano, and Tron

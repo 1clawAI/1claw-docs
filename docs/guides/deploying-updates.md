@@ -1,12 +1,12 @@
 ---
 title: Deploying Updates
-description: "How each part of the 1claw stack deploys: auto-deploy on push to main for the vault API, MCP server, dashboard and docs, and how to deploy manually."
+description: "How each part of the 1Claw stack deploys: auto-deploy on push to main for the vault API, MCP server, dashboard and docs, and how to deploy manually."
 sidebar_position: 6
 ---
 
 # Deploying Updates
 
-Every component of 1claw auto-deploys on push to `main`. This guide explains how each deployment works and how to trigger manual deploys.
+Every component of 1Claw auto-deploys on push to `main`. This guide explains how each deployment works and how to trigger manual deploys.
 
 ## Auto-deploy on push
 

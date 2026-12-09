@@ -1,6 +1,6 @@
 ---
 title: MCP Security
-description: "Security model for the 1claw MCP server: secret values are never logged or cached, how credentials are handled, and best practices against threats."
+description: "Security model for the 1Claw MCP server: secret values are never logged or cached, how credentials are handled, and best practices against threats."
 sidebar_position: 3
 ---
 
@@ -8,7 +8,7 @@ sidebar_position: 3
 
 ## Security model
 
-The 1claw MCP server is designed around the principle that **secrets should exist in an agent's context for the shortest possible time**.
+The 1Claw MCP server is designed around the principle that **secrets should exist in an agent's context for the shortest possible time**.
 
 :::tip Try it out
 Try out the examples in this repo: **[Local Inspect](https://github.com/1clawAI/1claw-examples/tree/main/local-inspect)** (inspection offline, no account) and **[Shroud Security](https://github.com/1clawAI/1claw-examples/tree/main/shroud/04-security-offline)** (MCP threat detection in local-only mode).
@@ -35,7 +35,7 @@ The MCP server itself does not enforce access control. Authorization is handled 
 2. Every API call (list, read, write, delete) is checked against the **policies** attached to that agent.
 3. If the agent doesn't have a policy granting access to a path, the vault returns `403 Forbidden`.
 
-This means you control what the AI agent can access by configuring policies in the 1claw dashboard — the MCP server just relays requests.
+This means you control what the AI agent can access by configuring policies in the 1Claw dashboard — the MCP server just relays requests.
 
 ### Audit trail
 
@@ -104,7 +104,7 @@ In addition to the automatic pipeline, the `inspect_content` tool lets you proac
 - **Checking LLM outputs** before acting on them (e.g., before running generated code)
 - **Validating user inputs** before passing them to tools
 - **Auditing messages** between agents in multi-agent setups
-- **Local model safety** — run with `ONECLAW_LOCAL_ONLY=true` to use the scanner without a 1claw account
+- **Local model safety** — run with `ONECLAW_LOCAL_ONLY=true` to use the scanner without a 1Claw account
 
 The tool runs the same detection engine as the automatic pipeline and returns a structured verdict with threat details.
 

@@ -1,14 +1,14 @@
 ---
-title: 1claw OpenClaw Plugin
-description: Install and configure the official OpenClaw gateway plugin for native 1claw tools, secret redaction, Shroud routing, and slash commands.
+title: 1Claw OpenClaw Plugin
+description: Install and configure the official OpenClaw gateway plugin for native 1Claw tools, secret redaction, Shroud routing, and slash commands.
 sidebar_position: 8
 ---
 
-# 1claw OpenClaw Plugin
+# 1Claw OpenClaw Plugin
 
-The **@1claw/openclaw-plugin** runs inside your OpenClaw gateway. It adds native 1claw tools, secret redaction, optional secret injection, Shroud TEE routing, key-rotation monitoring, and slash commands. No separate MCP process is required for the tools this plugin provides.
+The **@1claw/openclaw-plugin** runs inside your OpenClaw gateway. It adds native 1Claw tools, secret redaction, optional secret injection, Shroud TEE routing, key-rotation monitoring, and slash commands. No separate MCP process is required for the tools this plugin provides.
 
-Use it when your agent lives in OpenClaw and you want vault access, signing, and LLM inspection in one install. For a lighter setup that only teaches the agent how to use 1claw via an external MCP server, see [Using 1claw with OpenClaw](/docs/integrations/openclaw) (skill-only path).
+Use it when your agent lives in OpenClaw and you want vault access, signing, and LLM inspection in one install. For a lighter setup that only teaches the agent how to use 1Claw via an external MCP server, see [Using 1Claw with OpenClaw](/docs/integrations/openclaw) (skill-only path).
 
 **Repository:** [github.com/1clawAI/1claw-openclaw-plugin](https://github.com/1clawAI/1claw-openclaw-plugin)  
 **npm:** [@1claw/openclaw-plugin](https://www.npmjs.com/package/@1claw/openclaw-plugin)
@@ -26,7 +26,7 @@ Use it when your agent lives in OpenClaw and you want vault access, signing, and
 | **Key rotation monitor** | Off | Background service that warns when secrets expire within 7 days. |
 | **Slash commands** | On | `/oneclaw`, `/oneclaw-list`, `/oneclaw-rotate`, `/oneclaw-bootstrap` (plus `/oneclaw-enroll`, always registered). |
 | **Gateway RPC** | — | `1claw.status` for programmatic health/status, `1claw.bootstrap` to run bootstrap. |
-| **Bundled skill** | — | 1claw skill (`skills/1claw/SKILL.md`) is auto-discovered by OpenClaw. |
+| **Bundled skill** | — | 1Claw skill (`skills/1claw/SKILL.md`) is auto-discovered by OpenClaw. |
 
 All of these are configurable via `plugins.entries.1claw.config.features`.
 
@@ -42,7 +42,7 @@ openclaw plugins install @1claw/openclaw-plugin
 
 Restart the OpenClaw Gateway after install. The plugin is enabled by default; configure it under `plugins.entries.1claw.config` (see [Config](#config) below).
 
-To install from a local path (e.g. the [1claw submodule](https://github.com/1clawAI/1claw) or a clone of the plugin repo):
+To install from a local path (e.g. the [1Claw submodule](https://github.com/1clawAI/1claw) or a clone of the plugin repo):
 
 ```bash
 openclaw plugins install -l ./path/to/1claw-openclaw-plugin
@@ -85,7 +85,7 @@ You can rely on env vars instead of (or as fallback for) the config file:
 | `ONECLAW_AGENT_API_KEY` | Agent API key (`ocv_...`). Required. |
 | `ONECLAW_AGENT_ID` | Agent UUID. Optional; resolved from the key if omitted. |
 | `ONECLAW_VAULT_ID` | Default vault UUID. Optional; auto-discovered from the token response or first vault. |
-| `ONECLAW_BASE_URL` | 1claw API base URL. Default: `https://api.1claw.co`. |
+| `ONECLAW_BASE_URL` | 1Claw API base URL. Default: `https://api.1claw.co`. |
 | `ONECLAW_SHROUD_URL` | Shroud proxy URL. Default: `https://shroud.1claw.co`. |
 | `ONECLAW_MCP_SANITIZATION_MODE` | Security mode for tool input inspection: `block`, `surgical`, or `log_only`. Default: `block`. |
 
@@ -174,7 +174,7 @@ To turn features on or off, set `plugins.entries.1claw.config.features`:
 
 ## Security and tool input inspection
 
-The plugin runs the same threat checks as the [1claw MCP server](/docs/vaults/mcp/security) on tool inputs (command injection, encoding obfuscation, social-engineering patterns, etc.). The mode is controlled by `plugins.entries.1claw.config.securityMode` or `ONECLAW_MCP_SANITIZATION_MODE`:
+The plugin runs the same threat checks as the [1Claw MCP server](/docs/vaults/mcp/security) on tool inputs (command injection, encoding obfuscation, social-engineering patterns, etc.). The mode is controlled by `plugins.entries.1claw.config.securityMode` or `ONECLAW_MCP_SANITIZATION_MODE`:
 
 - **`block`** (default) — Reject tool calls when high/critical threats are detected.
 - **`surgical`** — Normalize Unicode and confusables where possible; still block on critical.
@@ -184,22 +184,22 @@ The plugin runs the same threat checks as the [1claw MCP server](/docs/vaults/mc
 
 ## Plugin vs skill-only
 
-| | **Plugin** (@1claw/openclaw-plugin) | **Skill only** (e.g. clawhub install 1claw) |
+| | **Plugin** (@1claw/openclaw-plugin) | **Skill only** (e.g. clawhub install 1Claw) |
 |---|--------------------------------------|---------------------------------------------|
 | **Install** | `openclaw plugins install @1claw/openclaw-plugin` | `clawhub install 1claw` (or add skill manually) |
-| **Tools** | Native gateway tools (`oneclaw_*`) in-process | Uses 1claw MCP server (stdio or hosted); agent calls MCP tools |
+| **Tools** | Native gateway tools (`oneclaw_*`) in-process | Uses 1Claw MCP server (stdio or hosted); agent calls MCP tools |
 | **Redaction / injection** | Built-in hooks | Not provided by the skill |
 | **Shroud routing** | Built-in when agent has `shroud_enabled` | Configure separately if needed |
 | **Slash commands** | `/oneclaw`, `/oneclaw-list`, `/oneclaw-rotate` | None |
-| **Best for** | Full 1claw integration inside OpenClaw | Simple “agent knows how to use 1claw” with minimal gateway changes |
+| **Best for** | Full 1Claw integration inside OpenClaw | Simple “agent knows how to use 1Claw” with minimal gateway changes |
 
-You can use the plugin and still point the agent at an external MCP server for other tools; the plugin simply adds native 1claw capabilities and optional safety (redaction, Shroud) inside the gateway.
+You can use the plugin and still point the agent at an external MCP server for other tools; the plugin simply adds native 1Claw capabilities and optional safety (redaction, Shroud) inside the gateway.
 
 ---
 
 ## Next steps
 
-- [Using 1claw with OpenClaw](/docs/integrations/openclaw) — Skill-only setup and credential configuration.
+- [Using 1Claw with OpenClaw](/docs/integrations/openclaw) — Skill-only setup and credential configuration.
 - [OpenClaw Plugins](https://docs.openclaw.ai/tools/plugin) — Plugin system reference.
-- [MCP Server](/docs/vaults/mcp/overview) — 1claw MCP tools and when to use them alongside or instead of the plugin.
+- [MCP Server](/docs/vaults/mcp/overview) — 1Claw MCP tools and when to use them alongside or instead of the plugin.
 - [Give an agent access](/docs/vaults/golden-path) — Policies so the agent can access the right vault and paths.

@@ -1,6 +1,6 @@
 ---
 title: "Web3Auth integration"
-description: Use Web3Auth for user-facing social login wallets and 1claw for agent signing, backend key management, and vault operations.
+description: Use Web3Auth for user-facing social login wallets and 1Claw for agent signing, backend key management, and vault operations.
 sidebar_position: 61
 ---
 
@@ -9,11 +9,11 @@ import TabItem from '@theme/TabItem';
 
 # Web3Auth Integration
 
-[Web3Auth](https://web3auth.io) (formerly Torus) provides social login wallets with MPC key splitting for consumer dapps. Users log in with Google, Twitter, or email and get a non-custodial wallet without managing seed phrases. 1claw handles the other side: backend agents, server-side signing, credential storage, and transaction guardrails.
+[Web3Auth](https://web3auth.io) (formerly Torus) provides social login wallets with MPC key splitting for consumer dapps. Users log in with Google, Twitter, or email and get a non-custodial wallet without managing seed phrases. 1Claw handles the other side: backend agents, server-side signing, credential storage, and transaction guardrails.
 
 ## When to use which
 
-| Use case | Web3Auth | 1claw |
+| Use case | Web3Auth | 1Claw |
 |----------|----------|-------|
 | User login (Google, Twitter, email) | Web3Auth PnP or Core Kit | Not the primary path |
 | User-facing wallet in the browser | Web3Auth-managed MPC wallet | Not needed |
@@ -22,7 +22,7 @@ import TabItem from '@theme/TabItem';
 | Transaction guardrails | Not provided | Allowlists, spend caps, daily limits |
 | LLM secret redaction | Not provided | Shroud TEE proxy |
 
-**Pattern:** Web3Auth handles user onboarding and in-browser signing. 1claw handles everything that runs without a user clicking a button.
+**Pattern:** Web3Auth handles user onboarding and in-browser signing. 1Claw handles everything that runs without a user clicking a button.
 
 ## Architecture
 
@@ -44,7 +44,7 @@ User (browser)                    Your backend                  Blockchain
 
 ## Step 1: Store Web3Auth credentials in the vault
 
-Your Web3Auth client ID and verifier secrets should not sit in `.env` files. Store them in a 1claw vault:
+Your Web3Auth client ID and verifier secrets should not sit in `.env` files. Store them in a 1Claw vault:
 
 ```bash
 curl -X PUT "https://api.1claw.co/v1/vaults/$VAULT_ID/secrets/web3auth/client-id" \
@@ -73,9 +73,9 @@ const clientId = await oneclaw.secrets.get(vaultId, "web3auth/client-id");
 const clientSecret = await oneclaw.secrets.get(vaultId, "web3auth/client-secret");
 ```
 
-## Step 2: Use 1claw for backend agent operations
+## Step 2: Use 1Claw for backend agent operations
 
-Web3Auth wallets are user-controlled. For operations that do not have a user driving them (yield farming bots, automated rebalancing, scheduled contract calls), use a 1claw agent:
+Web3Auth wallets are user-controlled. For operations that do not have a user driving them (yield farming bots, automated rebalancing, scheduled contract calls), use a 1Claw agent:
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -125,12 +125,12 @@ export async function POST(req: Request) {
 
 ## Web3Auth-to-1claw concept map
 
-| Web3Auth concept | 1claw equivalent | Notes |
+| Web3Auth concept | 1Claw equivalent | Notes |
 |-----------------|------------------|-------|
-| Client ID | Org + human API key | 1claw auto-creates on signup |
+| Client ID | Org + human API key | 1Claw auto-creates on signup |
 | Verifier (custom JWT verifier) | Access policy + agent JWT | Policy-based, not verifier-based |
 | MPC wallet (user) | Agent signing key (backend) | Different actors, same chains |
-| `web3auth.provider` (ethers/viem) | Intents API | Web3Auth: browser. 1claw: server. |
+| `web3auth.provider` (ethers/viem) | Intents API | Web3Auth: browser. 1Claw: server. |
 | Custom auth (bring your own JWT) | Agent token exchange | Exchange `ocv_` key for short-lived JWT |
 | Social recovery | Key rotation via API | `POST /v1/agents/{id}/signing-keys/{chain}/rotate` |
 

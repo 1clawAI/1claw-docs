@@ -22,7 +22,7 @@ function parseFrontmatter(content) {
 function titleFromMarkdown(content, fm) {
     if (fm.title) return fm.title;
     const h1 = content.match(/^#\s+(.+)$/m);
-    return h1 ? h1[1].trim() : "1claw Docs";
+    return h1 ? h1[1].trim() : "1Claw Docs";
 }
 
 function routeToHtmlPath(outDir, route) {
@@ -65,7 +65,7 @@ function jsonLdPlugin() {
                 const md = fs.readFileSync(mdPath, "utf8");
                 const fm = parseFrontmatter(md);
                 const title = titleFromMarkdown(md, fm);
-                const description = fm.description || "1claw documentation";
+                const description = fm.description || "1Claw documentation";
                 const pageUrl = `${SITE_URL}${route}`;
 
                 const graph = [

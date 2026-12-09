@@ -1,12 +1,12 @@
 ---
 title: Trust model
-description: 1claw trusts the HSM and the API to enforce policy; clients get secrets only after authentication and policy checks; all access is audited.
+description: 1Claw trusts the HSM and the API to enforce policy; clients get secrets only after authentication and policy checks; all access is audited.
 sidebar_position: 4
 ---
 
 # Trust model
 
-## What 1claw trusts
+## What 1Claw trusts
 
 - **HSM (e.g. Cloud KMS)** — Keys are generated and used only inside the HSM. The API never has access to raw KEKs or long-term signing keys; it only requests wrap/unwrap/sign operations.
 - **Database** — Stores ciphertext, wrapped DEKs, metadata, policies, and audit events. The database is not trusted with plaintext secrets; it only holds encrypted data and policy records.

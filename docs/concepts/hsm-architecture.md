@@ -1,12 +1,12 @@
 ---
 title: HSM architecture
-description: 1claw uses envelope encryption with DEKs per secret and HSM-backed KEKs; in production Google Cloud KMS holds the keys.
+description: 1Claw uses envelope encryption with DEKs per secret and HSM-backed KEKs; in production Google Cloud KMS holds the keys.
 sidebar_position: 1
 ---
 
 # HSM architecture
 
-1claw encrypts every secret with **envelope encryption**: a random **Data Encryption Key (DEK)** encrypts the secret; the DEK itself is encrypted (wrapped) by a **Key Encryption Key (KEK)** that lives in an HSM and never leaves it.
+1Claw encrypts every secret with **envelope encryption**: a random **Data Encryption Key (DEK)** encrypts the secret; the DEK itself is encrypted (wrapped) by a **Key Encryption Key (KEK)** that lives in an HSM and never leaves it.
 
 ## Key hierarchy
 

@@ -9,13 +9,13 @@ import Link from "@docusaurus/Link";
 export default function Home(): React.ReactElement {
     return (
         <Layout
-            title="1claw Docs — Cloud HSM Secrets Manager for Humans & AI Agents"
+            title="1Claw Docs — Cloud HSM Secrets Manager for Humans & AI Agents"
             description="1Claw is a cloud HSM secrets manager for AI agents. Docs for the Human API, Agent API, MCP server and SDKs, with scoped, audited, revocable access."
         >
             <main className="container margin-vert--xl">
                 <div className="row">
                     <div className="col col--8 col--offset-2">
-                        <h1>1claw Documentation</h1>
+                        <h1>1Claw Documentation</h1>
                         <p className="lead">
                             Cloud HSM secrets manager for humans and AI agents.
                             Store API keys and credentials in a vault encrypted by
@@ -42,7 +42,7 @@ export default function Home(): React.ReactElement {
                             <ul>
                                 <li>
                                     <Link to="/docs/intro">Introduction</Link> —
-                                    what 1claw is and how it works
+                                    what 1Claw is and how it works
                                 </li>
                                 <li>
                                     <Link to="/docs/vaults/human-api/overview">

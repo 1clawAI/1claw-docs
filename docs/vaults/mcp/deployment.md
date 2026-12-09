@@ -1,6 +1,6 @@
 ---
 title: MCP Deployment
-description: Deploy the 1claw MCP server to Cloud Run for hosted access at mcp.1claw.co, or self-host on any container platform.
+description: Deploy the 1Claw MCP server to Cloud Run for hosted access at mcp.1claw.co, or self-host on any container platform.
 sidebar_position: 4
 ---
 

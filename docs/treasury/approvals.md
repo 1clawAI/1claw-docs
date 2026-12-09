@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 # Human-in-the-Loop Approvals
 
-Agents operate autonomously, but some actions need human sign-off. 1claw's approval system lets agents request permission for sensitive operations while humans retain final control. Approvals work through the dashboard, API, or the mobile companion app.
+Agents operate autonomously, but some actions need human sign-off. 1Claw's approval system lets agents request permission for sensitive operations while humans retain final control. Approvals work through the dashboard, API, or the mobile companion app.
 
 ## How it works
 
@@ -36,7 +36,7 @@ Agent                           1claw                         Human
 
 1. The agent creates an approval request: what the action is, a `summary` for the
    human, and a `payload` describing what will actually happen.
-2. 1claw derives the risk tier from the agent's approval policy and the payload,
+2. 1Claw derives the risk tier from the agent's approval policy and the payload,
    and routes the request to the human who registered the agent (`agents.created_by`).
 3. The human reviews and decides (approve or deny) through the dashboard, mobile app, or API.
 
@@ -45,12 +45,12 @@ Agent                           1claw                         Human
 Two families:
 
 - **Business actions**, named `namespace.verb` — `refund.create`, `social.post`,
-  `invoice.send`. These are yours to define; 1claw does not act on them, it asks
+  `invoice.send`. These are yours to define; 1Claw does not act on them, it asks
   a human and tells you the answer.
 - **Access requests** — `access_request`, `policy_request`, `binding_request`.
   These ask a human to widen what the agent itself may do.
 
-Actions that 1claw executes on your behalf when approved — `policy_change`,
+Actions that 1Claw executes on your behalf when approved — `policy_change`,
 `card_order`, `agent_transaction`, `agent_execution`, `agent_sign_intent` — are
 created by the platform and **rejected** on this endpoint with a 403. They are
 raised for you when you call the endpoint that needs them (ordering a card, say),
@@ -139,7 +139,7 @@ summary that disagrees with its payload is visible rather than persuasive.
 | 3 | High risk | TOTP code + countdown timer |
 
 **The server sets the tier.** You may send `declared_risk_tier` to say how
-sensitive *you* believe an action is, and 1claw takes the higher of that and the
+sensitive *you* believe an action is, and 1Claw takes the higher of that and the
 floor it derives itself:
 
 - an amount at or above the threshold in the agent's `action_approval_policy`
@@ -155,7 +155,7 @@ that keeps under-declaring is worth looking at.
 
 `risk_tier` is still accepted as the old name for `declared_risk_tier`.
 
-### Telling 1claw when to ask
+### Telling 1Claw when to ask
 
 Set `action_approval_policy` on the agent — in the dashboard under the agent's
 guardrails, or over the API:
@@ -220,13 +220,13 @@ await client.approvals.decide(approvalId, "rejected", { reason: "Not this order"
 
 ### Auto-execution on approval
 
-Some approvals do something when approved: 1claw applies the policy change,
+Some approvals do something when approved: 1Claw applies the policy change,
 places the card order, or submits the transaction, so the human does not have to
 go and do it afterwards.
 
-Those approvals are created by 1claw itself, on the endpoint that needs them —
+Those approvals are created by 1Claw itself, on the endpoint that needs them —
 which is why an agent cannot request one directly. A business action is the
-other way round: 1claw records the decision and your code acts on it.
+other way round: 1Claw records the decision and your code acts on it.
 
 ## Listing pending approvals
 

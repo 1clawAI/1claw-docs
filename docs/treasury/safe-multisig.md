@@ -1,6 +1,6 @@
 ---
 title: "Safe (Gnosis Safe) integration"
-description: Use 1claw's treasury API with Safe multisigs. Agents propose transactions, humans approve, and auto-execute fires when threshold is met.
+description: Use 1Claw's treasury API with Safe multisigs. Agents propose transactions, humans approve, and auto-execute fires when threshold is met.
 sidebar_position: 54
 ---
 
@@ -9,9 +9,9 @@ import TabItem from '@theme/TabItem';
 
 # Safe (Gnosis Safe) Integration
 
-1claw uses [Safe](https://safe.global) (formerly Gnosis Safe) as the multisig layer for treasury operations. This guide covers how to connect an existing Safe, how agents propose and sign transactions, and how auto-execute works when the signer threshold is met.
+1Claw uses [Safe](https://safe.global) (formerly Gnosis Safe) as the multisig layer for treasury operations. This guide covers how to connect an existing Safe, how agents propose and sign transactions, and how auto-execute works when the signer threshold is met.
 
-If you already run a Safe for your DAO, project treasury, or team funds, this is how you wire it into 1claw so agents can propose transactions and humans retain final approval.
+If you already run a Safe for your DAO, project treasury, or team funds, this is how you wire it into 1Claw so agents can propose transactions and humans retain final approval.
 
 :::tip Looking for a Safe 1Claw creates for you?
 This page is about connecting a Safe you already run. 1Claw can also create two kinds of self-custody Safe: a **passkey-owned Safe** (your passkey is the only owner) and a **2-of-3 Safe** (beta: your device key, your recovery key and 1Claw's key, threshold 2, recoverable offline). Both are described on [Key custody](/docs/security/custody#passkey-owned-safes-on-evm-available-now).
@@ -42,17 +42,17 @@ Agent                     1claw Vault                    Safe (on-chain)
 
 1. An agent (or human) creates a proposal with the target address, value, and calldata.
 2. Signers approve by submitting EIP-712 signatures.
-3. When the number of approvals reaches the Safe's threshold, 1claw builds the `execTransaction` calldata (sorted signatures, as Safe requires), broadcasts it, and updates the proposal to `executed`.
+3. When the number of approvals reaches the Safe's threshold, 1Claw builds the `execTransaction` calldata (sorted signatures, as Safe requires), broadcasts it, and updates the proposal to `executed`.
 
 ## Prerequisites
 
 - A deployed Safe on a supported EVM chain
-- A 1claw account on Pro or higher
+- A 1Claw account on Pro or higher
 - At least one agent with `intents_api_enabled: true`
 
 ## Step 1: Create a treasury
 
-Register your Safe with 1claw:
+Register your Safe with 1Claw:
 
 <Tabs groupId="code-examples">
 <TabItem value="curl" label="curl">
@@ -229,7 +229,7 @@ curl -X POST "https://api.1claw.co/v1/treasury/$TREASURY_ID/proposals/$PROPOSAL_
 
 When the number of `approve` signatures reaches the Safe's threshold:
 
-1. 1claw collects all approve signatures, sorted by signer address (Safe requirement)
+1. 1Claw collects all approve signatures, sorted by signer address (Safe requirement)
 2. Builds `execTransaction` calldata using `crypto/safe_exec.rs`
 3. Broadcasts the transaction via RPC
 4. Updates the proposal to `executed` with the on-chain `executed_tx_hash`
@@ -243,7 +243,7 @@ curl -X POST "https://api.1claw.co/v1/treasury/$TREASURY_ID/proposals/$PROPOSAL_
 
 ## Auto-approve rules
 
-For low-value, routine transactions, you can configure auto-approve rules on the delegation. When an agent creates a proposal matching a rule, 1claw automatically inserts the agent's signature. If that meets the threshold, the transaction executes immediately with no human interaction.
+For low-value, routine transactions, you can configure auto-approve rules on the delegation. When an agent creates a proposal matching a rule, 1Claw automatically inserts the agent's signature. If that meets the threshold, the transaction executes immediately with no human interaction.
 
 ```json
 {
@@ -287,16 +287,16 @@ Proposal statuses:
 
 ## Dashboard
 
-The treasury detail page in the 1claw dashboard has a **Proposals** tab showing all proposals with their signature status. Signers can approve or reject directly from the UI without needing to craft API calls.
+The treasury detail page in the 1Claw dashboard has a **Proposals** tab showing all proposals with their signature status. Signers can approve or reject directly from the UI without needing to craft API calls.
 
 ## For existing Safe users
 
-If you already manage a Safe through the Safe app (app.safe.global), you can continue to use it alongside 1claw. The Safe's on-chain state is the source of truth. 1claw adds:
+If you already manage a Safe through the Safe app (app.safe.global), you can continue to use it alongside 1Claw. The Safe's on-chain state is the source of truth. 1Claw adds:
 
 - Agent delegation (let bots propose transactions)
 - Server-side auto-execute (no manual relay step)
 - Per-delegation guardrails (spend caps, allowlists)
-- Audit trail in 1claw for every proposal and signature
+- Audit trail in 1Claw for every proposal and signature
 
 ## Further reading
 

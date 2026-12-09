@@ -1,6 +1,6 @@
 ---
 title: MCP Tool Reference
-description: Detailed documentation for every tool provided by the 1claw MCP server, including parameters, examples, and error handling.
+description: Detailed documentation for every tool provided by the 1Claw MCP server, including parameters, examples, and error handling.
 sidebar_position: 2
 ---
 

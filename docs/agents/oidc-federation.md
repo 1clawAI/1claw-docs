@@ -1,11 +1,11 @@
 ---
-title: OIDC federation — use 1claw as an IdP for Anthropic WIF
-description: "Use 1claw as an OIDC issuer: mint short-lived RS256 JWTs and exchange them for Anthropic Workload Identity Federation tokens, with no static API keys."
+title: OIDC federation — use 1Claw as an IdP for Anthropic WIF
+description: "Use 1Claw as an OIDC issuer: mint short-lived RS256 JWTs and exchange them for Anthropic Workload Identity Federation tokens, with no static API keys."
 ---
 
 # OIDC federation — Anthropic Workload Identity Federation (WIF)
 
-1claw publishes a standard OpenID Connect issuer — discovery doc, JWKS, and an RFC 8693 token-exchange endpoint — so any external service that supports OIDC federation can validate 1claw-issued JWTs against the published JWKS. **No static Anthropic key, no static GCP service-account key, no static AWS access key sitting on disk.**
+1Claw publishes a standard OpenID Connect issuer — discovery doc, JWKS, and an RFC 8693 token-exchange endpoint — so any external service that supports OIDC federation can validate 1claw-issued JWTs against the published JWKS. **No static Anthropic key, no static GCP service-account key, no static AWS access key sitting on disk.**
 
 ## How it works
 
@@ -44,9 +44,9 @@ In the dashboard, open the agent detail page and find the **OIDC Federation (Ant
 2. Add an entry to **Allowed Audiences** — e.g. `https://api.anthropic.com`. The list is enforced server-side, so an empty list denies everything.
 3. Pick a **Token TTL** (default 15 min, hard cap 60 min).
 
-The card also shows the issuer URL, JWKS URL, and the agent's `sub` (`agent:<uuid>`). Copy these into the Anthropic Console when you register 1claw as an OIDC provider.
+The card also shows the issuer URL, JWKS URL, and the agent's `sub` (`agent:<uuid>`). Copy these into the Anthropic Console when you register 1Claw as an OIDC provider.
 
-## Step 2 — Register 1claw in the Anthropic Console
+## Step 2 — Register 1Claw in the Anthropic Console
 
 In the Anthropic Console go to **Workload Identity Federation → Add provider** and fill in:
 
@@ -60,7 +60,7 @@ In the Anthropic Console go to **Workload Identity Federation → Add provider**
 
 Anthropic caches the JWKS, so a key rotation may take a few minutes to propagate.
 
-## Step 3 — Exchange a 1claw credential for a federated JWT
+## Step 3 — Exchange a 1Claw credential for a federated JWT
 
 The token exchange endpoint accepts both JSON and `application/x-www-form-urlencoded`.
 
@@ -164,12 +164,12 @@ The header always includes `alg: RS256`, `typ: JWT`, and a `kid` that resolves a
 | `403 Federation not enabled` | Toggle the agent's federation switch in the dashboard. |
 | `403 audience not allowed` | Add the audience to the agent's allowlist. |
 | `400 audience must be an absolute URL` | Use `https://`; localhost and private CIDRs are blocked in production. |
-| `503 RS256 signing key not configured` | 1claw deployment misconfigured; contact ops@1claw.co. |
+| `503 RS256 signing key not configured` | 1Claw deployment misconfigured; contact ops@1claw.co. |
 | Anthropic complains about `iss` | Make sure the issuer in the Anthropic Console exactly matches `iss` in the JWT (no trailing slash). |
 
 ## Combine with Shroud for defense-in-depth
 
-A federated JWT is a bearer credential. Pair federation with [Shroud](/docs/agents/shroud/overview) so the upstream LLM call goes through 1claw's TEE proxy: Shroud holds the federated credential, redacts secrets in the prompt, enforces per-agent policy, and the agent never sees the upstream `sk-ant-oat01-…`.
+A federated JWT is a bearer credential. Pair federation with [Shroud](/docs/agents/shroud/overview) so the upstream LLM call goes through 1Claw's TEE proxy: Shroud holds the federated credential, redacts secrets in the prompt, enforces per-agent policy, and the agent never sees the upstream `sk-ant-oat01-…`.
 
 ## See also
 

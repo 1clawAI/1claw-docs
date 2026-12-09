@@ -1,6 +1,6 @@
 ---
 title: Glossary
-description: Definitions of terms used across the 1claw API, dashboard, SDK and CLI, including agents, ocv_ and 1ck_ API keys, vaults, secrets, policies and billing.
+description: Definitions of terms used across the 1Claw API, dashboard, SDK and CLI, including agents, ocv_ and 1ck_ API keys, vaults, secrets, policies and billing.
 sidebar_position: 4
 ---
 
@@ -16,17 +16,17 @@ Terms you’ll see in the API, dashboard, SDK, and CLI.
 
 **DEK (Data Encryption Key)** — A random key generated per secret (or per write). Used with AES-256-GCM to encrypt the secret value. The DEK is then wrapped by the vault’s KEK and stored with the ciphertext. See [Key hierarchy](/docs/security/key-hierarchy).
 
-**Envelope encryption** — The pattern 1claw uses: encrypt the secret with a DEK, then encrypt (wrap) the DEK with a KEK that lives in the HSM. The database only stores ciphertext and the wrapped DEK, so a DB compromise does not expose secrets without HSM access.
+**Envelope encryption** — The pattern 1Claw uses: encrypt the secret with a DEK, then encrypt (wrap) the DEK with a KEK that lives in the HSM. The database only stores ciphertext and the wrapped DEK, so a DB compromise does not expose secrets without HSM access.
 
 **Grant** — Same as **Policy** below. In the API and dashboard sidebar, “grant” and “policy” refer to the same access-control rule: a principal (user or agent) gets read/write permission on secret path patterns in a vault. Human API endpoints live under `/v1/vaults/{id}/policies`; the sidebar label is **Grants (Policies)**. See [Create a policy](/docs/vaults/human-api/grants/create-grant).
 
-**HSM (Hardware Security Module)** — A secure vault for keys. In 1claw, production uses Google Cloud KMS; keys never leave the HSM. Used for KEKs and JWT signing. See [HSM architecture](/docs/concepts/hsm-architecture).
+**HSM (Hardware Security Module)** — A secure vault for keys. In 1Claw, production uses Google Cloud KMS; keys never leave the HSM. Used for KEKs and JWT signing. See [HSM architecture](/docs/concepts/hsm-architecture).
 
 **KEK (Key Encryption Key)** — One per vault, stored in the HSM. Used only to wrap and unwrap DEKs when storing or reading secrets. See [Key hierarchy](/docs/security/key-hierarchy).
 
 **JWT (JSON Web Token)** — The short-lived token returned after login or agent-token exchange. Sent as `Authorization: Bearer <token>`. Contains claims such as user/agent id, org id, and (for agents) scopes.
 
-**MCP (Model Context Protocol)** — A protocol that lets AI tools (e.g. Claude, Cursor) call 1claw tools (list secrets, get secret, etc.) over stdio or HTTP. The 1claw MCP server is available at mcp.1claw.co or as a local process. See [MCP Server](/docs/vaults/mcp/overview).
+**MCP (Model Context Protocol)** — A protocol that lets AI tools (e.g. Claude, Cursor) call 1Claw tools (list secrets, get secret, etc.) over stdio or HTTP. The 1Claw MCP server is available at mcp.1claw.co or as a local process. See [MCP Server](/docs/vaults/mcp/overview).
 
 **Path** — A slash-separated identifier for a secret inside a vault (e.g. `api-keys/stripe`, `config/prod/db`). Used in policies as glob patterns (e.g. `**`, `prod/*`). See [Secrets model](/docs/concepts/secrets-model).
 
@@ -46,7 +46,7 @@ Terms you’ll see in the API, dashboard, SDK, and CLI.
 
 **Share** — A time-limited, optionally passphrase- and IP-restricted link or grant that lets someone (user, agent, or anyone with the link) access a secret. Created via `POST /v1/secrets/:id/share`. See [Sharing secrets](/docs/sharing/overview).
 
-**Vault** — A named container for secrets (e.g. "Production", "CI"). Each vault has its own KEK in the HSM. You create vaults, then store secrets at paths inside them. Access is controlled by policies on the vault. See [What is 1claw?](/docs/concepts/what-is-1claw).
+**Vault** — A named container for secrets (e.g. "Production", "CI"). Each vault has its own KEK in the HSM. You create vaults, then store secrets at paths inside them. Access is controlled by policies on the vault. See [What is 1Claw?](/docs/concepts/what-is-1claw).
 
 **x402** — A protocol for per-request payment. When your tier’s request quota is exceeded and you’ve chosen x402 as your overage method, the API can return 402 Payment Required with payment details; after payment, you retry the request. See [Billing & Usage](/docs/guides/billing-and-usage).
 

@@ -147,7 +147,7 @@ curl "https://api.1claw.co/v1/runtimes/slug-check/my-agent-name" \
 
 ## Cold start behavior
 
-A running runtime scales to zero between requests. The next request starts an instance and is held until it answers, usually within a few seconds. Runtimes that run the 1claw sidecar (shell access, Shroud, a chat template, or `api_key`/`jwt` inbound auth) are metered only while an instance is up; others are metered on wall-clock time while running.
+A running runtime scales to zero between requests. The next request starts an instance and is held until it answers, usually within a few seconds. Runtimes that run the 1Claw sidecar (shell access, Shroud, a chat template, or `api_key`/`jwt` inbound auth) are metered only while an instance is up; others are metered on wall-clock time while running.
 
 A *stopped* runtime is different: stopping (by idle timeout or a stop call) removes its service, so its address returns 404 and a request does not start it. Start it with `POST /v1/runtimes/{id}/start` (or the platform route `POST /v1/platform/connections/{connection_id}/runtimes/{runtime_id}/start`), wait for status `running`, then send the request.
 

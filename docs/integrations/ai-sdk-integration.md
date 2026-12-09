@@ -1,6 +1,6 @@
 ---
 title: "Vercel AI SDK and OpenAI Agents SDK"
-description: Register 1claw operations as tools in the Vercel AI SDK or OpenAI Agents SDK, so agents fetch secrets, sign transactions and manage vaults without keys.
+description: Register 1Claw operations as tools in the Vercel AI SDK or OpenAI Agents SDK, so agents fetch secrets, sign transactions and manage vaults without keys.
 sidebar_position: 60
 ---
 
@@ -9,11 +9,11 @@ import TabItem from '@theme/TabItem';
 
 # Vercel AI SDK and OpenAI Agents SDK
 
-Both the [Vercel AI SDK](https://sdk.vercel.ai) and the [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) support tool calling, which lets you give AI agents the ability to interact with external systems. This guide shows how to register 1claw operations as tools so your agents can fetch secrets, sign transactions, and manage vaults without ever seeing raw key material.
+Both the [Vercel AI SDK](https://sdk.vercel.ai) and the [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) support tool calling, which lets you give AI agents the ability to interact with external systems. This guide shows how to register 1Claw operations as tools so your agents can fetch secrets, sign transactions, and manage vaults without ever seeing raw key material.
 
 ## Vercel AI SDK
 
-The Vercel AI SDK provides a `tool()` helper for defining type-safe tools. Here is a complete setup with 1claw tools.
+The Vercel AI SDK provides a `tool()` helper for defining type-safe tools. Here is a complete setup with 1Claw tools.
 
 ### Install
 
@@ -21,7 +21,7 @@ The Vercel AI SDK provides a `tool()` helper for defining type-safe tools. Here 
 npm install ai @ai-sdk/openai @1claw/sdk zod
 ```
 
-### Define 1claw tools
+### Define 1Claw tools
 
 ```typescript
 // lib/oneclaw-tools.ts
@@ -187,7 +187,7 @@ The [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) (Python)
 pip install openai-agents httpx
 ```
 
-### Define 1claw tools
+### Define 1Claw tools
 
 ```python
 # tools/oneclaw_tools.py

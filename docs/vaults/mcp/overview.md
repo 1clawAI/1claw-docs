@@ -1,13 +1,13 @@
 ---
 title: MCP Server Overview
-description: The 1claw MCP server gives AI agents just-in-time access to vault secrets over the Model Context Protocol, as a hosted service or a local stdio process.
+description: The 1Claw MCP server gives AI agents just-in-time access to vault secrets over the Model Context Protocol, as a hosted service or a local stdio process.
 keywords: [MCP, Model Context Protocol, Claude Desktop, Cursor, agent secrets]
 sidebar_position: 0
 ---
 
 # MCP Server
 
-The **1claw MCP server** (`@1claw/mcp`) implements the [Model Context Protocol](https://modelcontextprotocol.io) to give AI agents secure, just-in-time access to secrets stored in a 1claw vault — and a standalone security scanner for detecting malicious LLM content.
+The **1Claw MCP server** (`@1claw/mcp`) implements the [Model Context Protocol](https://modelcontextprotocol.io) to give AI agents secure, just-in-time access to secrets stored in a 1Claw vault — and a standalone security scanner for detecting malicious LLM content.
 
 Secrets are fetched at runtime and never persisted in the LLM context window beyond the moment they are used. The `inspect_content` tool can run **without vault credentials**, making it available to anyone running local models.
 
@@ -44,7 +44,7 @@ Secrets are fetched at runtime and never persisted in the LLM context window bey
 
 ### Local-only mode
 
-Set `ONECLAW_LOCAL_ONLY=true` to start the server with only the `inspect_content` tool. No 1claw account or API keys required. Useful for users running local models (Ollama, LM Studio, llama.cpp) who want threat detection without secret management.
+Set `ONECLAW_LOCAL_ONLY=true` to start the server with only the `inspect_content` tool. No 1Claw account or API keys required. Useful for users running local models (Ollama, LM Studio, llama.cpp) who want threat detection without secret management.
 
 ```json
 {

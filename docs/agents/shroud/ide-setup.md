@@ -1,7 +1,7 @@
 ---
 title: IDE & tool setup (Shroud proxy)
-description: Route Cursor, Claude Code, Codex, Gemini CLI, VS Code Copilot and other editors through Shroud with an sk-shroud-v1 router key or the local 1claw proxy.
-sidebar_label: IDEs & Shroud (1claw proxy)
+description: Route Cursor, Claude Code, Codex, Gemini CLI, VS Code Copilot and other editors through Shroud with an sk-shroud-v1 router key or the local 1Claw proxy.
+sidebar_label: IDEs & Shroud (1Claw proxy)
 sidebar_position: 1
 tags: [shroud, cli, cursor, ide]
 ---
@@ -185,7 +185,7 @@ with Ollama or a `1claw proxy` you already have running), sets exactly the
 environment that agent reads, launches it, and shuts the proxy down when the
 agent exits.
 
-**Flag order matters.** Options for 1claw go *before* the agent name; anything
+**Flag order matters.** Options for 1Claw go *before* the agent name; anything
 after it is passed straight through to the agent:
 
 ```bash

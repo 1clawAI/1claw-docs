@@ -16,7 +16,7 @@ The Bankr key vending system issues short-lived `bk_usr_` API keys to agents on 
 
 ## First: keep the key off the agent's machine
 
-Key vending controls what 1claw hands out. It cannot control a key the Bankr CLI already holds. `bankr login` writes the key to `~/.bankr/config.json`, and the CLI also reads `BANKR_API_KEY`; an agent with a shell on that host can read either and call `api.bankr.bot` directly, bypassing every 1claw policy. So the first step of any setup is to make sure the key exists only inside 1claw, and every Bankr call goes through it:
+Key vending controls what 1Claw hands out. It cannot control a key the Bankr CLI already holds. `bankr login` writes the key to `~/.bankr/config.json`, and the CLI also reads `BANKR_API_KEY`; an agent with a shell on that host can read either and call `api.bankr.bot` directly, bypassing every 1Claw policy. So the first step of any setup is to make sure the key exists only inside 1Claw, and every Bankr call goes through it:
 
 ```
 BNKR agent ──► 1claw (binding "bankr") ──► host allowlist api.bankr.bot ──► X-API-Key injected ──► api.bankr.bot
@@ -68,7 +68,7 @@ curl -X POST "https://api.1claw.co/v1/agents/$AGENT_ID/execute" \
        "params":{"method":"POST","path":"/agent/prompt","body":{"prompt":"..."}}}'
 ```
 
-(or the `execute_http` MCP tool with `binding: "bankr"`), or keep using the Bankr CLI unchanged by pointing it at a local 1claw proxy:
+(or the `execute_http` MCP tool with `binding: "bankr"`), or keep using the Bankr CLI unchanged by pointing it at a local 1Claw proxy:
 
 ```bash
 export ONECLAW_PROXY_TOKEN="$(openssl rand -hex 24)"   # proxy token; without it the proxy prints a fresh one per run
@@ -90,13 +90,13 @@ export BANKR_API_URL=http://127.0.0.1:8787
 export BANKR_API_KEY="$ONECLAW_PROXY_TOKEN"
 ```
 
-The proxy turns each CLI request into `POST /v1/agents/{id}/execute` for the binding (or, with the daemon, into a policy-checked injection from the local vault). The vault checks the host and path allowlists and the agent's policies, injects the real key, and returns the upstream response. The proxy checks the credential the CLI sends (as `Authorization: Bearer` or `X-API-Key`) against its proxy token, answers 401 on a mismatch, and drops it before forwarding. Pass `--no-auth` to skip that check (not recommended). A 1claw refusal comes back as 403; if 1claw is unreachable the proxy answers 502 and the CLI stops. Every call is in the audit log.
+The proxy turns each CLI request into `POST /v1/agents/{id}/execute` for the binding (or, with the daemon, into a policy-checked injection from the local vault). The vault checks the host and path allowlists and the agent's policies, injects the real key, and returns the upstream response. The proxy checks the credential the CLI sends (as `Authorization: Bearer` or `X-API-Key`) against its proxy token, answers 401 on a mismatch, and drops it before forwarding. Pass `--no-auth` to skip that check (not recommended). A 1Claw refusal comes back as 403; if 1Claw is unreachable the proxy answers 502 and the CLI stops. Every call is in the audit log.
 
-**If the agent has a Bankr skill or system prompt**, strip every instruction that stores or reads a key (`bankr login`, "set BANKR_API_KEY to your key", reading `~/.bankr/config.json`). The `bankr ...` commands themselves stay as they are; the proxy env vars are the only setup the skill should mention, and the agent must be told that a 502 from Bankr means 1claw is unavailable and the task stops, not that it should look for another credential.
+**If the agent has a Bankr skill or system prompt**, strip every instruction that stores or reads a key (`bankr login`, "set BANKR_API_KEY to your key", reading `~/.bankr/config.json`). The `bankr ...` commands themselves stay as they are; the proxy env vars are the only setup the skill should mention, and the agent must be told that a 502 from Bankr means 1Claw is unavailable and the task stops, not that it should look for another credential.
 
 **The CLI's own session is a separate credential.** `1claw login` stores a cloud session token (24h) in `~/.config/1claw/config.json`, mode 0600. The local vault policy does not cover it, and no file mode can: an agent running as *your* Unix user can read anything you can. If the agent shares your account, run `1claw logout` on that host when you are done, or give the agent its own Unix user and share only the daemon socket with it: `1claw daemon start --socket-group <group>` (socket 0660 for that group; your config stays yours). Sensitive actions (treasury sends, wallet export, secret reads on accounts with `require_passkey_for_vaults`) also need a passkey or step-up the token alone cannot satisfy.
 
-Belt and braces: run the agent inside a 1claw runtime (there is no `~/.bankr` in the container), and block outbound `api.bankr.bot` from the agent host with a firewall rule so a leaked key would be useless from that machine.
+Belt and braces: run the agent inside a 1Claw runtime (there is no `~/.bankr` in the container), and block outbound `api.bankr.bot` from the agent host with a firewall rule so a leaked key would be useless from that machine.
 
 ## Setup: dynamic key vending
 

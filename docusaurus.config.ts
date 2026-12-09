@@ -13,7 +13,7 @@ function gitRepoAvailable(): boolean {
 }
 
 const config: Config = {
-    title: "1claw Docs",
+    title: "1Claw Docs",
     tagline: "Cloud HSM Secrets Manager for Humans & AI Agents",
     favicon: "favicon.ico",
     url: "https://1claw.co",
@@ -120,7 +120,7 @@ const config: Config = {
                         "@type": "WebSite",
                         "@id": "https://1claw.co/docs/#website",
                         url: "https://1claw.co",
-                        name: "1claw Docs",
+                        name: "1Claw Docs",
                         publisher: { "@id": "https://1claw.co/#organization" },
                         potentialAction: {
                             "@type": "SearchAction",
@@ -199,7 +199,7 @@ const config: Config = {
                 { label: "Status", href: "https://1claw.co/status" },
                 { label: "Support (Telegram)", href: "https://t.me/+jG4Rm7XHJ79mNDRh" },
             ],
-            copyright: "Copyright © 1claw. PolyForm Noncommercial 1.0.0.",
+            copyright: "Copyright © 1Claw. PolyForm Noncommercial 1.0.0.",
         },
         prism: {
             theme: prismThemes.github,
@@ -216,19 +216,19 @@ const config: Config = {
             {
                 name: "description",
                 content:
-                    "1claw documentation: cloud HSM secrets manager for humans and AI agents. Human API, Agent API, MCP server, SDKs, OpenClaw plugin, and guides.",
+                    "1Claw documentation: cloud HSM secrets manager for humans and AI agents. Human API, Agent API, MCP server, SDKs, OpenClaw plugin, and guides.",
             },
             {
                 name: "keywords",
                 content:
-                    "1claw, HSM, secrets manager, AI agents, API keys, Claude, MCP, Model Context Protocol, zero trust, cloud HSM, vault, Cursor, OpenClaw, documentation",
+                    "1Claw, HSM, secrets manager, AI agents, API keys, Claude, MCP, Model Context Protocol, zero trust, cloud HSM, vault, Cursor, OpenClaw, documentation",
             },
             { name: "llms-txt", content: "https://1claw.co/docs/llms.txt" },
             { property: "og:type", content: "website" },
             { property: "og:image", content: "https://1claw.co/docs/img/og-docs.png" },
             { property: "og:image:width", content: "1200" },
             { property: "og:image:height", content: "630" },
-            { property: "og:site_name", content: "1claw Docs" },
+            { property: "og:site_name", content: "1Claw Docs" },
             { property: "og:locale", content: "en_US" },
             { name: "twitter:card", content: "summary_large_image" },
             { name: "twitter:image", content: "https://1claw.co/docs/img/og-docs.png" },

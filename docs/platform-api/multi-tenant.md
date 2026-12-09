@@ -1,6 +1,6 @@
 ---
 title: "Platform API (multi-tenant)"
-description: Build a SaaS product on top of 1claw using the Platform API. Provision users, vaults, agents, and policies with bootstrap templates.
+description: Build a SaaS product on top of 1Claw using the Platform API. Provision users, vaults, agents, and policies with bootstrap templates.
 sidebar_position: 66
 ---
 
@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 # Platform API (Multi-Tenant)
 
-The Platform API lets you build products on top of 1claw. You register a platform app, define a bootstrap template, and provision 1claw resources (vaults, agents, policies, signing keys) for each of your end users. Your users get secure key management and signing without you building the infrastructure.
+The Platform API lets you build products on top of 1Claw. You register a platform app, define a bootstrap template, and provision 1Claw resources (vaults, agents, policies, signing keys) for each of your end users. Your users get secure key management and signing without you building the infrastructure.
 
 :::info Requirements
 The Platform API requires a **Pro or higher** subscription. The dashboard shows an upgrade prompt if you are on the free tier.
@@ -92,7 +92,7 @@ const appId = app.data.id;
 | Mode | Behavior |
 |------|----------|
 | `silent` | User is provisioned without interaction. Your OIDC token is sufficient. |
-| `user_signin` | User must sign in to 1claw to claim resources. |
+| `user_signin` | User must sign in to 1Claw to claim resources. |
 | `configurable` | You choose per connection. |
 
 ### Billing models
@@ -329,7 +329,7 @@ Configure `oidc_jwks_url` and `oidc_issuer` on your platform app to enable JWT v
 
 ## Step 4: Use the bootstrapped agent
 
-Once bootstrapped, the agent API key works like any other 1claw agent:
+Once bootstrapped, the agent API key works like any other 1Claw agent:
 
 ```typescript
 import { createClient } from "@1claw/sdk";

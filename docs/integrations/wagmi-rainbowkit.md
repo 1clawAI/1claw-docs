@@ -1,6 +1,6 @@
 ---
 title: "wagmi + RainbowKit integration"
-description: Integrate 1claw into a standard wagmi and RainbowKit dapp for agent-side operations, secret management, and backend signing.
+description: Integrate 1Claw into a standard wagmi and RainbowKit dapp for agent-side operations, secret management, and backend signing.
 sidebar_position: 57
 ---
 
@@ -9,16 +9,16 @@ import TabItem from '@theme/TabItem';
 
 # wagmi + RainbowKit Integration
 
-[wagmi](https://wagmi.sh) and [RainbowKit](https://rainbowkit.com) are the standard stack for connecting wallets and interacting with contracts in React-based dapps. This guide shows how 1claw fits into a wagmi + RainbowKit project for backend operations that run alongside the user's connected wallet.
+[wagmi](https://wagmi.sh) and [RainbowKit](https://rainbowkit.com) are the standard stack for connecting wallets and interacting with contracts in React-based dapps. This guide shows how 1Claw fits into a wagmi + RainbowKit project for backend operations that run alongside the user's connected wallet.
 
-## Where 1claw fits
+## Where 1Claw fits
 
 In a typical wagmi dapp:
 
 - **Frontend**: wagmi hooks + RainbowKit handle wallet connection, reads, and user-signed writes
 - **Backend**: Your API server or agent handles automated operations, monitoring, and background tasks
 
-1claw handles the backend side. The frontend wallet connection stays exactly as it is.
+1Claw handles the backend side. The frontend wallet connection stays exactly as it is.
 
 ```
 Browser (wagmi + RainbowKit)           Your backend             Blockchain
@@ -69,7 +69,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
 Users connect their wallet, sign transactions in the browser. That flow is untouched.
 
-## Step 2: Add 1claw to your backend
+## Step 2: Add 1Claw to your backend
 
 Install the SDK in your backend or API routes:
 
@@ -93,7 +93,7 @@ export const oneclaw = createClient({
 The agent API key (`ocv_`) must stay server-side. Never import it in client components or expose it in `NEXT_PUBLIC_` environment variables.
 :::
 
-## Step 3: Use 1claw for backend operations
+## Step 3: Use 1Claw for backend operations
 
 ### Example: Server-side transaction in a Next.js API route
 
@@ -187,7 +187,7 @@ publicClient.watchEvent({
 
 ## Step 4: Combine frontend reads with backend writes
 
-A common pattern: the frontend reads contract state with wagmi, and when action is needed, calls a backend endpoint that uses 1claw.
+A common pattern: the frontend reads contract state with wagmi, and when action is needed, calls a backend endpoint that uses 1Claw.
 
 ```typescript
 // components/VaultCard.tsx
@@ -235,7 +235,7 @@ export function VaultCard({ vaultAddress }: { vaultAddress: string }) {
 In this example:
 
 - `useReadContract` reads on-chain state in the browser (no signing needed)
-- "Harvest" calls a server endpoint that signs via 1claw (no wallet popup for the user)
+- "Harvest" calls a server endpoint that signs via 1Claw (no wallet popup for the user)
 - The agent has guardrails limiting which contracts it can interact with
 
 ## Using Scaffold-ETH 2
@@ -259,7 +259,7 @@ const { writeContractAsync } = useScaffoldWriteContract({
 await writeContractAsync({ functionName: "deposit", value: parseEther("1") });
 ```
 
-For backend/agent operations, use 1claw in your API routes or backend scripts as shown above.
+For backend/agent operations, use 1Claw in your API routes or backend scripts as shown above.
 
 ## What to store in the vault
 
@@ -273,7 +273,7 @@ For backend/agent operations, use 1claw in your API routes or backend scripts as
 
 ## Further reading
 
-- [Five-minute walkthrough](/docs/guides/five-minute-walkthrough) for a complete 1claw onboarding
+- [Five-minute walkthrough](/docs/guides/five-minute-walkthrough) for a complete 1Claw onboarding
 - [Intents API](/docs/agents/intents/overview) for the full transaction signing reference
 - [Give an agent access](/docs/vaults/golden-path) for vault, secret, and policy setup
-- [Scaffold-Agent](/docs/integrations/scaffold-agent) for a full monorepo template with 1claw + Scaffold-ETH
+- [Scaffold-Agent](/docs/integrations/scaffold-agent) for a full monorepo template with 1Claw + Scaffold-ETH

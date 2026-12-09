@@ -1,6 +1,6 @@
 ---
 title: Authentication
-description: Get a JWT for the 1claw Human API by exchanging an email and password, a Google id_token or a personal 1ck_ API key, then send it as a Bearer token.
+description: Get a JWT for the 1Claw Human API by exchanging an email and password, a Google id_token or a personal 1ck_ API key, then send it as a Bearer token.
 sidebar_position: 1
 ---
 

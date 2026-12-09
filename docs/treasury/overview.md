@@ -30,7 +30,7 @@ All treasury wallet endpoints enforce `require_human()`. Agents calling any trea
 
 ## The `__treasury-keys` vault
 
-When you generate your first treasury wallet, 1claw auto-creates a `__treasury-keys` vault in your org. This vault:
+When you generate your first treasury wallet, 1Claw auto-creates a `__treasury-keys` vault in your org. This vault:
 
 - Is **not** counted toward your vault or secrets quota
 - Is **excluded** from the `GET /v1/vaults` listing (never appears in the dashboard vault list)

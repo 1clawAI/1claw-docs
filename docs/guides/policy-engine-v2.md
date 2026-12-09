@@ -6,7 +6,7 @@ keywords: [policy engine v2, Cedar, OPA, tx_conditions, consensus, pending appro
 
 # Policy Engine v2
 
-**Policy Engine v2** is 1claw's signing-time authorization stack: built-in glob policies with **`tx_conditions`**, optional **Cedar** (Team+) and **OPA** (Business+) backends, **contract ABI / Solana IDL** decoding, and **consensus triggers** that return **202** pending approval instead of signing immediately.
+**Policy Engine v2** is 1Claw's signing-time authorization stack: built-in glob policies with **`tx_conditions`**, optional **Cedar** (Team+) and **OPA** (Business+) backends, **contract ABI / Solana IDL** decoding, and **consensus triggers** that return **202** pending approval instead of signing immediately.
 
 :::tip Canonical docs
 This page is a guide entry point. Full reference lives under **Treasury → Policy Engine** in the sidebar.

@@ -1,6 +1,6 @@
 ---
 title: "Coinbase Wallet and Smart Wallet"
-description: Use 1claw alongside Coinbase Wallet and Coinbase Smart Wallet for agent operations, approvals, and server-side key management.
+description: Use 1Claw alongside Coinbase Wallet and Coinbase Smart Wallet for agent operations, approvals, and server-side key management.
 sidebar_position: 53
 ---
 
@@ -9,21 +9,21 @@ import TabItem from '@theme/TabItem';
 
 # Coinbase Wallet and Smart Wallet
 
-[Coinbase Wallet](https://www.coinbase.com/wallet) and [Coinbase Smart Wallet](https://www.smartwallet.dev/) are self-custody wallets. Smart Wallet uses passkeys and ERC-4337 account abstraction for gasless, recoverable accounts. 1claw does not replace either. Instead, it handles the operations that happen outside the user's wallet: agent-driven transactions, server-side signing, treasury management, and secret storage.
+[Coinbase Wallet](https://www.coinbase.com/wallet) and [Coinbase Smart Wallet](https://www.smartwallet.dev/) are self-custody wallets. Smart Wallet uses passkeys and ERC-4337 account abstraction for gasless, recoverable accounts. 1Claw does not replace either. Instead, it handles the operations that happen outside the user's wallet: agent-driven transactions, server-side signing, treasury management, and secret storage.
 
 ## How they complement each other
 
-| Concern | Coinbase Wallet / Smart Wallet | 1claw |
+| Concern | Coinbase Wallet / Smart Wallet | 1Claw |
 |---------|-------------------------------|-------|
-| User custody and signing | User holds keys (EOA or smart account) | Not applicable: 1claw does not hold user keys |
-| Passkey-based authentication | Smart Wallet uses passkeys for signing | 1claw uses passkeys for dashboard login and tx authorization |
+| User custody and signing | User holds keys (EOA or smart account) | Not applicable: 1Claw does not hold user keys |
+| Passkey-based authentication | Smart Wallet uses passkeys for signing | 1Claw uses passkeys for dashboard login and tx authorization |
 | Agent/backend operations | Not designed for headless agents | Agent API keys, signing keys, Intents API |
 | Transaction guardrails | Wallet-level UX confirmations | Server-side policy engine (allowlists, spend caps, chain restrictions) |
 | Secret management | Not applicable | HSM-encrypted vault with policies |
 | Multisig treasury | Not built in | Safe-based proposals with agent delegation |
 | LLM proxy | Not applicable | Shroud TEE proxy |
 
-**In short:** Coinbase Smart Wallet is a user's wallet. 1claw is the infrastructure behind your backend and your agents. Use both.
+**In short:** Coinbase Smart Wallet is a user's wallet. 1Claw is the infrastructure behind your backend and your agents. Use both.
 
 ## Architecture
 
@@ -47,7 +47,7 @@ User with Smart Wallet              Your backend + agents           Blockchain
 
 ## Use case 1: Agent operations alongside Smart Wallet
 
-Your users sign transactions with Coinbase Smart Wallet in the browser. Your agents handle background operations (rebalancing, liquidation protection, yield harvesting) through 1claw.
+Your users sign transactions with Coinbase Smart Wallet in the browser. Your agents handle background operations (rebalancing, liquidation protection, yield harvesting) through 1Claw.
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -73,7 +73,7 @@ The user's Smart Wallet and the agent's signing key are completely separate. The
 
 ## Use case 2: Store Coinbase API keys in the vault
 
-If you integrate with Coinbase's APIs (Commerce, Exchange, Onramp), store those credentials in a 1claw vault instead of environment variables.
+If you integrate with Coinbase's APIs (Commerce, Exchange, Onramp), store those credentials in a 1Claw vault instead of environment variables.
 
 ```bash
 curl -X PUT "https://api.1claw.co/v1/vaults/$VAULT_ID/secrets/coinbase/commerce-api-key" \
@@ -102,7 +102,7 @@ Benefits over environment variables:
 
 ## Use case 3: Human approvals for agent transactions
 
-Smart Wallet uses passkeys for user-level transaction confirmation. For agent-level governance, 1claw provides an approval system where agents propose actions and humans approve them.
+Smart Wallet uses passkeys for user-level transaction confirmation. For agent-level governance, 1Claw provides an approval system where agents propose actions and humans approve them.
 
 ```typescript
 // Agent requests approval for a high-value operation
@@ -120,11 +120,11 @@ The human approves or denies in the dashboard, mobile app, or via API. This is s
 
 ## Use case 4: Smart account as a Safe signer
 
-If you deploy a Safe multisig and want both a Smart Wallet user and a 1claw agent as signers:
+If you deploy a Safe multisig and want both a Smart Wallet user and a 1Claw agent as signers:
 
 1. Deploy a Safe with the Smart Wallet address and the agent's EOA as signers
 2. Set threshold to 2 (both must approve)
-3. The agent proposes transactions through 1claw's treasury API
+3. The agent proposes transactions through 1Claw's treasury API
 4. The human signs with their Smart Wallet
 
 ```typescript
@@ -143,9 +143,9 @@ await agent.treasury.executeProposal(treasuryId, proposal.data!.id);
 
 See the [Safe integration guide](/docs/treasury/safe-multisig) for the full setup.
 
-## Use case 5: ERC-4337 smart accounts with 1claw
+## Use case 5: ERC-4337 smart accounts with 1Claw
 
-Smart Wallet uses ERC-4337. 1claw also supports ERC-4337 for agent-owned smart accounts. The agent's signing key becomes the owner of a Safe deployed via 1claw:
+Smart Wallet uses ERC-4337. 1Claw also supports ERC-4337 for agent-owned smart accounts. The agent's signing key becomes the owner of a Safe deployed via 1Claw:
 
 ```typescript
 // Gasless transaction via ERC-4337 paymaster
@@ -162,7 +162,7 @@ This is useful when you want agents to operate smart accounts without holding na
 
 ## Concept map
 
-| Coinbase Smart Wallet concept | 1claw equivalent | Relationship |
+| Coinbase Smart Wallet concept | 1Claw equivalent | Relationship |
 |------------------------------|------------------|--------------|
 | Passkey signer | Dashboard passkey login | Different contexts: user vs. admin |
 | ERC-4337 UserOperation | `gasless: true` on Intents API | Same protocol, different actors |

@@ -1,6 +1,6 @@
 ---
 title: "Fireblocks integration"
-description: "How 1claw complements Fireblocks: keep institutional custody and cold storage in Fireblocks, and use 1claw for agent hot signing and AI workflows."
+description: "How 1Claw complements Fireblocks: keep institutional custody and cold storage in Fireblocks, and use 1Claw for agent hot signing and AI workflows."
 sidebar_position: 64
 ---
 
@@ -9,11 +9,11 @@ import TabItem from '@theme/TabItem';
 
 # Fireblocks Integration
 
-[Fireblocks](https://www.fireblocks.com) is an enterprise custody and settlement platform used by institutions, exchanges, and funds. If your organization uses Fireblocks, this guide explains how 1claw complements it for agent-driven operations, AI workflows, and application-level key management.
+[Fireblocks](https://www.fireblocks.com) is an enterprise custody and settlement platform used by institutions, exchanges, and funds. If your organization uses Fireblocks, this guide explains how 1Claw complements it for agent-driven operations, AI workflows, and application-level key management.
 
 ## How they differ
 
-| Dimension | Fireblocks | 1claw |
+| Dimension | Fireblocks | 1Claw |
 |-----------|-----------|-------|
 | Target user | Institutional custody teams, treasury managers | Developers, AI agents, application backends |
 | Key storage | MPC-CMP across Fireblocks nodes | Google Cloud KMS HSM (FIPS 140-2 L3) |
@@ -24,9 +24,9 @@ import TabItem from '@theme/TabItem';
 | LLM proxy | Not provided | Shroud TEE proxy |
 | Smart contracts | Raw message signing | Full Intents API (sign, broadcast, simulate) |
 
-**In practice:** Fireblocks manages your institution's cold and warm wallets. 1claw manages your application's hot signing keys, agent credentials, and developer secrets. They operate at different layers.
+**In practice:** Fireblocks manages your institution's cold and warm wallets. 1Claw manages your application's hot signing keys, agent credentials, and developer secrets. They operate at different layers.
 
-## Architecture: Fireblocks + 1claw
+## Architecture: Fireblocks + 1Claw
 
 ```
 Institution                        Application layer               Blockchain
@@ -46,7 +46,7 @@ Institution                        Application layer               Blockchain
 
 ## Store Fireblocks API credentials in the vault
 
-Fireblocks API keys and private keys for API authentication should be stored in 1claw, not in files or environment variables:
+Fireblocks API keys and private keys for API authentication should be stored in 1Claw, not in files or environment variables:
 
 ```bash
 # Store the Fireblocks API secret key
@@ -87,9 +87,9 @@ Benefits:
 - Audit log tracks every access
 - Secret rotation via the vault API, no redeployment needed
 
-## Use 1claw for high-frequency hot operations
+## Use 1Claw for high-frequency hot operations
 
-Fireblocks excels at institutional-grade custody with human approval flows. For operations that happen frequently and at lower value (bot trading, gas refills, automated claim harvesting), use 1claw's Intents API:
+Fireblocks excels at institutional-grade custody with human approval flows. For operations that happen frequently and at lower value (bot trading, gas refills, automated claim harvesting), use 1Claw's Intents API:
 
 ```typescript
 // High-frequency: agent harvests yield every hour
@@ -116,16 +116,16 @@ Split by risk profile:
 
 | Operation | Tool | Reason |
 |-----------|------|--------|
-| Gas refills | 1claw | Low value, high frequency, no human needed |
-| Yield harvesting | 1claw | Automated, recurring, agent-driven |
-| Token swaps (small) | 1claw | Guardrails cap exposure |
+| Gas refills | 1Claw | Low value, high frequency, no human needed |
+| Yield harvesting | 1Claw | Automated, recurring, agent-driven |
+| Token swaps (small) | 1Claw | Guardrails cap exposure |
 | Large transfers | Fireblocks | TAP policies, multi-person approval |
 | Cold storage movements | Fireblocks | Institutional custody |
-| Treasury rebalancing | Fireblocks (or 1claw treasury) | Depends on value and policy |
+| Treasury rebalancing | Fireblocks (or 1Claw treasury) | Depends on value and policy |
 
 ## Agent workflows that call Fireblocks
 
-An agent can use 1claw to securely call the Fireblocks API:
+An agent can use 1Claw to securely call the Fireblocks API:
 
 ```typescript
 import { createClient } from "@1claw/sdk";
@@ -153,7 +153,7 @@ The agent never stores the Fireblocks credentials locally. They are fetched just
 
 ## Concept map
 
-| Fireblocks concept | 1claw equivalent |
+| Fireblocks concept | 1Claw equivalent |
 |-------------------|------------------|
 | Vault account | Vault |
 | API user (service account) | Agent |
