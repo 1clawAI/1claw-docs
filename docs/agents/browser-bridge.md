@@ -405,6 +405,8 @@ X-Auth-Confirm: <step-up token>
 }
 ```
 
+Selectors are optional: leave them out and the bridge finds the fields itself, by `autocomplete="current-password"` / `"new-password"` or a page with exactly three password fields, and types nothing if that is ambiguous. For success you can say `"form_gone": true` (no password field left on the loaded page), a `selector` that appears, or `url_changes: true`. If the login has an authenticator key and the site asks for a code after the change, the bridge answers it; a code prompt on a login without a key reports `unconfirmed`.
+
 Turning it on needs you signed in to 1claw.co, with a passkey (or authenticator) confirmation; turning it off (`{"enabled": false}`) does not. The change-password page must be on one of the login's allowed hosts, and you must say what success looks like (a `selector` that appears, or `url_changes: true`): 1Claw switches the stored password on that signal alone. The agent's vault policy must allow both reading and writing the password.
 
 After that, the agent calls `rotate_credential` with the login and the browser tab that is signed in to the site (Browser Bridge 0.5.1 or later). The bridge opens the change-password page in that tab's session, types the current and the new password, submits, and reports:
@@ -426,6 +428,22 @@ The `browser` runtime template runs Chromium and Browser Bridge in a 1Claw runti
    - `tools_url` and `tools_token`: call the bridge's tools with `POST {tools_url}/call/{tools_token}` and `{"name": "request_fill", "args": {"binding_id": "...", "target_id": "..."}}`. `GET {tools_url}/tools/{tools_token}` lists them.
 
 **For a platform app's users.** If your app creates browser runtimes for its users through the Platform API, the user pairs the runtime, not your app: call `POST /v1/platform/connections/{connectionId}/runtimes/{runtimeId}/browser/pair-requests`, send the user `approve_url` and show `user_code`. They approve on 1claw.co with their passkey (the same one as delegation and reveal), and the runtime is paired from its next start. SDK: `client.platform.createRuntimePairRequest()` and `getRuntimePairRequest()`.
+
+**Everything in one approval.** `POST /v1/platform/connections/{connectionId}/browser/access-requests` can pair a browser runtime, add site logins from passwords already in the user's vault (nothing is retyped; the secret must exist), and turn rotation on, all approved with one passkey confirmation:
+
+```json
+{
+  "runtime_id": "…",
+  "sites": [
+    { "label": "Bank", "login_url": "https://bank.example.com/login", "allowed_hosts": ["bank.example.com"],
+      "secret_path": "logins/bank",
+      "rotation": { "change_password_url": "https://bank.example.com/settings/password", "success": { "form_gone": true } } }
+  ],
+  "rotations": [ { "binding_id": "…", "change_password_url": "…", "success": { "form_gone": true } } ]
+}
+```
+
+The user sees a plain list of what they are approving. On approval the agent gets read access to each password (and write where rotation is on), and `GET …/access-requests/{requestId}` returns what was created. SDK: `client.platform.createBrowserAccessRequest()` and `getBrowserAccessRequest()`.
 
 Both are on loopback inside the container only. The bridge and Chromium run as their own user, so your code cannot read the bridge's credential or memory; it drives the browser and gets back statuses, never passwords. Each start gets a fresh bridge credential; deleting the runtime revokes it.
 
