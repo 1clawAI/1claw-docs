@@ -144,7 +144,8 @@ OpenRouter is itself a model routing gateway — it maintains its own catalog of
 | `deepseek-ai/DeepSeek-V4-Pro-0813` |
 | `deepseek-ai/DeepSeek-V4.1-Flash` |
 | `deepseek-ai/DeepSeek-V4.1-Flash-1017` |
-| `Qwen/Qwen3.8-27B` |
+| `Qwen/Qwen3.8-27B` (Pearl retires it on 2026-12-17; use `tencent/Hy4-flash`) |
+| `tencent/Hy4-flash` |
 | `zai-org/GLM-5.3` |
 | `zai-org/GLM-5.3-Flash` |
 
