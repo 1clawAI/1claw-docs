@@ -30474,7 +30474,8 @@ OpenRouter is itself a model routing gateway — it maintains its own catalog of
 | `deepseek-ai/DeepSeek-V4-Pro-0813` |
 | `deepseek-ai/DeepSeek-V4.1-Flash` |
 | `deepseek-ai/DeepSeek-V4.1-Flash-1017` |
-| `Qwen/Qwen3.8-27B` |
+| `Qwen/Qwen3.8-27B` (Pearl retires it on 2026-12-17; use `tencent/Hy4-flash`) |
+| `tencent/Hy4-flash` |
 | `zai-org/GLM-5.3` |
 | `zai-org/GLM-5.3-Flash` |
 
@@ -39374,13 +39375,14 @@ The consent page only lists vaults the agent you pick can already reach.
 
 Any client that implements the [MCP authorization spec](https://modelcontextprotocol.io/specification/latest/basic/authorization) with dynamic client registration works. That includes claude.ai, Claude Desktop, Claude Code, ChatGPT, Cursor and VS Code.
 
-For safety, a client can only ask to be sent back to:
+A client can ask to be sent back to:
 
-- a known web client (claude.ai, claude.com, chatgpt.com, vscode.dev)
+- a known web client (claude.ai, claude.com, chatgpt.com, vscode.dev), shown as verified
+- any other website on a public `https://` address, such as a hosted MCP client. The consent page marks it **Unverified app** and shows the exact site that will receive access.
 - a program on your own computer (a `localhost` or `127.0.0.1` address)
 - a known desktop app (Cursor, VS Code, Windsurf)
 
-When the client isn't a known web client, the consent page says that 1Claw can't verify the name it gave. Only approve a connection you just started yourself.
+An unverified website can't register under the name of a well-known client such as Claude or ChatGPT. Whatever the client calls itself, only approve a connection you just started yourself, from the site the consent page names.
 
 ## Managing connections
 
