@@ -109,6 +109,7 @@ const sidebars: SidebarsConfig = {
                     collapsed: true,
                     items: [
                         "vaults/mcp/setup",
+                        "vaults/mcp/oauth",
                         "vaults/mcp/tools",
                         "vaults/mcp/security",
                         "vaults/mcp/deployment",

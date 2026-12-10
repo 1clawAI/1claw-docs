@@ -183,7 +183,7 @@ Long-form detail lives in linked files so this index stays short:
 <!-- AUTO-GENERATED-DOC-INDEX:START -->
 ## Documentation index
 
-Complete index of 187 doc pages on 1claw.co/docs. Full content: https://1claw.co/docs/llms-full.txt
+Complete index of 188 doc pages on 1claw.co/docs. Full content: https://1claw.co/docs/llms-full.txt
 
 ### Introduction (1)
 
@@ -317,7 +317,7 @@ Complete index of 187 doc pages on 1claw.co/docs. Full content: https://1claw.co
 - [Wallet Access Policies](https://1claw.co/docs/treasury/wallet-access-policies)
 - [@1claw/wallet-react](https://1claw.co/docs/treasury/wallet-react)
 
-### Other (82)
+### Other (83)
 
 - [Audit log (agents)](https://1claw.co/docs/agents/api/audit-log)
 - [Agent authentication](https://1claw.co/docs/agents/api/authentication)
@@ -390,6 +390,7 @@ Complete index of 187 doc pages on 1claw.co/docs. Full content: https://1claw.co
 - [Rotate a secret](https://1claw.co/docs/vaults/human-api/secrets/rotate)
 - [Update a secret (new version)](https://1claw.co/docs/vaults/human-api/secrets/update)
 - [MCP Deployment](https://1claw.co/docs/vaults/mcp/deployment)
+- [Connect with OAuth](https://1claw.co/docs/vaults/mcp/oauth)
 - [MCP Server Overview](https://1claw.co/docs/vaults/mcp/overview)
 - [MCP Security](https://1claw.co/docs/vaults/mcp/security)
 - [MCP Setup Guide](https://1claw.co/docs/vaults/mcp/setup)

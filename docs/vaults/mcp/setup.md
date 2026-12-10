@@ -24,6 +24,10 @@ Try out the example in this repo: **[FastMCP Tool Server](https://github.com/1cl
 
 ## Option 1: Hosted server (recommended)
 
+:::tip No key to copy
+Clients that support MCP OAuth (claude.ai, ChatGPT, Claude Code, Cursor, VS Code) can connect by signing in with 1Claw instead. Add `https://mcp.1claw.co/mcp` and follow the sign-in prompt. See [Connect with OAuth](./oauth.md).
+:::
+
 The simplest setup — no local installation needed. The hosted MCP server runs at `mcp.1claw.co` and authenticates per-connection with a **Bearer JWT**. You get the JWT by calling the 1Claw API with your **agent ID** and **API key** (`ocv_...`):
 
 <Tabs groupId="code-examples">
