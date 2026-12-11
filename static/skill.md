@@ -1,7 +1,7 @@
 ---
 name: 1claw
 version: 1.24.0
-description: HSM-backed secret management for AI agents — store, retrieve, rotate, and share secrets via the 1Claw vault without exposing them in context. 1Claw is also a JWKS-published OIDC issuer for Workload Identity Federation (Anthropic WIF, GCP STS, AWS STS).
+description: Identity and authorization for AI agents, with HSM-backed secret management — store, retrieve, rotate, and share secrets via the 1Claw vault without exposing them in context. 1Claw is also a JWKS-published OIDC issuer for Workload Identity Federation (Anthropic WIF, GCP STS, AWS STS).
 homepage: https://1claw.co
 repository: https://github.com/1clawAI/1claw
 metadata:
@@ -47,7 +47,7 @@ metadata:
     }
 ---
 
-# 1Claw — HSM-Backed Secret Management for AI Agents
+# 1Claw — Identity and Authorization for AI Agents
 
 1Claw is a cloud HSM-backed secrets manager. Agents access API keys, passwords, and credentials at runtime without them ever entering the conversation context. Secrets are encrypted with keys that never leave the HSM.
 
