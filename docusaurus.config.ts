@@ -14,7 +14,7 @@ function gitRepoAvailable(): boolean {
 
 const config: Config = {
     title: "1Claw Docs",
-    tagline: "Cloud HSM Secrets Manager for Humans & AI Agents",
+    tagline: "Identity and Authorization for AI Agents",
     favicon: "favicon.ico",
     url: "https://1claw.co",
     baseUrl: "/docs/",
