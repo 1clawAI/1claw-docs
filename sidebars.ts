@@ -131,6 +131,7 @@ const sidebars: SidebarsConfig = {
                         "agents/self-enrollment",
                         "agents/fleet-management",
                         "agents/delegation",
+                        "agents/dynamic-control",
                         "agents/discovery",
                         "agents/oidc-federation",
                         "agents/bankr-keys",
@@ -302,6 +303,7 @@ const sidebars: SidebarsConfig = {
                 "guides/declarative-charts",
                 "guides/deploying-updates",
                 "guides/audit-and-compliance",
+                "guides/siem-export",
                 "guides/email-notifications",
                 "guides/troubleshooting",
                 "guides/principal-type-audit",
@@ -374,6 +376,7 @@ const sidebars: SidebarsConfig = {
             collapsed: true,
             items: [
                 "security/security-overview",
+                "security/threat-model",
                 "security/audit-verification",
                 "security/whitepaper",
                 "security/trust-model-comparison",
