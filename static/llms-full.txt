@@ -27077,6 +27077,16 @@ sidebar_label: "2026"
 
 ### 2026-12 (latest)
 
+### 2026-12-10 {#2026-12-10}
+
+**MCP sign-in works for hosted web clients.** A web-based MCP client can now connect to `https://mcp.1claw.co/mcp` from its own public `https://` callback. The consent page marks it **Unverified app** and names the exact site that will receive access. IP addresses, local names, and web clients that use the name of a well-known assistant are refused. See [Connect with OAuth](/docs/vaults/mcp/oauth).
+
+**Signing in to MCP no longer needs credits.** The sign-in and consent steps used to count as API requests, so an organization over its monthly allowance saw "No credit balance" before it could connect. Only the tool calls a connected client makes are counted now.
+
+**Passkeys from any authenticator.** Adding a passkey no longer requires one built into the computer, which made registration fail with "The request is not allowed" on machines without one, such as most Linux desktops. You can now use a security key or your phone. Accounts that sign in with Google or GitHub are told they can add either an authenticator app or a passkey before confirming a sensitive action; both count the same. `authenticator_selection.authenticator_attachment` is no longer sent by `POST /v1/auth/passkeys/register/begin` (optional in `@1claw/sdk` 0.63.21; OpenAPI spec 0.61.90).
+
+**Dashboard: readable warnings in light mode, and the right browser icon.** Amber notices (such as "add a second factor") were pale yellow on white in light mode; they now have enough contrast. Firefox showed a stray default icon in the tab instead of the 1Claw icon.
+
 ### 2026-12-04 {#2026-12-04}
 
 **Browser Bridge: your customers approve their own sign-ins.** A Platform API app can ask a customer to approve a site with `POST /v1/platform/connections/{id}/browser/setup-requests`. The customer opens a 1claw.co link, types the password and approves with a passkey created at their first approval and required after it; the platform never sees the password and cannot approve for them after that. Passkey resets wait 72 hours and can be cancelled. See [Browser Bridge sign-in, approved by your customer](/docs/platform-api/overview#browser-bridge-sign-in-approved-by-your-customer).
@@ -39370,6 +39380,10 @@ You need an active agent with access to at least one vault. If you don't have on
 3. Give the agent a policy on the vault for the secret paths it should reach.
 
 The consent page only lists vaults the agent you pick can already reach.
+
+You also need a way to confirm it's you. Once your account has a passkey or an authenticator app, the consent page asks for one of them, and either is accepted. A password is accepted only on an account that has neither. If you sign in with Google or GitHub and have no password, add an authenticator app or a passkey under **Settings → Security** first. A passkey can live on a security key or your phone as well as on the computer itself, so a machine without built-in passkey support (for example most Linux desktops) can still register one.
+
+Signing in and the consent page don't use your plan's API requests or credits. Only the tool calls the client makes afterwards do.
 
 ## Supported clients
 

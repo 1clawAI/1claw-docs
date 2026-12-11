@@ -32,6 +32,10 @@ You need an active agent with access to at least one vault. If you don't have on
 
 The consent page only lists vaults the agent you pick can already reach.
 
+You also need a way to confirm it's you. Once your account has a passkey or an authenticator app, the consent page asks for one of them, and either is accepted. A password is accepted only on an account that has neither. If you sign in with Google or GitHub and have no password, add an authenticator app or a passkey under **Settings → Security** first. A passkey can live on a security key or your phone as well as on the computer itself, so a machine without built-in passkey support (for example most Linux desktops) can still register one.
+
+Signing in and the consent page don't use your plan's API requests or credits. Only the tool calls the client makes afterwards do.
+
 ## Supported clients
 
 Any client that implements the [MCP authorization spec](https://modelcontextprotocol.io/specification/latest/basic/authorization) with dynamic client registration works. That includes claude.ai, Claude Desktop, Claude Code, ChatGPT, Cursor and VS Code.
