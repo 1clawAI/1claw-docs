@@ -20,6 +20,8 @@ sidebar_label: "2026"
 
 **Browser Bridge 0.5.7: an unconfirmed password change says why.** The `unconfirmed` result of `rotate_credential` now carries `reason`: `code_needed`, `code_not_accepted` or `no_signal`. The bridge's info file (`/tmp/1claw-bridge.json` on a hosted runtime) includes `version`, so your code can tell which bridge it is talking to. The package now ships a `CHANGELOG.md`. Restart a hosted runtime to pick up the new bridge.
 
+**Transaction simulation: a refused transaction is a 400, not a 500.** `POST /v1/agents/{agent_id}/transactions/simulate` and `simulate-bundle` now return 400 with the simulator's reason when the transaction itself is refused, for example a sender with no funds for gas. A simulator outage is still a 500.
+
 **CLI 0.63.7: a protected env file with a shortened authentication tag is refused.** `1claw` now requires the full 16-byte AES-GCM tag when it opens a protected env file, the local vault or the local cache. Files written by earlier versions open as before. Update with `npm i -g @1claw/cli@latest`.
 
 **Runtimes: the sidecar is built with Go 1.26.** The runtime base image now compiles the Shroud sidecar with Go 1.26.12 and current `golang.org/x/crypto`, which clears the open advisories against the Go 1.24 standard library. A runtime picks this up the next time it starts.
