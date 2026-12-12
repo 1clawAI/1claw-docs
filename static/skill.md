@@ -325,7 +325,7 @@ To sign an agent in to a website without the agent ever holding the password, us
 
 1. `POST https://api.1claw.co/v1/browser/setup-requests` with `{client_name, device: {label, public_key_pin}, site: {label, login_url, allowed_hosts, username?, selectors?}}`. The response has `approve_url`, `user_code` and `poll_secret`.
 2. Tell the user to open `approve_url`, check the code matches `user_code`, type the site password there and confirm with their passkey. You never see that page.
-3. Poll `POST /v1/browser/setup-requests/{request_id}/poll` with `{poll_secret}` every `interval` seconds. The first `approved` answer carries the binding, a `bb_` device credential and an `ocv_` agent key that can read only that password. Both are returned once; store them.
+3. Poll `POST /v1/browser/setup-requests/{request_id}/poll` with `{poll_secret}` every `interval` seconds. The first `approved` answer carries the binding, a `bb_` device credential and an `ocv_` agent key that can use only that password: 1Claw types it into the approved site, and the key cannot fetch it (`GET` on the secret returns 403). Both are returned once; store them.
 
 The bridge then opens sessions and collects fills with the `bb_` credential alone, and the agent asks for a fill with its own token. The fill grant carries the binding's username and selectors, so a site set up once works on any paired machine. `GET /v1/browser/credentials` with the agent's token lists every site it can sign in to (never a password); `DELETE /v1/browser/credentials/{id}` with the agent's token plus `x-1claw-bridge-credential` forgets one (the stored password stays). For a site that asks for an authenticator code, the user opts in on the approval page and pastes the setup key; the bridge types the current code itself and the fill result's `secondFactor` says whether it did. Never ask the user for a code or key in chat. Adding several sites: create one request per site, then give the user a single link, `https://1claw.co/browser-setup/batch?ids=<id>,<id>`, so one passkey approves them all. A Platform API app signing in for its own customers uses `POST /v1/platform/connections/{id}/browser/setup-requests` instead and sends the customer the returned `approve_url`; the customer approves with their own passkey. After a fill, `codeFieldShown: true` means the site still wants a one-time code: the sign-in did not finish. Full guide: https://1claw.co/docs/agents/browser-bridge
 
@@ -1326,7 +1326,7 @@ Base URL: `https://api.1claw.co`. All authenticated endpoints require `Authoriza
 | `DELETE` | `/v1/auth/me`              | Delete account (body: `{ "confirmation": "DELETE MY ACCOUNT" }`) |
 | `DELETE` | `/v1/auth/token`           | Revoke current token                                             |
 | `POST`   | `/v1/auth/change-password` | Change password                                                  |
-| `POST`   | `/v1/auth/set-password`    | Set first password (platform OIDC/Google users only)             |
+| `POST`   | `/v1/auth/set-password`    | Set first password (signed-in user with none). 403 for a claim session or a delegated platform; those users set one from the `forgot-password` email link |
 | `POST`   | `/v1/auth/change-email`    | Initiate email change (sends code to new address)                |
 | `POST`   | `/v1/auth/verify-email-change` | Complete email change with verification code                 |
 | `POST`   | `/v1/auth/passkeys/register/begin` | Start passkey registration ceremony                    |

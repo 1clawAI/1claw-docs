@@ -27249,7 +27249,9 @@ sidebar_label: "2026"
 
 **Browser Bridge 0.5.6: a refused authenticator code is never a successful change.** After typing a code during a password change, the bridge reads no success signal while the code prompt is still showing. A wrong or expired code now ends as unconfirmed, and the saved password is left as it was.
 
-**1Claw Scan: connecting a GitHub organization needs an owner.** Only an owner of the organization (or the personal account itself) can connect its installation. Pull requests from forks and outside contributors are scanned without Claude's review.
+**Brand kit for people and AI assistants.** [1claw.co/brand-kit](https://1claw.co/brand-kit) now has a "Which logo to use" table and a direct download link for every file (SVG and each PNG size). The same guide is published as [JSON](https://1claw.co/brand-kit.json) and [Markdown](https://1claw.co/brand-kit.md), so an assistant can pick the right logo without rendering the page. The archive download contains the current files and the guide.
+
+**Docs and academy: stricter script policy.** The docs name each inline script by hash and no longer allow inline scripts in general; the academy uses a per-request nonce.
 
 ### 2026-12-10 {#2026-12-10}
 
