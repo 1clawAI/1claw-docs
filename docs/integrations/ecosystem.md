@@ -159,6 +159,19 @@ Stablecoin-native EVM L2 where USDC is the native gas token. Sign and broadcast 
 
 ---
 
+### vet402
+
+A seller check before `1claw pay` signs. vet402 pays x402 sellers with its own wallet, re-reads each payment on chain, and records whether the content came back. The check is a free GET with no API key. It returns ALLOW, WARN, BLOCK or null with reason codes, and lists the `payTo` it paid and saw deliver, which can be empty.
+
+| | |
+|---|---|
+| **Website** | [vet402.com](https://vet402.com/) |
+| **Guide** | [Checking the seller before paying](/docs/guides/pay#checking-the-seller-before-paying) |
+| **API** | `GET https://vet402.com/api/v1/check?url=<x402 URL>` |
+| **What it shows** | Refusing a BLOCK seller before signing, building `pay_payto_allowlist` from delivered sellers |
+
+---
+
 ## Developer Tools & Platforms
 
 ### OpenClaw (OpenAI)
