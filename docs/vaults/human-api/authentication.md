@@ -328,6 +328,8 @@ Platform-provisioned users who signed up via OIDC or Google (and have no passwor
 
 `POST /v1/auth/set-password` with `{ "password": "...", "password_confirm": "..." }` (at least 12 characters, with the same strength rules as signup). Returns 400 if user already has a password set. After setting, email/password login is enabled alongside existing auth methods.
 
+A session opened from an app's claim link cannot call this route (403), and neither can a platform acting through delegation: an app can hold those, so they do not get to choose your password. To set a first password on an account an app created for you, use **Forgot password?** on the login page or `POST /v1/auth/forgot-password`. The emailed link sets the password and confirms your email address.
+
 ---
 
 ## Change email

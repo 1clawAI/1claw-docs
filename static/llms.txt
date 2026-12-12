@@ -183,7 +183,7 @@ Long-form detail lives in linked files so this index stays short:
 <!-- AUTO-GENERATED-DOC-INDEX:START -->
 ## Documentation index
 
-Complete index of 188 doc pages on 1claw.co/docs. Full content: https://1claw.co/docs/llms-full.txt
+Complete index of 191 doc pages on 1claw.co/docs. Full content: https://1claw.co/docs/llms-full.txt
 
 ### Introduction (1)
 
@@ -205,7 +205,7 @@ Complete index of 188 doc pages on 1claw.co/docs. Full content: https://1claw.co
 - [Trust model](https://1claw.co/docs/concepts/trust-model)
 - [What is 1Claw?](https://1claw.co/docs/concepts/what-is-1claw)
 
-### Guides (27)
+### Guides (28)
 
 - [Agent Environment Tagging](https://1claw.co/docs/guides/agent-environment-tagging)
 - [Audit and compliance](https://1claw.co/docs/guides/audit-and-compliance)
@@ -232,6 +232,7 @@ Complete index of 188 doc pages on 1claw.co/docs. Full content: https://1claw.co
 - [Policy Engine v2](https://1claw.co/docs/guides/policy-engine-v2)
 - [Principal-Type Audit](https://1claw.co/docs/guides/principal-type-audit)
 - [Setup by client](https://1claw.co/docs/guides/setup-by-client)
+- [Send audit events to a SIEM](https://1claw.co/docs/guides/siem-export)
 - [Troubleshooting](https://1claw.co/docs/guides/troubleshooting)
 - [x402 Micropayments](https://1claw.co/docs/guides/x402)
 
@@ -243,7 +244,7 @@ Complete index of 188 doc pages on 1claw.co/docs. Full content: https://1claw.co
 - [SDKs overview](https://1claw.co/docs/sdks/overview)
 - [Python SDK](https://1claw.co/docs/sdks/python)
 
-### Security (14)
+### Security (15)
 
 - [Agent keys](https://1claw.co/docs/security/agent-keys)
 - [Audit Hash Chain Verification](https://1claw.co/docs/security/audit-verification)
@@ -254,6 +255,7 @@ Complete index of 188 doc pages on 1claw.co/docs. Full content: https://1claw.co
 - [Key hierarchy](https://1claw.co/docs/security/key-hierarchy)
 - [Policy Schema Versioning](https://1claw.co/docs/security/policy-versioning)
 - [1Claw Security Overview](https://1claw.co/docs/security/security-overview)
+- [Threat model](https://1claw.co/docs/security/threat-model)
 - [Trust Model Comparison: 1Claw vs Signing-Only Infrastructure](https://1claw.co/docs/security/trust-model-comparison)
 - [Two-factor authentication](https://1claw.co/docs/security/two-factor-auth)
 - [1Claw Security Architecture Whitepaper](https://1claw.co/docs/security/whitepaper)
@@ -317,7 +319,7 @@ Complete index of 188 doc pages on 1claw.co/docs. Full content: https://1claw.co
 - [Wallet Access Policies](https://1claw.co/docs/treasury/wallet-access-policies)
 - [@1claw/wallet-react](https://1claw.co/docs/treasury/wallet-react)
 
-### Other (83)
+### Other (84)
 
 - [Audit log (agents)](https://1claw.co/docs/agents/api/audit-log)
 - [Agent authentication](https://1claw.co/docs/agents/api/authentication)
@@ -333,6 +335,7 @@ Complete index of 188 doc pages on 1claw.co/docs. Full content: https://1claw.co
 - [Agent-to-Agent Delegation](https://1claw.co/docs/agents/delegation)
 - [Directory job board](https://1claw.co/docs/agents/directory-jobs)
 - [Agent Discovery](https://1claw.co/docs/agents/discovery)
+- [When access changes mid-task](https://1claw.co/docs/agents/dynamic-control)
 - [Managing Agent Fleets](https://1claw.co/docs/agents/fleet-management)
 - [Guardrail governance](https://1claw.co/docs/agents/guardrail-governance)
 - [Crypto Transaction Proxy (moved)](https://1claw.co/docs/agents/intents/crypto-proxy-legacy)

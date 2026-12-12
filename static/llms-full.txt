@@ -746,8 +746,9 @@ Or from the CLI, which opens the page and polls for you:
 The response carries an `approve_url`, a `user_code` and a `poll_secret`. Show
 the code and open the link. On that page you check the code matches, type the
 site's password, and confirm once with your passkey. That single confirmation
-covers storing the password, creating the binding, pairing the device and giving
-an agent read access to that one password. The password goes from the page
+covers storing the password, creating the binding, pairing the device and letting
+an agent use that one password. Use is not read: 1Claw types the password into
+the approved site for the agent, and the agent cannot fetch it. The password goes from the page
 straight into your vault (`browser-logins` unless you pick another), so the app
 and the AI never see it.
 
@@ -810,7 +811,7 @@ polling as usual.
 On the approval page, tick **This site asks for an authenticator code** and
 paste the site's setup key (the base32 key shown under "can't scan the code?",
 or an `otpauth://` link). It is stored next to the password at
-`<secret_path>-totp`, and the agent is given read access to both.
+`<secret_path>-totp`, and the agent may use both (it cannot read either).
 
 At fill time the vault computes the current 6-digit code and sends only the
 digits, with the password (`x-1claw-totp`); the key never leaves the vault.
@@ -1084,7 +1085,7 @@ The `browser` runtime template runs Chromium and Browser Bridge in a 1Claw runti
 }
 ```
 
-The user sees a plain list of what they are approving. On approval the agent gets read access to each password (and write where rotation is on), and `GET …/access-requests/{requestId}` returns what was created. SDK: `client.platform.createBrowserAccessRequest()` and `getBrowserAccessRequest()`.
+The user sees everything they are approving: the agent that gets the access, every host each password may be typed on, the sign-in page, the path of each password and authenticator key, and the change-password page where rotation is asked for. On approval the agent may use each password (and 1Claw may replace it where rotation is on). Use is not read: 1Claw types the password for the agent, and the agent cannot fetch it. If the agent can already read a password through another policy, the page says so. A secret stored as a key (private key, SSH key) is refused. Then `GET …/access-requests/{requestId}` returns what was created. SDK: `client.platform.createBrowserAccessRequest()` and `getBrowserAccessRequest()`.
 
 Both are on loopback inside the container only. The bridge and Chromium run as their own user, so your code cannot read the bridge's credential or memory; it drives the browser and gets back statuses, never passwords. Each start gets a fresh bridge credential; deleting the runtime revokes it.
 
@@ -2192,6 +2193,66 @@ The public directory is also browsable at `/directory` in the dashboard.
 - [Cloud Runtimes](/docs/runtimes/overview) — deploy an agent with a public hosting URL
 - [Runtime Hosting](/docs/runtimes/hosting) — expose your agent's A2A/MCP endpoints
 - [Platform API](/docs/platform-api/overview) — list your platform app in the marketplace
+
+
+---
+
+## When access changes mid-task
+
+---
+title: When access changes mid-task
+description: How an agent should behave when its token expires, its access is revoked, an action needs approval or a policy denies a request partway through a task.
+sidebar_position: 3
+---
+
+# When access changes mid-task
+
+A human can change what an agent may do at any moment: narrow a policy, lower a spending cap, require approval, or switch the agent off. This page tells agents, and the people building them, what to do when that happens partway through a task.
+
+The short version: **a denial is an answer, not an obstacle.** Stop that step, say what happened, and carry on only with work that does not need the thing you were refused.
+
+## What you will see, and what to do
+
+| You get | It means | Do this |
+|---------|----------|---------|
+| `401` on a call that worked a moment ago | Your token expired, or it was revoked because your policy changed | Exchange your API key for a new token **once** at `POST /v1/auth/agent-token`, then retry the call **once**. Your scopes may be different now. |
+| `401` from the token exchange itself, for example "Agent is deactivated" | A human switched you off, or your key was rotated | Stop. Do not retry. Report it and end the task. |
+| `403 Forbidden` | Policy does not allow this action | Do not retry and do not look for another route. Report what was refused, with the `detail` text. |
+| `403` on a transaction, naming a chain, recipient, value or daily limit | A guardrail refused it | Do not split the amount, change the recipient or try another chain to get under the limit. Report it. |
+| `403` with `type: "resource_limit_exceeded"` | A plan quota was reached | Report it. A human has to raise the limit or remove something. |
+| `202` with an `approval_id` or `transaction_id` | The action is waiting for a human | **Do not resubmit.** Poll `GET /v1/approvals/{approval_id}` or `GET /v1/transactions/{transaction_id}`. Tell the user it is waiting. |
+| `410 Gone` | The secret expired, was deleted or reached its access count | Do not retry. Ask for a new one. |
+| `402 Payment Required` | Over quota | Pay through x402 only if you have been set up to. Otherwise report it. |
+| `409 Conflict` on a transaction | The idempotency key was already used | The earlier request is the one that counts. Look up that transaction; do not send it again under a new key unless you have confirmed the first did not go through. |
+| `422` on a transaction | Simulation failed. Nothing was signed or sent. | Fix the cause or report it. |
+| `429` | Rate limited | Wait, then retry with backoff. |
+
+Status codes and bodies are described in [Error codes](/docs/reference/error-codes).
+
+## Rules that hold in every case
+
+1. **Never work around a limit.** Do not retry a refused action through a different path, a different credential, a different agent or a smaller amount. A limit that can be sidestepped by trying harder is not a limit, and the attempt is recorded.
+2. **Re-read what you are allowed to do after getting a new token.** A revoked token usually means your policy changed. Do not assume the next step of your plan is still permitted.
+3. **One refresh, one retry.** If the retry also fails, stop that step. A loop against a `401` or `403` looks like an attack in the audit log.
+4. **Waiting for approval is not failure.** The request that will run is the one the human saw, so there is nothing to resend. Keep doing other work, or stop and say you are waiting. If the approval is denied, treat it as final.
+5. **Say what happened in plain words.** Tell the user which action was refused, the reason the API gave, and what you finished before it. Do not describe a refusal as an error on your side.
+6. **Drop what you were holding.** If you read a secret earlier in the task and access is then revoked, stop using the value and do not write it anywhere.
+
+## Make the task safe to stop
+
+Access can be withdrawn between any two steps, so build the work to survive that.
+
+- **Checkpoint before each privileged step.** Record what is done and what is next, so that a human or another agent can pick the task up.
+- **Use an idempotency key on every transaction.** If you are cut off mid-request and resume later, a repeat with the same key is refused with `409` and nothing is sent twice.
+- **Put reversible steps first.** Gather, validate and simulate before anything that moves money or changes someone else's system.
+- **Ask for the narrowest thing.** Prefer having 1Claw make a call or sign a transaction to reading a credential. There is then nothing in your memory to clean up when access changes.
+
+## For people building agents
+
+- Put the table above in the agent's instructions. Models follow it more reliably than they infer it.
+- Alert on repeated `policy.denied` events from one agent. See [Send audit events to a SIEM](/docs/guides/siem-export).
+- Changing an agent's policy revokes its active tokens, and deactivating it stops new ones, so both are safe to use on a running agent. See [Zero trust](/docs/security/zero-trust).
+- How these controls fit the wider picture: [Threat model](/docs/security/threat-model).
 
 
 ---
@@ -15331,6 +15392,107 @@ Any client that supports MCP over HTTP or stdio can connect:
 
 ---
 
+## Send audit events to a SIEM
+
+---
+title: Send audit events to a SIEM
+description: Pull 1Claw audit events into Splunk, Datadog, Elastic or any SIEM with the audit API, and the detections worth building first.
+sidebar_position: 6
+---
+
+# Send audit events to a SIEM
+
+1Claw records who did what in an append-only audit log. This guide shows how to get those events into your SIEM and which alerts to build first.
+
+**How it works today:** audit events are **pulled**. There is no push stream of audit events yet. [Webhooks](/docs/platform-api/webhooks) exist, but they carry product events such as automation runs, transfers and deposits, not the audit log. Plan for a small scheduled job.
+
+## What you need
+
+- A human credential. The org audit trail is not available to agent tokens.
+- A personal API key (`1ck_`) created for this job, exchanged for a token at `POST /v1/auth/api-key-token`. See [Authentication](/docs/vaults/human-api/authentication).
+- If you use a delegated platform credential, it needs the `audit:read` scope.
+
+## Two ways to pull
+
+| Endpoint | Use it for | Limits |
+|----------|------------|--------|
+| `GET /v1/audit/events` | Frequent polling, filtered queries | `limit` defaults to 50, maximum 1000. Filters: `action`, `actor_id`, `resource_id`, `from`, `to`. |
+| `GET /v1/audit/export` | Backfill and scheduled bulk export | Up to 100,000 events per request. `format=json` (default) or `format=csv`. `from` defaults to 90 days ago; pass an earlier `from` to go further back. |
+
+The CSV export has these columns and no `metadata`: `id, timestamp, actor_type, actor_id, action, resource_type, resource_id, request_id`. Use JSON if you want the detail of each event.
+
+## A polling job
+
+Run this every minute or so. It asks for everything since the newest event it saw, and remembers where it got to. The export returns events newest first, so the first line is the new cursor.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+API=https://api.1claw.co
+STATE=/var/lib/1claw-siem/cursor
+# First run: start five minutes back (GNU date).
+SINCE=$(cat "$STATE" 2>/dev/null || date -u -d '5 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+
+TOKEN=$(curl -s -X POST "$API/v1/auth/api-key-token" \
+  -H "Content-Type: application/json" \
+  -d "{\"api_key\":\"$ONECLAW_SIEM_KEY\"}" | jq -r .access_token)
+
+curl -s "$API/v1/audit/export?format=json&from=$SINCE" \
+  -H "Authorization: Bearer $TOKEN" \
+  | jq -c '.events[]' \
+  | tee >(head -n 1 | jq -r .timestamp > "$STATE.next") \
+  | your-siem-forwarder
+
+[ -s "$STATE.next" ] && mv "$STATE.next" "$STATE"
+```
+
+Three things to get right:
+
+1. **De-duplicate on `id`.** `from` is inclusive, and each window starts at the newest timestamp you saw, so that events sharing a timestamp are never skipped. Your SIEM will see the boundary event twice; drop it by `id`.
+2. **Keep the key in a secret store**, not in the script. `ONECLAW_SIEM_KEY` above is read from the environment.
+3. **Backfill once** before you turn the job on, using `from` and `to` windows small enough to stay under 100,000 events each. A window over that size returns the newest 100,000 and leaves out the oldest.
+
+## Fields
+
+| Field | Meaning | Common SIEM mapping |
+|-------|---------|---------------------|
+| `id` | Unique event id | Event id, de-duplication key |
+| `timestamp` | When it happened (UTC) | Event time |
+| `actor_type` | `user`, `agent` and other principal types | User or service category |
+| `actor_id` | The user or agent | User id |
+| `action` | What was done, for example `secret.read` | Event action |
+| `resource_type`, `resource_id` | What it was done to | Target |
+| `metadata` | Detail such as vault and path. Never a secret value. | Additional fields |
+| `request_id` | Correlates with your own request logs when present | Trace id |
+| `prev_event_id`, `integrity_hash` | The hash chain | Keep them; they let you prove the export was not edited |
+
+Sensitive keys inside `metadata` are returned as `"[REDACTED]"`. Email addresses are stored as one-way digests.
+
+## Detections to build first
+
+| Alert | Events | Why |
+|-------|--------|-----|
+| An agent is being steered | Several `policy.denied` from one agent in a short window | A prompt-injected agent tends to probe for what it can reach. |
+| A transfer was refused | `transaction.guardrail_rejected` | Something tried to pay outside the limits you set. |
+| Access was cut | `agent.tokens_revoked`, `agent.delete` | Confirms a response action landed, or reveals one you did not expect. |
+| The limits changed | `policy.create`, `policy.update`, `policy.delete`, `agent.update` | A change to who may do what should always have a known author. |
+| An unusual sign-in | `auth.login` from a new place or at an odd hour | Human accounts set the limits, so they are the higher-value target. |
+| Secrets read in bulk | A spike of `secret.read` by one actor | Exfiltration looks like volume. |
+
+The full list of actions is in [Audit and compliance](/docs/guides/audit-and-compliance#typical-events).
+
+## Prove the export is complete
+
+`GET /v1/audit/verify` checks the hash chain on the server. To check your own copy, see [Audit verification](/docs/security/audit-verification). Because events are never deleted, a gap in your SIEM is always a gap in collection, and re-running the export for that window fills it.
+
+## If you use the TypeScript SDK
+
+The SDK has an `AuditSink` plugin that mirrors the events your own SDK session produces to a target you choose. It is useful for an application's own trail. It does not replace the job above, because it only sees what that one client did. See the [SDK overview](/docs/sdks/overview).
+
+
+---
+
 ## Troubleshooting
 
 ---
@@ -27077,6 +27239,18 @@ sidebar_label: "2026"
 
 ### 2026-12 (latest)
 
+### 2026-12-12 {#2026-12-12}
+
+**Browser Bridge approvals grant use, not read.** Approving sign-in access for an app used to give its agent read access to each password. It now gives `use`: 1Claw types the password into the approved site, and the agent cannot fetch it. The approval page lists everything the approval covers: the agent, every host a password may be typed on, the sign-in and change-password pages, and each secret path. It only says the app cannot read a password when that is true. Keys (private keys, SSH keys) are refused as sign-in secrets. An approval that fails part of the way is recorded and emailed to you.
+
+**First passwords are set from an emailed link.** An account an app created for you no longer sets its first password inside the claim session. Use **Forgot password?**; the link sets the password and confirms your email. `POST /v1/auth/set-password` returns 403 for claim sessions and delegated platforms.
+
+**Hosted reveal respects your passkey setting.** If you require your 1Claw passkey for every vault read, an app's reveal link now tells you to open the secret in 1Claw instead of showing it.
+
+**Browser Bridge 0.5.6: a refused authenticator code is never a successful change.** After typing a code during a password change, the bridge reads no success signal while the code prompt is still showing. A wrong or expired code now ends as unconfirmed, and the saved password is left as it was.
+
+**1Claw Scan: connecting a GitHub organization needs an owner.** Only an owner of the organization (or the personal account itself) can connect its installation. Pull requests from forks and outside contributors are scanned without Claude's review.
+
 ### 2026-12-10 {#2026-12-10}
 
 **MCP sign-in works for hosted web clients.** A web-based MCP client can now connect to `https://mcp.1claw.co/mcp` from its own public `https://` callback. The consent page marks it **Unverified app** and names the exact site that will receive access. IP addresses, local names, and web clients that use the name of a well-known assistant are refused. See [Connect with OAuth](/docs/vaults/mcp/oauth).
@@ -33227,6 +33401,106 @@ This is **envelope encryption with Shamir-split KEKs/DEKs**. It is not Turnkey-s
 
 ---
 
+## Threat model
+
+---
+title: Threat model
+description: Who 1Claw assumes is attacking, what each attacker can reach, which control stops them, and what 1Claw does not defend against.
+sidebar_position: 2
+---
+
+# Threat model
+
+This page states who 1Claw assumes is attacking, what each attacker can reach, and what is left over after the controls have done their work. It is written for security reviewers. For how each control is built, follow the links.
+
+## What is being protected
+
+| Asset | Where it lives |
+|-------|----------------|
+| Secrets (API keys, passwords, tokens) | Encrypted in the vault. Each secret has its own data key, wrapped by a key held in an HSM. |
+| Signing keys | Wrapped by an HSM-held key and unwrapped only at the moment of signing, or split so that no single party holds a whole key. See [Key custody](/docs/security/custody). |
+| The policy that says what each agent may do | Stored by 1Claw and changed only by a human or a credential a human has delegated. |
+| The audit record | An append-only, hash-chained log. See [Audit and compliance](/docs/guides/audit-and-compliance). |
+
+## Starting assumptions
+
+1. **The agent is not trusted.** An agent can be prompt-injected, can run on a compromised machine, and can be wrong. Every control below is enforced on the server, never in the agent's own code or prompt.
+2. **The network is not trusted.** All traffic uses TLS.
+3. **A database copy is not enough to read anything.** The database holds ciphertext and wrapped keys.
+4. **Humans set limits. Agents work inside them.** An agent has no access until a human grants it.
+
+## Attackers and what stops them
+
+### A prompt-injected or compromised agent
+
+This is the main case 1Claw is built for.
+
+| The attacker tries to | What stops it |
+|-----------------------|---------------|
+| Read a secret the agent was not granted | Access is deny-by-default. A request outside the agent's policy returns `403`. |
+| Copy a signing key out | With the Intents API enabled, an agent cannot read `private_key` or `ssh_key` secrets even with a read policy. It can only ask 1Claw to sign. |
+| Send funds somewhere new, or send too much | Guardrails are checked on the server before signing: allowed chains, a recipient allowlist, a per-transaction cap and a daily cap. See [Guardrails](/docs/agents/intents/guardrails). |
+| Push through a large or unusual action | Approval thresholds return `202` and the action waits for a human. The request that executes is the one the human saw. |
+| Leak a secret through the model | [Shroud](/docs/agents/shroud/threat-detection) redacts secrets from prompts and inspects responses for exfiltration and injected instructions. |
+| Keep working after being cut off | Changing an agent's policy revokes its active tokens. Deactivating the agent stops new tokens. |
+
+**What is left over:** an agent can do anything its policy allows. If a policy lets an agent read a secret, a compromised agent can read it and send it elsewhere. Where possible, give agents the ability to have a call made or a transaction signed, not the ability to read the credential.
+
+### Someone who steals an agent's API key
+
+They can act as that agent, inside that agent's limits, until the key is rotated or the agent is deactivated. Both take effect on the next request. Every action they take is recorded against the agent's identity.
+
+**What is left over:** the window between theft and detection. Keep agent policies narrow, set an expiry on keys, and alert on denials (see [Send audit events to a SIEM](/docs/guides/siem-export)).
+
+### Someone who takes over a human account
+
+A human who owns a vault can read what is in it and can change policy.
+
+| Control | What it does |
+|---------|--------------|
+| Passkeys and two-factor sign-in | See [Human factor authentication](/docs/security/human-factor-auth). |
+| Step-up before sensitive actions | Sensitive actions ask for a fresh second factor, not only a signed-in session. |
+| Multi-party approval | Sensitive administrative changes can be set to need more than one person. |
+
+**What is left over:** an owner account with every factor compromised is the owner. Multi-party approval is the control that removes a single account as a single point of failure, and it is opt-in.
+
+### Someone with a copy of the database
+
+They hold ciphertext, wrapped data keys, policy records and the audit log. The keys that unwrap data keys stay inside the HSM and are never exported. The audit chain is keyed, so it cannot be recomputed from the rows alone.
+
+### A 1Claw operator or a compromise of 1Claw's own service
+
+This is the boundary to read most carefully.
+
+- The API is the component that asks the HSM to unwrap keys. A full compromise of the running service is a compromise of what that service can decrypt while the attacker holds it.
+- Shroud and transaction signing run inside a trusted execution environment with a published attestation. What the attestation covers, and how to check it, is in [What is verifiable today](/docs/security/security-overview).
+- Existing audit events are protected from alteration and deletion in the database itself, not only by the application. The current limits of that protection are documented in [Audit insert hardening](/docs/guides/audit-and-compliance#audit-insert-hardening).
+- For keys you do not want 1Claw to be able to use alone, use customer-managed encryption keys or a self-custody wallet, where 1Claw holds one share of three and any signature needs two. See [Key custody](/docs/security/custody).
+
+### A tampered build or image
+
+Workloads in the trusted execution environment are attested, and the attestation is public. See [What is verifiable today](/docs/security/security-overview) for what it lets you check.
+
+## What 1Claw does not defend against
+
+- **Actions inside policy.** If the limits allow it, 1Claw will do it. The limits are yours to set.
+- **A secret after an agent has legitimately read it.** Once a value is returned to an agent, it is in that agent's memory.
+- **Your own endpoints.** The machine the agent runs on, your source control and your CI are outside 1Claw.
+- **The correctness of the model.** Shroud detects known patterns of injection and exfiltration. It reduces the risk and does not remove it.
+- **The upstream service.** 1Claw makes the call you allowed. What the other service does with it is not in scope.
+
+## Checking these claims yourself
+
+- Verify the audit chain: [Audit verification](/docs/security/audit-verification).
+- Read the attestation: [Security overview](/docs/security/security-overview).
+- Watch denials and revocations as they happen: [Send audit events to a SIEM](/docs/guides/siem-export).
+- See how an agent is expected to react when a limit changes under it: [When access changes mid-task](/docs/agents/dynamic-control).
+
+Questions from a security review can go to [ops@1claw.co](mailto:ops@1claw.co).
+
+
+---
+
 ## Trust Model Comparison: 1Claw vs Signing-Only Infrastructure
 
 ---
@@ -38391,6 +38665,8 @@ When the setting is off, secret reads behave as before (policy + JWT only).
 Platform-provisioned users who signed up via OIDC or Google (and have no password) can set their first password:
 
 `POST /v1/auth/set-password` with `{ "password": "...", "password_confirm": "..." }` (at least 12 characters, with the same strength rules as signup). Returns 400 if user already has a password set. After setting, email/password login is enabled alongside existing auth methods.
+
+A session opened from an app's claim link cannot call this route (403), and neither can a platform acting through delegation: an app can hold those, so they do not get to choose your password. To set a first password on an account an app created for you, use **Forgot password?** on the login page or `POST /v1/auth/forgot-password`. The emailed link sets the password and confirms your email address.
 
 ---
 

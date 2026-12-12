@@ -105,8 +105,9 @@ Or from the CLI, which opens the page and polls for you:
 The response carries an `approve_url`, a `user_code` and a `poll_secret`. Show
 the code and open the link. On that page you check the code matches, type the
 site's password, and confirm once with your passkey. That single confirmation
-covers storing the password, creating the binding, pairing the device and giving
-an agent read access to that one password. The password goes from the page
+covers storing the password, creating the binding, pairing the device and letting
+an agent use that one password. Use is not read: 1Claw types the password into
+the approved site for the agent, and the agent cannot fetch it. The password goes from the page
 straight into your vault (`browser-logins` unless you pick another), so the app
 and the AI never see it.
 
@@ -169,7 +170,7 @@ polling as usual.
 On the approval page, tick **This site asks for an authenticator code** and
 paste the site's setup key (the base32 key shown under "can't scan the code?",
 or an `otpauth://` link). It is stored next to the password at
-`<secret_path>-totp`, and the agent is given read access to both.
+`<secret_path>-totp`, and the agent may use both (it cannot read either).
 
 At fill time the vault computes the current 6-digit code and sends only the
 digits, with the password (`x-1claw-totp`); the key never leaves the vault.
@@ -443,7 +444,7 @@ The `browser` runtime template runs Chromium and Browser Bridge in a 1Claw runti
 }
 ```
 
-The user sees a plain list of what they are approving. On approval the agent gets read access to each password (and write where rotation is on), and `GET …/access-requests/{requestId}` returns what was created. SDK: `client.platform.createBrowserAccessRequest()` and `getBrowserAccessRequest()`.
+The user sees everything they are approving: the agent that gets the access, every host each password may be typed on, the sign-in page, the path of each password and authenticator key, and the change-password page where rotation is asked for. On approval the agent may use each password (and 1Claw may replace it where rotation is on). Use is not read: 1Claw types the password for the agent, and the agent cannot fetch it. If the agent can already read a password through another policy, the page says so. A secret stored as a key (private key, SSH key) is refused. Then `GET …/access-requests/{requestId}` returns what was created. SDK: `client.platform.createBrowserAccessRequest()` and `getBrowserAccessRequest()`.
 
 Both are on loopback inside the container only. The bridge and Chromium run as their own user, so your code cannot read the bridge's credential or memory; it drives the browser and gets back statuses, never passwords. Each start gets a fresh bridge credential; deleting the runtime revokes it.
 

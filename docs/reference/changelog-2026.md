@@ -8,6 +8,18 @@ sidebar_label: "2026"
 
 ### 2026-12 (latest)
 
+### 2026-12-12 {#2026-12-12}
+
+**Browser Bridge approvals grant use, not read.** Approving sign-in access for an app used to give its agent read access to each password. It now gives `use`: 1Claw types the password into the approved site, and the agent cannot fetch it. The approval page lists everything the approval covers: the agent, every host a password may be typed on, the sign-in and change-password pages, and each secret path. It only says the app cannot read a password when that is true. Keys (private keys, SSH keys) are refused as sign-in secrets. An approval that fails part of the way is recorded and emailed to you.
+
+**First passwords are set from an emailed link.** An account an app created for you no longer sets its first password inside the claim session. Use **Forgot password?**; the link sets the password and confirms your email. `POST /v1/auth/set-password` returns 403 for claim sessions and delegated platforms.
+
+**Hosted reveal respects your passkey setting.** If you require your 1Claw passkey for every vault read, an app's reveal link now tells you to open the secret in 1Claw instead of showing it.
+
+**Browser Bridge 0.5.6: a refused authenticator code is never a successful change.** After typing a code during a password change, the bridge reads no success signal while the code prompt is still showing. A wrong or expired code now ends as unconfirmed, and the saved password is left as it was.
+
+**1Claw Scan: connecting a GitHub organization needs an owner.** Only an owner of the organization (or the personal account itself) can connect its installation. Pull requests from forks and outside contributors are scanned without Claude's review.
+
 ### 2026-12-10 {#2026-12-10}
 
 **MCP sign-in works for hosted web clients.** A web-based MCP client can now connect to `https://mcp.1claw.co/mcp` from its own public `https://` callback. The consent page marks it **Unverified app** and names the exact site that will receive access. IP addresses, local names, and web clients that use the name of a well-known assistant are refused. See [Connect with OAuth](/docs/vaults/mcp/oauth).
