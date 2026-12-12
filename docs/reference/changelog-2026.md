@@ -20,6 +20,10 @@ sidebar_label: "2026"
 
 **Browser Bridge 0.5.7: an unconfirmed password change says why.** The `unconfirmed` result of `rotate_credential` now carries `reason`: `code_needed`, `code_not_accepted` or `no_signal`. The bridge's info file (`/tmp/1claw-bridge.json` on a hosted runtime) includes `version`, so your code can tell which bridge it is talking to. The package now ships a `CHANGELOG.md`. Restart a hosted runtime to pick up the new bridge.
 
+**CLI 0.63.7: a protected env file with a shortened authentication tag is refused.** `1claw` now requires the full 16-byte AES-GCM tag when it opens a protected env file, the local vault or the local cache. Files written by earlier versions open as before. Update with `npm i -g @1claw/cli@latest`.
+
+**Runtimes: the sidecar is built with Go 1.26.** The runtime base image now compiles the Shroud sidecar with Go 1.26.12 and current `golang.org/x/crypto`, which clears the open advisories against the Go 1.24 standard library. A runtime picks this up the next time it starts.
+
 **Platform API: the runtime list says where each runtime belongs.** `GET /v1/platform/apps/{app_id}/runtimes` now returns `name`, `template`, `connection_id` and `image_updated_at` for each runtime.
 
 **Brand kit for people and AI assistants.** [1claw.co/brand-kit](https://1claw.co/brand-kit) now has a "Which logo to use" table and a direct download link for every file (SVG and each PNG size). The same guide is published as [JSON](https://1claw.co/brand-kit.json) and [Markdown](https://1claw.co/brand-kit.md), so an assistant can pick the right logo without rendering the page. The archive download contains the current files and the guide.
