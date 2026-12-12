@@ -415,6 +415,7 @@ After that, the agent calls `rotate_credential` with the login and the browser t
 - `rotated`: the site showed success; 1Claw now holds the new password.
 - `rejected`: nothing was submitted, or the site showed its error. Nothing changed.
 - `unconfirmed`: the new password was submitted but the site gave no clear answer. The stored password was not changed, the new one is saved beside it at `<path>-pending-rotation`, and you are emailed. Try signing in to see which one works.
+  From 0.5.7 the result also carries `reason`: `code_needed` (the site asked for a code and none was available), `code_not_accepted` (a code was typed and the site is still asking for one) or `no_signal` (the site showed neither success nor an error).
 
 The new password is generated and saved before anything is typed, so it is never lost. You are emailed after every rotation, and only one rotation of a site runs at a time.
 
@@ -425,6 +426,7 @@ The `browser` runtime template runs Chromium and Browser Bridge in a 1Claw runti
 1. Create a runtime from the **Hosted Browser Bridge** template, with your agent's code as its `startup_command` or `source_repo`.
 2. On the runtime's page, select **Pair browser** and confirm with your passkey (or `POST /v1/runtimes/{id}/browser/pair` with a `browser.device.pair` step-up). Then restart the runtime.
 3. Your code reads `/tmp/1claw-bridge.json`:
+   - `version`: the Browser Bridge version the runtime is running (0.5.7 and later).
    - `cdp_url`: point Puppeteer, Playwright or browser-use at it.
    - `tools_url` and `tools_token`: call the bridge's tools with `POST {tools_url}/call/{tools_token}` and `{"name": "request_fill", "args": {"binding_id": "...", "target_id": "..."}}`. `GET {tools_url}/tools/{tools_token}` lists them.
 
