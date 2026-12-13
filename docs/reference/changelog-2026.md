@@ -10,6 +10,10 @@ sidebar_label: "2026"
 
 ### 2026-12-13 {#2026-12-13}
 
+**Sign-up asks for a permanent email address.** `POST /v1/auth/signup` now returns 400 with "Please sign up with a permanent email address" for an address at a disposable-mailbox service, and changing an account's email to one is refused the same way. Existing accounts are not affected, and ordinary mail providers, privacy relays and aliases work as before.
+
+**Promo codes: ten wrong tries, then a ten-minute wait.** The promo preview, validate and redeem endpoints return 429 "Too many wrong codes. Try again in 10 minutes." after ten codes that do not exist, counted per address and per organization. A valid code never counts toward the limit.
+
 **CLI 0.63.8: the agent base image runs on Node 24.** The image `1claw init --docker` builds now starts from `node:24-alpine` in place of `node:20-alpine`, which stopped receiving security fixes in April 2026. An existing local `1claw/agent:stable` is rebuilt the next time you run the command; nothing else changes.
 
 ### 2026-12-12 {#2026-12-12}
