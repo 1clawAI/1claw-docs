@@ -8,6 +8,10 @@ sidebar_label: "2026"
 
 ### 2026-12 (latest)
 
+### 2026-12-13 {#2026-12-13}
+
+**CLI 0.63.8: the agent base image runs on Node 24.** The image `1claw init --docker` builds now starts from `node:24-alpine` in place of `node:20-alpine`, which stopped receiving security fixes in April 2026. An existing local `1claw/agent:stable` is rebuilt the next time you run the command; nothing else changes.
+
 ### 2026-12-12 {#2026-12-12}
 
 **Browser Bridge approvals grant use, not read.** Approving sign-in access for an app used to give its agent read access to each password. It now gives `use`: 1Claw types the password into the approved site, and the agent cannot fetch it. The approval page lists everything the approval covers: the agent, every host a password may be typed on, the sign-in and change-password pages, and each secret path. It only says the app cannot read a password when that is true. Keys (private keys, SSH keys) are refused as sign-in secrets. An approval that fails part of the way is recorded and emailed to you.

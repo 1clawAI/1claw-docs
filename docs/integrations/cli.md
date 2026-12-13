@@ -631,7 +631,7 @@ Modules        none
 Key injection  daemon (container never sees the key)
 ```
 
-The first run builds the base image from bundled assets (pulls `node:20-alpine` and installs the MCP server), so it takes a minute or two. Subsequent runs reuse the cached image and start in seconds.
+The first run builds the base image from bundled assets (pulls `node:24-alpine` and installs the MCP server), so it takes a minute or two. Subsequent runs reuse the cached image and start in seconds.
 
 :::note Streaming logs vs. detaching
 Without `--detach`, `init` tails the container logs and stays in the foreground (you'll see _"Streaming container logs (Ctrl+C to detach; container keeps running)"_). Press **Ctrl+C** to return to your shell — the container keeps running. Use `--detach` to start in the background immediately.
