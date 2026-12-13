@@ -10,6 +10,10 @@ sidebar_label: "2026"
 
 ### 2026-12-13 {#2026-12-13}
 
+**Platform: deactivated agents no longer count toward `max_agents_per_connection`.** `POST /v1/platform/connections/{id}/agents` now counts only the connection's active agents against the app's ceiling, so an app whose users connect and disconnect tools does not run out of places. `agent_count` in the response is the number of active agents after the call. A separate bound stops endless growth: a connection may have had at most 20 times the ceiling in agents ever provisioned, active or not, and the 403 past that says so. The SDK's `CreatePlatformAppRequest` and `UpdatePlatformAppRequest` types now include `max_agents_per_connection`, which the API already accepted.
+
+**Product emails carry the 1Claw logo.** Every email the API sends (verification, password reset, approvals, billing notices and the rest) now opens with the 1Claw logo in place of the plain text name. Nothing else about them changed.
+
 **Sign-up asks for a permanent email address.** `POST /v1/auth/signup` now returns 400 with "Please sign up with a permanent email address" for an address at a disposable-mailbox service, and changing an account's email to one is refused the same way. Existing accounts are not affected, and ordinary mail providers, privacy relays and aliases work as before.
 
 **Promo codes: ten wrong tries, then a ten-minute wait.** The promo preview, validate and redeem endpoints return 429 "Too many wrong codes. Try again in 10 minutes." after ten codes that do not exist, counted per address and per organization. A valid code never counts toward the limit.

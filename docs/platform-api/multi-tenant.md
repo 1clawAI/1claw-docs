@@ -274,11 +274,13 @@ configuration comes from a template rather than from fields on the request:
 the agent portion of a spec has one reader, shared with bootstrap, so a
 capability cannot work in one and not the other.
 
-The number of agents on a connection is capped by
+The number of active agents on a connection is capped by
 `max_agents_per_connection` on the platform app. Unset means a built-in
 default rather than unlimited, because an agent provisioned with signing keys
 costs a KMS key per chain. The ceiling is checked before anything is created,
-and the refusal names the current count and the limit.
+and the refusal names the current count and the limit. A deactivated agent
+does not count toward the ceiling. A connection may have had at most 20 times
+the ceiling in agents ever provisioned, active or not.
 
 The call is idempotent on `Idempotency-Key`: a retry replays the original
 response rather than provisioning a second agent, and a key reused with
