@@ -8,6 +8,12 @@ sidebar_label: "2026"
 
 ### 2026-12 (latest)
 
+### 2026-12-14 {#2026-12-14}
+
+**A deleted secret can be restored for 7 days.** `POST /v1/vaults/{vault_id}/secret-restore/{path}` puts back every version a delete removed, unchanged. It needs the same access as the delete, answers 409 if something has been stored at the path since (a restore never replaces a newer value) and 404 once the 7 days have passed. In the SDK it is `client.secrets.restore(vaultId, path)` (0.63.22) and in the CLI `1claw secret restore <path>` (0.63.9). Secrets deleted before today cannot be restored.
+
+**Platform: runtimes report when a newer image exists.** A runtime read and the app's runtime list now carry `outdated: true` when a newer image has been seen for the image the runtime is on, and the app that created a running runtime receives one `platform.runtime.outdated` webhook per new image. Nothing is restarted for you: restart a runtime when it is safe to, and it moves to the newer image. A new image is noticed the first time any runtime starts on it.
+
 ### 2026-12-13 {#2026-12-13}
 
 **Platform: deactivated agents no longer count toward `max_agents_per_connection`.** `POST /v1/platform/connections/{id}/agents` now counts only the connection's active agents against the app's ceiling, so an app whose users connect and disconnect tools does not run out of places. `agent_count` in the response is the number of active agents after the call. A separate bound stops endless growth: a connection may have had at most 20 times the ceiling in agents ever provisioned, active or not, and the 403 past that says so. The SDK's `CreatePlatformAppRequest` and `UpdatePlatformAppRequest` types now include `max_agents_per_connection`, which the API already accepted.
