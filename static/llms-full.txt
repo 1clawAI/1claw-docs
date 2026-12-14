@@ -1056,6 +1056,7 @@ After that, the agent calls `rotate_credential` with the login and the browser t
 - `rotated`: the site showed success; 1Claw now holds the new password.
 - `rejected`: nothing was submitted, or the site showed its error. Nothing changed.
 - `unconfirmed`: the new password was submitted but the site gave no clear answer. The stored password was not changed, the new one is saved beside it at `<path>-pending-rotation`, and you are emailed. Try signing in to see which one works.
+  From 0.5.7 the result also carries `reason`: `code_needed` (the site asked for a code and none was available), `code_not_accepted` (a code was typed and the site is still asking for one) or `no_signal` (the site showed neither success nor an error).
 
 The new password is generated and saved before anything is typed, so it is never lost. You are emailed after every rotation, and only one rotation of a site runs at a time.
 
@@ -1066,6 +1067,7 @@ The `browser` runtime template runs Chromium and Browser Bridge in a 1Claw runti
 1. Create a runtime from the **Hosted Browser Bridge** template, with your agent's code as its `startup_command` or `source_repo`.
 2. On the runtime's page, select **Pair browser** and confirm with your passkey (or `POST /v1/runtimes/{id}/browser/pair` with a `browser.device.pair` step-up). Then restart the runtime.
 3. Your code reads `/tmp/1claw-bridge.json`:
+   - `version`: the Browser Bridge version the runtime is running (0.5.7 and later).
    - `cdp_url`: point Puppeteer, Playwright or browser-use at it.
    - `tools_url` and `tools_token`: call the bridge's tools with `POST {tools_url}/call/{tools_token}` and `{"name": "request_fill", "args": {"binding_id": "...", "target_id": "..."}}`. `GET {tools_url}/tools/{tools_token}` lists them.
 
@@ -17764,7 +17766,7 @@ Modules        none
 Key injection  daemon (container never sees the key)
 ```
 
-The first run builds the base image from bundled assets (pulls `node:20-alpine` and installs the MCP server), so it takes a minute or two. Subsequent runs reuse the cached image and start in seconds.
+The first run builds the base image from bundled assets (pulls `node:24-alpine` and installs the MCP server), so it takes a minute or two. Subsequent runs reuse the cached image and start in seconds.
 
 :::note Streaming logs vs. detaching
 Without `--detach`, `init` tails the container logs and stays in the foreground (you'll see _"Streaming container logs (Ctrl+C to detach; container keeps running)"_). Press **Ctrl+C** to return to your shell — the container keeps running. Use `--detach` to start in the background immediately.
@@ -22267,11 +22269,13 @@ configuration comes from a template rather than from fields on the request:
 the agent portion of a spec has one reader, shared with bootstrap, so a
 capability cannot work in one and not the other.
 
-The number of agents on a connection is capped by
+The number of active agents on a connection is capped by
 `max_agents_per_connection` on the platform app. Unset means a built-in
 default rather than unlimited, because an agent provisioned with signing keys
 costs a KMS key per chain. The ceiling is checked before anything is created,
-and the refusal names the current count and the limit.
+and the refusal names the current count and the limit. A deactivated agent
+does not count toward the ceiling. A connection may have had at most 20 times
+the ceiling in agents ever provisioned, active or not.
 
 The call is idempotent on `Idempotency-Key`: a retry replays the original
 response rather than provisioning a second agent, and a key reused with
@@ -23377,6 +23381,62 @@ curl -N "https://api.1claw.co/v1/platform/connections/CONNECTION_ID/otel/stream"
 ```
 
 A connection that does not belong to your app is a **404**, not a 403, so the response does not confirm the id exists. Stream slots are counted per app (five), not per connection. SDK: `client.platform.getConnectionOtelSummary()` / `Threats()` / `Topology()` and `connectionOtelStream()` (an async iterator); MCP: `platform_get_connection_otel_{summary,threats,topology}`.
+
+## Ask your customer to approve an action {#approval-requests}
+
+For something your app does itself and wants a person's explicit yes for: pairing an extension, raising a limit, deleting an account. Your customer approves on a 1claw.co page with their passkey, the same one they use for hosted reveals and delegation on this connection.
+
+```bash
+curl -X POST "https://api.1claw.co/v1/platform/connections/$CONNECTION_ID/approval-requests" \
+  -H "Authorization: Bearer $PLATFORM_KEY" -H "Content-Type: application/json" \
+  -d '{"action":"account.delete","summary":"Delete your account and everything in it"}'
+```
+
+1. Send the returned `approve_url` to your customer and show `user_code` beside it. The page names your app and shows `summary` word for word.
+2. Poll `GET .../approval-requests/{request_id}` every few seconds for `status`: `pending`, `approved`, `denied` or `expired`.
+3. At the moment you act, call `POST .../approval-requests/{request_id}/consume`. Go ahead only if it answers 200. It answers 200 once, within 15 minutes of the approval; anything else is 409.
+
+What to know:
+
+- 1Claw records the decision and emails your customer a record of every approval. It does not carry out or enforce the action: that stays with your app.
+- `summary` is 8 to 300 characters of plain words. Links and markup are refused, and it cannot be changed after the request is made.
+- `action` is a short label for your own records, such as `account.delete`.
+- At most 5 open requests per connection; each expires after 10 minutes.
+- The first approval on a connection creates the customer's passkey. From then on only that passkey approves.
+
+## Vault access for one job {#job-grants}
+
+A job grant lets a browser extension or a runtime read and write a few secrets directly, so your own server never handles the value. You create the grant; the holder uses it.
+
+1. The holder generates a P-256 keypair and gives you the public key. The private key never leaves the holder.
+2. You create the grant:
+
+```bash
+curl -X POST "https://api.1claw.co/v1/platform/connections/$CONNECTION_ID/job-grants" \
+  -H "Authorization: Bearer $PLATFORM_KEY" -H "Content-Type: application/json" \
+  -d '{"paths":["logins/abc","pending/abc"],"permissions":["read","write"],"public_key":"<base64url P-256 point>"}'
+```
+
+3. Pass the returned `token` to the holder. It is shown once.
+4. The holder reads and writes with `GET` and `PUT /v1/job-access/{grant_id}/secret?path=...`, signing each request.
+
+| Limit | Value |
+|---|---|
+| Paths | 1 to 4, exact (no wildcards), in one of the connection's vaults |
+| Lifetime | 60 to 900 seconds (`ttl_seconds`, default 600) |
+| Uses | Up to 20 reads and 10 writes (`max_reads`, `max_writes`; defaults 10 and 5) |
+| Live grants | 10 per connection |
+
+What keeps a job grant narrow:
+
+- **It is not an API token.** It works on the two `/v1/job-access` routes and nowhere else.
+- **It is bound to the holder's key.** Every request carries `X-1Claw-Job-Counter`, a number that goes up each time, and `X-1Claw-Job-Signature`, the holder's ECDSA P-256 / SHA-256 signature (raw `r||s`, base64url) over six lines joined by newlines: `1claw-job-v1`, the grant id, the method, the path, the counter, and the hex SHA-256 of the body (of the empty string for a read). A copied token is useless without the key, and a replayed request is refused.
+- **Key-type secrets are refused** (`private_key`, `ssh_key`), as they are for hosted reveals.
+- **A user who requires their own passkey for every vault read gets no job grants** (403). Use a [hosted reveal](#showing-a-user-one-of-their-secrets) for those users.
+
+`GET .../job-grants/{grant_id}` shows the state and the uses left, and `DELETE` revokes at once. Every read and write is in the audit log as `secret.read` or `secret.write` with `via: "job_grant"`.
+
+In the SDK (0.63.23): `client.platform.createJobGrant`, `getJobGrant` and `revokeJobGrant` for your server, and `generateJobKey`, `readJobSecret` and `writeJobSecret` for the holder. The holder functions use WebCrypto only, so they run in an extension, a worker or Node.
 
 ## Browser Bridge sign-in, approved by your customer
 
@@ -24571,6 +24631,7 @@ Subscribe to one or more event types when creating or updating a webhook:
 | `platform.runtime.started` | A runtime your app created started (`runtime_id`, `connection_id`, `name`, `template`, `status`) |
 | `platform.runtime.stopped` | It stopped (by request, idle timeout or schedule) |
 | `platform.runtime.restarted` | A restart finished (sent after the stop and start it also reports) |
+| `platform.runtime.outdated` | A newer image was first seen for the image this running runtime is on. Sent once per runtime per new image. Nothing is restarted: restart it when it is safe to. The runtime also reads `outdated: true` until then |
 | `platform.runtime.crashed` | It failed to start or failed while running (`error`, up to 300 characters) |
 | `platform.grant.created` | User granted platform app access to resources |
 | `platform.grant.revoked` | Resource grant revoked |
@@ -26433,7 +26494,7 @@ All endpoints are under **/v1**.
 | POST   | `/v1/auth/google`           | Google id_token → JWT                               |
 | DELETE | `/v1/auth/token`            | Revoke token                                        |
 | POST   | `/v1/auth/change-password`  | Change password                                     |
-| POST   | `/v1/auth/forgot-password`  | Request password reset email (returns `status`: `email_sent`, `no_account`, or `social_account`) |
+| POST   | `/v1/auth/forgot-password`  | Request a password reset email. The answer is the same whether or not the address has an account (`status`: `email_sent`) |
 | POST   | `/v1/auth/reset-password`   | Complete password reset with email token             |
 | POST   | `/v1/auth/set-password`     | Set password for OIDC-provisioned users (no existing password) |
 | POST   | `/v1/auth/change-email`     | Initiate email change (sends verification code)     |
@@ -27239,6 +27300,38 @@ sidebar_label: "2026"
 
 ### 2026-12 (latest)
 
+### 2026-12-14 {#2026-12-14}
+
+**A deleted secret can be restored for 7 days.** `POST /v1/vaults/{vault_id}/secret-restore/{path}` puts back every version a delete removed, unchanged. It needs the same access as the delete, answers 409 if something has been stored at the path since (a restore never replaces a newer value) and 404 once the 7 days have passed. In the SDK it is `client.secrets.restore(vaultId, path)` (0.63.22) and in the CLI `1claw secret restore <path>` (0.63.9). Secrets deleted before today cannot be restored.
+
+**Sign-in is harder to attack, and an attacker can no longer lock you out.**
+
+- **Wrong passwords are counted per address.** Ten wrong passwords from one address stop that address for 15 minutes, for that account. The account as a whole locks only after 50 across all addresses, and an address you have signed in from in the last 90 days can still sign in while it is locked. Before, ten wrong passwords from anyone locked the account for everyone, the owner included.
+- **A password reset lifts the lockout.** Following the emailed link proves the mailbox, so you can sign in with the new password straight away.
+- **The reset endpoint gives one answer.** `POST /v1/auth/forgot-password` now returns `status: "email_sent"` whether or not the address has an account, however that account signs in. `no_account` and `social_account` are gone: they let anyone learn who has an account. An account that signs in with Google or SSO is still emailed a reminder of that.
+- **Reset emails are limited** to 3 per account per hour, and reset requests to 10 per address per hour. A request over the limit gets the same answer and sends nothing.
+- **Every sign-in records its address.** Wallet, emailed-code and social sign-ins now appear in the risk engine's sign-in history as password sign-ins already did.
+
+**Platform: vault access for one job.** `POST /v1/platform/connections/{id}/job-grants` returns a short-lived token for 1 to 4 exact secret paths, bound to a key the holder generated, so an extension or runtime reads and writes one login directly and your server never handles the password. It lasts at most 15 minutes, has a use cap, works on no other route, and is refused for users who require their own passkey for vault reads. See [Vault access for one job](/docs/platform-api/overview#job-grants). SDK 0.63.23.
+
+**Agent tokens cannot restore a deleted secret.** Restore is for people and for the platform app acting for them; an agent gets 403.
+
+**Platform: ask a customer to approve an action with their passkey.** `POST /v1/platform/connections/{id}/approval-requests` takes a short `action` label and a plain-words `summary`, and returns a 1claw.co link where the customer approves with the same passkey as hosted reveals. Poll the request for the outcome, then call `.../consume` when you act: it answers 200 once, within 15 minutes of the approval. 1Claw records the decision and emails the customer; it does not carry out the action. See [Ask your customer to approve an action](/docs/platform-api/overview#approval-requests).
+
+**Platform: runtimes report when a newer image exists.** A runtime read and the app's runtime list now carry `outdated: true` when a newer image has been seen for the image the runtime is on, and the app that created a running runtime receives one `platform.runtime.outdated` webhook per new image. Nothing is restarted for you: restart a runtime when it is safe to, and it moves to the newer image. A new image is noticed the first time any runtime starts on it.
+
+### 2026-12-13 {#2026-12-13}
+
+**Platform: deactivated agents no longer count toward `max_agents_per_connection`.** `POST /v1/platform/connections/{id}/agents` now counts only the connection's active agents against the app's ceiling, so an app whose users connect and disconnect tools does not run out of places. `agent_count` in the response is the number of active agents after the call. A separate bound stops endless growth: a connection may have had at most 20 times the ceiling in agents ever provisioned, active or not, and the 403 past that says so. The SDK's `CreatePlatformAppRequest` and `UpdatePlatformAppRequest` types now include `max_agents_per_connection`, which the API already accepted.
+
+**Product emails carry the 1Claw logo.** Every email the API sends (verification, password reset, approvals, billing notices and the rest) now opens with the 1Claw logo in place of the plain text name. Nothing else about them changed.
+
+**Sign-up asks for a permanent email address.** `POST /v1/auth/signup` now returns 400 with "Please sign up with a permanent email address" for an address at a disposable-mailbox service, and changing an account's email to one is refused the same way. Existing accounts are not affected, and ordinary mail providers, privacy relays and aliases work as before.
+
+**Promo codes: ten wrong tries, then a ten-minute wait.** The promo preview, validate and redeem endpoints return 429 "Too many wrong codes. Try again in 10 minutes." after ten codes that do not exist, counted per address and per organization. A valid code never counts toward the limit.
+
+**CLI 0.63.8: the agent base image runs on Node 24.** The image `1claw init --docker` builds now starts from `node:24-alpine` in place of `node:20-alpine`, which stopped receiving security fixes in April 2026. An existing local `1claw/agent:stable` is rebuilt the next time you run the command; nothing else changes.
+
 ### 2026-12-12 {#2026-12-12}
 
 **Browser Bridge approvals grant use, not read.** Approving sign-in access for an app used to give its agent read access to each password. It now gives `use`: 1Claw types the password into the approved site, and the agent cannot fetch it. The approval page lists everything the approval covers: the agent, every host a password may be typed on, the sign-in and change-password pages, and each secret path. It only says the app cannot read a password when that is true. Keys (private keys, SSH keys) are refused as sign-in secrets. An approval that fails part of the way is recorded and emailed to you.
@@ -27248,6 +27341,16 @@ sidebar_label: "2026"
 **Hosted reveal respects your passkey setting.** If you require your 1Claw passkey for every vault read, an app's reveal link now tells you to open the secret in 1Claw instead of showing it.
 
 **Browser Bridge 0.5.6: a refused authenticator code is never a successful change.** After typing a code during a password change, the bridge reads no success signal while the code prompt is still showing. A wrong or expired code now ends as unconfirmed, and the saved password is left as it was.
+
+**Browser Bridge 0.5.7: an unconfirmed password change says why.** The `unconfirmed` result of `rotate_credential` now carries `reason`: `code_needed`, `code_not_accepted` or `no_signal`. The bridge's info file (`/tmp/1claw-bridge.json` on a hosted runtime) includes `version`, so your code can tell which bridge it is talking to. The package now ships a `CHANGELOG.md`. Restart a hosted runtime to pick up the new bridge.
+
+**Transaction simulation: a refused transaction is a 400, not a 500.** `POST /v1/agents/{agent_id}/transactions/simulate` and `simulate-bundle` now return 400 with the simulator's reason when the transaction itself is refused, for example a sender with no funds for gas. A simulator outage is still a 500.
+
+**CLI 0.63.7: a protected env file with a shortened authentication tag is refused.** `1claw` now requires the full 16-byte AES-GCM tag when it opens a protected env file, the local vault or the local cache. Files written by earlier versions open as before. Update with `npm i -g @1claw/cli@latest`.
+
+**Runtimes: the sidecar is built with Go 1.26.** The runtime base image now compiles the Shroud sidecar with Go 1.26.12 and current `golang.org/x/crypto`, which clears the open advisories against the Go 1.24 standard library. A runtime picks this up the next time it starts.
+
+**Platform API: the runtime list says where each runtime belongs.** `GET /v1/platform/apps/{app_id}/runtimes` now returns `name`, `template`, `connection_id` and `image_updated_at` for each runtime.
 
 **Brand kit for people and AI assistants.** [1claw.co/brand-kit](https://1claw.co/brand-kit) now has a "Which logo to use" table and a direct download link for every file (SVG and each PNG size). The same guide is published as [JSON](https://1claw.co/brand-kit.json) and [Markdown](https://1claw.co/brand-kit.md), so an assistant can pick the right logo without rendering the page. The archive download contains the current files and the guide.
 
@@ -39219,7 +39322,7 @@ All error bodies use RFC 7807 problem-details (`type`, `title`, `status`, `detai
 
 ---
 title: Delete a secret
-description: Soft-delete a secret at a path using DELETE /v1/vaults/{vault_id}/secrets/{path}; subsequent reads return 410 Gone.
+description: Soft-delete a secret at a path using DELETE /v1/vaults/{vault_id}/secrets/{path}; subsequent reads return 410 Gone. A delete can be undone for 7 days.
 sidebar_position: 3
 ---
 
@@ -39266,6 +39369,33 @@ client.secrets.delete(vault_id, "api-keys/openai")
 ## Response
 
 **204 No Content** — Success. No body.
+
+## Restore a deleted secret
+
+A delete can be undone for 7 days. Restoring puts back every version the delete removed, unchanged.
+
+**Endpoint:** `POST /v1/vaults/:vault_id/secret-restore/:path`  
+**Authentication:** the same as the delete (write permission or vault owner, and your organization's approval rule for deletes if it has one)
+
+```bash
+curl -X POST "https://api.1claw.co/v1/vaults/ae370174-9aee-4b02-ba7c-d1519930c709/secret-restore/api-keys/old-key" \
+  -H "Authorization: Bearer <token>"
+```
+
+```typescript
+await client.secrets.restore(vaultId, "api-keys/old-key");
+```
+
+**200** returns `{ "path": "...", "versions_restored": 2 }`.
+
+| Status | Meaning |
+|---|---|
+| 409 | Something has been stored at the path since the delete. A restore never replaces a newer value: delete the newer one first if you want the earlier one back |
+| 404 | Nothing deleted at the path is still inside the 7 days |
+
+Secrets deleted before 2026-12-14 cannot be restored.
+
+Agent tokens cannot restore a secret (403). Deleting a secret is also how a person takes it away from an agent, so only a person, or the platform app acting for them, can put it back.
 
 ## Error responses
 
