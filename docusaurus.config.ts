@@ -256,12 +256,10 @@ const config: Config = {
         ],
     ],
     plugins: [
-        [
-            "@docusaurus/plugin-client-redirects",
-            {
-                redirects: require("./redirects.js"),
-            },
-        ],
+        // Moved pages are answered with a server 301 by the main site before
+        // the /docs rewrite (dashboard src/lib/docs-redirects.ts), not with
+        // client redirect stub pages: a stub is a 200 page with a meta
+        // refresh, which crawlers index as a thin page of its own.
         "docusaurus-plugin-copy-page-button",
         require("./src/plugins/json-ld-postbuild.js"),
         function excludeNodeModulesMdx() {

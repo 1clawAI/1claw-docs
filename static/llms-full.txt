@@ -17044,7 +17044,7 @@ await client.agents.update("agent-uuid", {
 - **New Base MCP quickstart**: [docs.base.org/ai-agents/quickstart](https://docs.base.org/ai-agents/quickstart)
 - **Intents API docs**: [Intents API guide](/docs/agents/intents/overview)
 - **Shroud docs**: [Shroud guide](/docs/agents/shroud/overview)
-- **Blog post**: [Autonomous Agents on Base Need More Than Human Approval](https://1claw.co/blog/base-mcp-secured)
+- **Blog post**: [Autonomous Agents on Base Need More Than Human Approval](https://1claw.co/blog/securing-agentkit-on-base)
 
 
 ---
