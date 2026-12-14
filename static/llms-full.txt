@@ -27302,6 +27302,8 @@ sidebar_label: "2026"
 
 ### 2026-12-14 {#2026-12-14}
 
+**Runtimes: a restart right after a settings update no longer runs two instances.** Updating a running runtime's settings queues a redeploy in the background. A restart sent within a few seconds recreated the service, and the queued redeploy then landed on top of it: for up to a minute two instances served requests and split them between them. A restart or stop now supersedes the queued redeploy, and applies the saved settings itself. A runtime is always capped at one instance; a settings change applied to a runtime you do not restart still replaces its instance, with a brief overlap while the old one drains.
+
 **A deleted secret can be restored for 7 days.** `POST /v1/vaults/{vault_id}/secret-restore/{path}` puts back every version a delete removed, unchanged. It needs the same access as the delete, answers 409 if something has been stored at the path since (a restore never replaces a newer value) and 404 once the 7 days have passed. In the SDK it is `client.secrets.restore(vaultId, path)` (0.63.22) and in the CLI `1claw secret restore <path>` (0.63.9). Secrets deleted before today cannot be restored.
 
 **Sign-in is harder to attack, and an attacker can no longer lock you out.**
