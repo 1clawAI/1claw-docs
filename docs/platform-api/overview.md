@@ -754,6 +754,40 @@ What to know:
 - At most 5 open requests per connection; each expires after 10 minutes.
 - The first approval on a connection creates the customer's passkey. From then on only that passkey approves.
 
+## Vault access for one job {#job-grants}
+
+A job grant lets a browser extension or a runtime read and write a few secrets directly, so your own server never handles the value. You create the grant; the holder uses it.
+
+1. The holder generates a P-256 keypair and gives you the public key. The private key never leaves the holder.
+2. You create the grant:
+
+```bash
+curl -X POST "https://api.1claw.co/v1/platform/connections/$CONNECTION_ID/job-grants" \
+  -H "Authorization: Bearer $PLATFORM_KEY" -H "Content-Type: application/json" \
+  -d '{"paths":["logins/abc","pending/abc"],"permissions":["read","write"],"public_key":"<base64url P-256 point>"}'
+```
+
+3. Pass the returned `token` to the holder. It is shown once.
+4. The holder reads and writes with `GET` and `PUT /v1/job-access/{grant_id}/secret?path=...`, signing each request.
+
+| Limit | Value |
+|---|---|
+| Paths | 1 to 4, exact (no wildcards), in one of the connection's vaults |
+| Lifetime | 60 to 900 seconds (`ttl_seconds`, default 600) |
+| Uses | Up to 20 reads and 10 writes (`max_reads`, `max_writes`; defaults 10 and 5) |
+| Live grants | 10 per connection |
+
+What keeps a job grant narrow:
+
+- **It is not an API token.** It works on the two `/v1/job-access` routes and nowhere else.
+- **It is bound to the holder's key.** Every request carries `X-1Claw-Job-Counter`, a number that goes up each time, and `X-1Claw-Job-Signature`, the holder's ECDSA P-256 / SHA-256 signature (raw `r||s`, base64url) over six lines joined by newlines: `1claw-job-v1`, the grant id, the method, the path, the counter, and the hex SHA-256 of the body (of the empty string for a read). A copied token is useless without the key, and a replayed request is refused.
+- **Key-type secrets are refused** (`private_key`, `ssh_key`), as they are for hosted reveals.
+- **A user who requires their own passkey for every vault read gets no job grants** (403). Use a [hosted reveal](#showing-a-user-one-of-their-secrets) for those users.
+
+`GET .../job-grants/{grant_id}` shows the state and the uses left, and `DELETE` revokes at once. Every read and write is in the audit log as `secret.read` or `secret.write` with `via: "job_grant"`.
+
+In the SDK (0.63.23): `client.platform.createJobGrant`, `getJobGrant` and `revokeJobGrant` for your server, and `generateJobKey`, `readJobSecret` and `writeJobSecret` for the holder. The holder functions use WebCrypto only, so they run in an extension, a worker or Node.
+
 ## Browser Bridge sign-in, approved by your customer
 
 Your customers can let your agents sign in to websites for them without you

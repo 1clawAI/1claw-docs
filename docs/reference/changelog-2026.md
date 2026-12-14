@@ -12,6 +12,18 @@ sidebar_label: "2026"
 
 **A deleted secret can be restored for 7 days.** `POST /v1/vaults/{vault_id}/secret-restore/{path}` puts back every version a delete removed, unchanged. It needs the same access as the delete, answers 409 if something has been stored at the path since (a restore never replaces a newer value) and 404 once the 7 days have passed. In the SDK it is `client.secrets.restore(vaultId, path)` (0.63.22) and in the CLI `1claw secret restore <path>` (0.63.9). Secrets deleted before today cannot be restored.
 
+**Sign-in is harder to attack, and an attacker can no longer lock you out.**
+
+- **Wrong passwords are counted per address.** Ten wrong passwords from one address stop that address for 15 minutes, for that account. The account as a whole locks only after 50 across all addresses, and an address you have signed in from in the last 90 days can still sign in while it is locked. Before, ten wrong passwords from anyone locked the account for everyone, the owner included.
+- **A password reset lifts the lockout.** Following the emailed link proves the mailbox, so you can sign in with the new password straight away.
+- **The reset endpoint gives one answer.** `POST /v1/auth/forgot-password` now returns `status: "email_sent"` whether or not the address has an account, however that account signs in. `no_account` and `social_account` are gone: they let anyone learn who has an account. An account that signs in with Google or SSO is still emailed a reminder of that.
+- **Reset emails are limited** to 3 per account per hour, and reset requests to 10 per address per hour. A request over the limit gets the same answer and sends nothing.
+- **Every sign-in records its address.** Wallet, emailed-code and social sign-ins now appear in the risk engine's sign-in history as password sign-ins already did.
+
+**Platform: vault access for one job.** `POST /v1/platform/connections/{id}/job-grants` returns a short-lived token for 1 to 4 exact secret paths, bound to a key the holder generated, so an extension or runtime reads and writes one login directly and your server never handles the password. It lasts at most 15 minutes, has a use cap, works on no other route, and is refused for users who require their own passkey for vault reads. See [Vault access for one job](/docs/platform-api/overview#job-grants). SDK 0.63.23.
+
+**Agent tokens cannot restore a deleted secret.** Restore is for people and for the platform app acting for them; an agent gets 403.
+
 **Platform: ask a customer to approve an action with their passkey.** `POST /v1/platform/connections/{id}/approval-requests` takes a short `action` label and a plain-words `summary`, and returns a 1claw.co link where the customer approves with the same passkey as hosted reveals. Poll the request for the outcome, then call `.../consume` when you act: it answers 200 once, within 15 minutes of the approval. 1Claw records the decision and emails the customer; it does not carry out the action. See [Ask your customer to approve an action](/docs/platform-api/overview#approval-requests).
 
 **Platform: runtimes report when a newer image exists.** A runtime read and the app's runtime list now carry `outdated: true` when a newer image has been seen for the image the runtime is on, and the app that created a running runtime receives one `platform.runtime.outdated` webhook per new image. Nothing is restarted for you: restart a runtime when it is safe to, and it moves to the newer image. A new image is noticed the first time any runtime starts on it.

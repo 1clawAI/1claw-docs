@@ -73,6 +73,8 @@ await client.secrets.restore(vaultId, "api-keys/old-key");
 
 Secrets deleted before 2026-12-14 cannot be restored.
 
+Agent tokens cannot restore a secret (403). Deleting a secret is also how a person takes it away from an agent, so only a person, or the platform app acting for them, can put it back.
+
 ## Error responses
 
 | Code | Meaning |
