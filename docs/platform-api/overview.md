@@ -732,6 +732,28 @@ curl -N "https://api.1claw.co/v1/platform/connections/CONNECTION_ID/otel/stream"
 
 A connection that does not belong to your app is a **404**, not a 403, so the response does not confirm the id exists. Stream slots are counted per app (five), not per connection. SDK: `client.platform.getConnectionOtelSummary()` / `Threats()` / `Topology()` and `connectionOtelStream()` (an async iterator); MCP: `platform_get_connection_otel_{summary,threats,topology}`.
 
+## Ask your customer to approve an action {#approval-requests}
+
+For something your app does itself and wants a person's explicit yes for: pairing an extension, raising a limit, deleting an account. Your customer approves on a 1claw.co page with their passkey, the same one they use for hosted reveals and delegation on this connection.
+
+```bash
+curl -X POST "https://api.1claw.co/v1/platform/connections/$CONNECTION_ID/approval-requests" \
+  -H "Authorization: Bearer $PLATFORM_KEY" -H "Content-Type: application/json" \
+  -d '{"action":"account.delete","summary":"Delete your account and everything in it"}'
+```
+
+1. Send the returned `approve_url` to your customer and show `user_code` beside it. The page names your app and shows `summary` word for word.
+2. Poll `GET .../approval-requests/{request_id}` every few seconds for `status`: `pending`, `approved`, `denied` or `expired`.
+3. At the moment you act, call `POST .../approval-requests/{request_id}/consume`. Go ahead only if it answers 200. It answers 200 once, within 15 minutes of the approval; anything else is 409.
+
+What to know:
+
+- 1Claw records the decision and emails your customer a record of every approval. It does not carry out or enforce the action: that stays with your app.
+- `summary` is 8 to 300 characters of plain words. Links and markup are refused, and it cannot be changed after the request is made.
+- `action` is a short label for your own records, such as `account.delete`.
+- At most 5 open requests per connection; each expires after 10 minutes.
+- The first approval on a connection creates the customer's passkey. From then on only that passkey approves.
+
 ## Browser Bridge sign-in, approved by your customer
 
 Your customers can let your agents sign in to websites for them without you

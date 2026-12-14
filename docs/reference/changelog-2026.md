@@ -12,6 +12,8 @@ sidebar_label: "2026"
 
 **A deleted secret can be restored for 7 days.** `POST /v1/vaults/{vault_id}/secret-restore/{path}` puts back every version a delete removed, unchanged. It needs the same access as the delete, answers 409 if something has been stored at the path since (a restore never replaces a newer value) and 404 once the 7 days have passed. In the SDK it is `client.secrets.restore(vaultId, path)` (0.63.22) and in the CLI `1claw secret restore <path>` (0.63.9). Secrets deleted before today cannot be restored.
 
+**Platform: ask a customer to approve an action with their passkey.** `POST /v1/platform/connections/{id}/approval-requests` takes a short `action` label and a plain-words `summary`, and returns a 1claw.co link where the customer approves with the same passkey as hosted reveals. Poll the request for the outcome, then call `.../consume` when you act: it answers 200 once, within 15 minutes of the approval. 1Claw records the decision and emails the customer; it does not carry out the action. See [Ask your customer to approve an action](/docs/platform-api/overview#approval-requests).
+
 **Platform: runtimes report when a newer image exists.** A runtime read and the app's runtime list now carry `outdated: true` when a newer image has been seen for the image the runtime is on, and the app that created a running runtime receives one `platform.runtime.outdated` webhook per new image. Nothing is restarted for you: restart a runtime when it is safe to, and it moves to the newer image. A new image is noticed the first time any runtime starts on it.
 
 ### 2026-12-13 {#2026-12-13}
