@@ -200,7 +200,7 @@ const config: Config = {
                 { label: "Support (Telegram)", href: "https://t.me/+jG4Rm7XHJ79mNDRh" },
             ],
             copyright:
-                'Copyright © 1Claw. These docs are licensed PolyForm Noncommercial 1.0.0. The SDK, CLI and MCP server are MIT. <a href="/docs/concepts/licensing">Licensing and commercial use</a>.',
+                'Copyright © 1Claw Enterprises, Inc. These docs are licensed PolyForm Noncommercial 1.0.0. The SDK, CLI and MCP server are MIT. <a href="/docs/concepts/licensing">Licensing and commercial use</a>.',
         },
         prism: {
             theme: prismThemes.github,
