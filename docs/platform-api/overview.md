@@ -782,6 +782,7 @@ What keeps a job grant narrow:
 - **It is not an API token.** It works on the two `/v1/job-access` routes and nowhere else.
 - **It is bound to the holder's key.** Every request carries `X-1Claw-Job-Counter`, a number that goes up each time, and `X-1Claw-Job-Signature`, the holder's ECDSA P-256 / SHA-256 signature (raw `r||s`, base64url) over six lines joined by newlines: `1claw-job-v1`, the grant id, the method, the path, the counter, and the hex SHA-256 of the body (of the empty string for a read). A copied token is useless without the key, and a replayed request is refused.
 - **Key-type secrets are refused** (`private_key`, `ssh_key`), as they are for hosted reveals.
+- **It can only narrow what your app can already do.** Every path in a grant must be one your agent on that connection can read (or write, for a write grant) today. Permission to use a secret is not enough, so a password a user approved for use through Browser Bridge cannot be handed out as a readable grant. A path outside that is refused with 403.
 - **A user who requires their own passkey for every vault read gets no job grants** (403). Use a [hosted reveal](#showing-a-user-one-of-their-secrets) for those users.
 
 `GET .../job-grants/{grant_id}` shows the state and the uses left, and `DELETE` revokes at once. Every read and write is in the audit log as `secret.read` or `secret.write` with `via: "job_grant"`.
