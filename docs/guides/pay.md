@@ -278,6 +278,64 @@ ONECLAW_PAY_DEV=1 1claw pay --agent any http://localhost:4022/premium
 The dev signer never contacts the vault and produces a header no paywall would
 honour — it exercises the flow without ever being mistakable for a real payment.
 
+## Checking the seller before paying
+
+The caps and the `payTo` allowlist bound how much leaves the wallet. They do not
+say whether the URL delivers anything once it is paid. [vet402](https://vet402.com)
+pays x402 sellers with its own wallet, re-reads each payment on chain, and
+records whether the content came back. Its check is a free GET with no API key,
+so an agent can ask it right before `1claw pay`.
+
+```bash
+#!/bin/sh
+set -eu
+URL="$1"
+ENC=$(python3 -c 'import sys,urllib.parse as u
+print(u.quote(sys.argv[1],safe=""))' "$URL")
+CHECK=$(curl -sfL "https://vet402.com/api/v1/check?url=$ENC")
+REC=$(printf '%s' "$CHECK" | jq -r '.recommendation // "none"')
+WHY=$(printf '%s' "$CHECK" | jq -r 'if .not_in_catalog then "not_in_catalog"
+  else (.reason_codes // []) | join(",") end')
+if [ "$REC" = "BLOCK" ]
+then
+  echo "vet402: BLOCK ($WHY). Not paying $URL" >&2
+  exit 1
+fi
+if [ "$REC" != "ALLOW" ] && [ "${ALLOW_UNVERIFIED:-0}" != "1" ]
+then
+  echo "vet402: $REC ($WHY). Set ALLOW_UNVERIFIED=1 to pay anyway" >&2
+  exit 1
+fi
+exec 1claw pay --agent "$AGENT_ID" "$URL"
+```
+
+`recommendation` is `ALLOW`, `WARN`, `BLOCK` or `null`. `null` means the URL is
+not in the catalogs vet402 reads, which says nothing about the URL itself.
+`reason_codes` says why, for example `l1_not_attempted` (vet402 has not paid
+this URL yet) or `l1_stale` (the last delivery vet402 recorded is older than 30
+days). While `spending_halted` is `true`, vet402 signs no new purchases and
+keeps its records as they are.
+
+The same answer can seed the allowlist. `verified_pay_to_by_network` lists the
+`payTo` that vet402 paid and saw deliver, per network, and can be empty. This
+prints the Base addresses for a list of URLs:
+
+```bash
+for URL in "$@"; do
+  ENC=$(python3 -c 'import sys,urllib.parse as u
+print(u.quote(sys.argv[1],safe=""))' "$URL")
+  curl -sfL "https://vet402.com/api/v1/check?url=$ENC" |
+    jq -r 'select(.recommendation=="ALLOW")
+      | .verified_pay_to_by_network[] | select(.network=="eip155:8453") | .pay_to'
+done | sort -u | jq -R . | jq -s '{pay_payto_allowlist: .}'
+```
+
+A human reviews the list and sends it with `PATCH /v1/agents/$AGENT_ID/pay/settings`,
+with a re-authentication token in `X-Auth-Confirm` as described above. Do not
+send an empty list: for an agent that pays unattended, `[]` means it can pay no one.
+
+How vet402 measures: [vet402.com/observatory/methodology](https://vet402.com/observatory/methodology).
+
 ## What can be paid
 
 Two schemes, chosen by the chain rather than by a flag — EIP-3009 is an ERC-20
