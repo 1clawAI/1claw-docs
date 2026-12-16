@@ -8,6 +8,12 @@ sidebar_label: "2026"
 
 ### 2026-12 (latest)
 
+### 2026-12-16 {#2026-12-16}
+
+**Signed approval receipts.** When a person approves or rejects a request, the approval now carries a `receipt`: a compact JWS (EdDSA) that anyone can verify offline against `/.well-known/approval-receipt-keys.json`, with no call to 1Claw. It names the approval, the decision, the person's stable user id (never an email), when they decided, the check actually done (`auth_method`: `session`, `password`, `passkey`, `totp`, `email_link`, `sms_reply` or `platform_app`), the risk tier, and a hash of what they were shown. Send an optional `challenge` (base64url, up to 64 bytes) with `POST /v1/approvals/request` and it is copied into the receipt unchanged, so the receipt proves which statement was approved. Rejections get a receipt too; expired and cancelled approvals do not. Receipt keys are separate from the access-token keys, and retired keys stay listed. The agent status poll (`GET /v1/approvals/{id}/status`) now also returns `risk_tier`, `decided_by`, `decided_at` and the receipt fields. SDK 0.64.0 adds `verifyApprovalReceipt`. [Signed approval receipts](/docs/treasury/approval-receipts).
+
+**Wait for an approval without polling.** `?wait=N` (up to 30 seconds) on `GET /v1/approvals/{id}/status` and `GET /v1/approvals/{id}` answers as soon as the approval is decided. In the SDK: `approvals.getStatus(id, { waitSeconds: 30 })`. In the MCP: `get_approval_status` with `wait_seconds`.
+
 ### 2026-12-14 {#2026-12-14}
 
 **Runtimes: a restart right after a settings update no longer runs two instances.** Updating a running runtime's settings queues a redeploy in the background. A restart sent within a few seconds recreated the service, and the queued redeploy then landed on top of it: for up to a minute two instances served requests and split them between them. A restart or stop now supersedes the queued redeploy, and applies the saved settings itself. A runtime is always capped at one instance; a settings change applied to a runtime you do not restart still replaces its instance, with a brief overlap while the old one drains.

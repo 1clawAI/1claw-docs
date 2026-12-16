@@ -17131,6 +17131,119 @@ By default the runtime serves a chat bridge. To use Claude Code as a headless wo
 
 ---
 
+## Sign in to websites from Claude
+
+---
+title: Sign in to websites from Claude
+description: Let Claude log into websites for you with 1Claw Inject. The password stays in your vault and is typed by the Browser Bridge, never by the model.
+sidebar_position: 7
+---
+
+# Sign in to websites from Claude
+
+[1Claw Inject](https://github.com/1clawAI/1claw-inject) lets Claude sign in to
+websites on your behalf without ever seeing your password. The password lives
+in your vault. When Claude needs to sign in, the
+[Browser Bridge](/docs/agents/browser-bridge) opens the site's login page and
+types it. Claude gets back a status.
+
+It is open source (Apache-2.0) and runs on your own computer.
+
+## Install
+
+Pick the one that matches where you use Claude.
+
+**Claude Desktop (chat).** Download
+[`1claw-inject.mcpb`](https://github.com/1clawAI/1claw-inject/releases/latest/download/1claw-inject.mcpb)
+and open it with Claude Desktop. There is nothing to fill in.
+
+**Claude Code, or Cowork on your own computer.** Install the plugin:
+
+```
+/plugin install 1claw-inject --marketplace 1clawAI/1claw-inject
+```
+
+**Any other MCP client** (Cursor, Windsurf, VS Code and others). Add a stdio
+server:
+
+```json
+{
+  "mcpServers": {
+    "1claw-inject": { "command": "npx", "args": ["-y", "@1claw/inject", "mcp"] }
+  }
+}
+```
+
+You need a 1Claw account, Node.js 20.10 or newer, and a Chromium-family browser
+(Chrome, Edge, Brave and others).
+
+## Set up a site
+
+No API key is involved. Ask Claude:
+
+> Set up sign-in for https://example.com/login, my username is me@example.com
+
+1. Claude gives you a short code, and a 1Claw page opens in your browser.
+2. Check the page shows the same code. Type the site's password there, twice,
+   and approve once with your passkey.
+3. Tell Claude you are done.
+
+That one approval stores the password, creates the binding, pairs your machine
+and gives its agent read access to that one password. The password goes from
+the page straight into your vault. See
+[Hosted setup](/docs/agents/browser-bridge#hosted-setup-no-api-key) for what
+happens underneath.
+
+Repeat for each site. After the first, you can ask for several at once and
+approve them in any order.
+
+## Use it
+
+- *"Sign in to example and tell me what is on my account page."*
+- *"What sites are set up?"*
+- *"Remove example."*
+
+Sites follow the binding, not the machine: a site you set up once works on
+every machine you have paired, and a binding you add in the dashboard shows up
+in Claude if that machine's agent can read its password.
+
+Removing a site deletes the binding for every machine. The stored password
+stays in your vault until you delete it in the dashboard.
+
+## What Claude can and cannot do
+
+| Claude can | Claude cannot |
+|---|---|
+| Ask for a sign-in on a site you set up | See, choose or supply a password |
+| Read pages on set-up sites, as you | Open a site that is not set up |
+| Start a setup request for you to approve | Approve anything, or choose which page receives the password |
+| Remove a site when you ask | Delete a stored password |
+
+Keeping the password from Claude does not limit what Claude does once signed
+in. Set up only sites you are content for Claude to browse as you.
+
+## Which sites work
+
+A login page with the username and password on the same page, served over
+`https`. Sites that ask for the username first, put the form in an embedded
+frame, or need a CAPTCHA or a second factor at login are not supported yet.
+
+## Losing a machine
+
+A paired machine holds a device credential and an agent key, no password.
+Revoke the device under **Browser Bridge** in the dashboard; see
+[Losing a laptop](/docs/agents/browser-bridge#losing-a-laptop).
+
+## More
+
+- [1Claw Inject on GitHub](https://github.com/1clawAI/1claw-inject): source,
+  terminal demo, troubleshooting and the privacy note
+- [Browser Bridge](/docs/agents/browser-bridge): how a fill is authorised and
+  what the gate refuses
+
+
+---
+
 ## CLI
 
 ---
@@ -23432,6 +23545,7 @@ What keeps a job grant narrow:
 - **It is not an API token.** It works on the two `/v1/job-access` routes and nowhere else.
 - **It is bound to the holder's key.** Every request carries `X-1Claw-Job-Counter`, a number that goes up each time, and `X-1Claw-Job-Signature`, the holder's ECDSA P-256 / SHA-256 signature (raw `r||s`, base64url) over six lines joined by newlines: `1claw-job-v1`, the grant id, the method, the path, the counter, and the hex SHA-256 of the body (of the empty string for a read). A copied token is useless without the key, and a replayed request is refused.
 - **Key-type secrets are refused** (`private_key`, `ssh_key`), as they are for hosted reveals.
+- **It can only narrow what your app can already do.** Every path in a grant must be one your agent on that connection can read (or write, for a write grant) today. Permission to use a secret is not enough, so a password a user approved for use through Browser Bridge cannot be handed out as a readable grant. A path outside that is refused with 403.
 - **A user who requires their own passkey for every vault read gets no job grants** (403). Use a [hosted reveal](#showing-a-user-one-of-their-secrets) for those users.
 
 `GET .../job-grants/{grant_id}` shows the state and the uses left, and `DELETE` revokes at once. Every read and write is in the audit log as `secret.read` or `secret.write` with `via: "job_grant"`.
@@ -27299,6 +27413,12 @@ sidebar_label: "2026"
 ## 2026 {#2026}
 
 ### 2026-12 (latest)
+
+### 2026-12-16 {#2026-12-16}
+
+**Signed approval receipts.** When a person approves or rejects a request, the approval now carries a `receipt`: a compact JWS (EdDSA) that anyone can verify offline against `/.well-known/approval-receipt-keys.json`, with no call to 1Claw. It names the approval, the decision, the person's stable user id (never an email), when they decided, the check actually done (`auth_method`: `session`, `password`, `passkey`, `totp`, `email_link`, `sms_reply` or `platform_app`), the risk tier, and a hash of what they were shown. Send an optional `challenge` (base64url, up to 64 bytes) with `POST /v1/approvals/request` and it is copied into the receipt unchanged, so the receipt proves which statement was approved. Rejections get a receipt too; expired and cancelled approvals do not. Receipt keys are separate from the access-token keys, and retired keys stay listed. The agent status poll (`GET /v1/approvals/{id}/status`) now also returns `risk_tier`, `decided_by`, `decided_at` and the receipt fields. SDK 0.64.0 adds `verifyApprovalReceipt`. [Signed approval receipts](/docs/treasury/approval-receipts).
+
+**Wait for an approval without polling.** `?wait=N` (up to 30 seconds) on `GET /v1/approvals/{id}/status` and `GET /v1/approvals/{id}` answers as soon as the approval is decided. In the SDK: `approvals.getStatus(id, { waitSeconds: 30 })`. In the MCP: `get_approval_status` with `wait_seconds`.
 
 ### 2026-12-14 {#2026-12-14}
 
@@ -34945,6 +35065,153 @@ These are enforced server-side in the Intents API. The AA SDK never sees a signa
 
 ---
 
+## Signed approval receipts
+
+---
+title: Signed approval receipts
+description: Prove offline that a person approved or rejected one specific request. Every decided approval returns a signed receipt you can verify against published keys, with no call to 1Claw.
+sidebar_position: 66
+---
+
+# Signed approval receipts
+
+When a person decides an [approval](/docs/treasury/approvals), 1Claw signs a **receipt**: a small token that says who decided what, when, and how they were checked. Anyone holding the published public keys can verify it offline. That lets systems with no server in the middle, such as several machines sharing one record, each check for themselves that a person really approved, instead of trusting whichever machine asked.
+
+Approved and rejected decisions both get a receipt, so a "no" can be proven as well as a "yes". Expired and cancelled approvals get none, because no person decided them.
+
+## 1. Tie the request to one statement
+
+Send an optional `challenge` when you request the approval: base64url without padding, 1 to 64 bytes once decoded. The usual choice is the sha256 of the exact statement being approved, such as an answer or a commit.
+
+```bash
+CHALLENGE=$(printf '%s' "$STATEMENT" | openssl dgst -sha256 -binary | basenc --base64url | tr -d '=')
+
+curl -s -X POST https://api.1claw.co/v1/approvals/request \
+  -H "Authorization: Bearer $AGENT_TOKEN" -H "Content-Type: application/json" \
+  -d "{
+    \"action\": \"whisper.decide\",
+    \"target_type\": \"decision\",
+    \"target_id\": \"D-Klk4Dw\",
+    \"summary\": {\"title\": \"Adopt answer D-Klk4Dw\"},
+    \"challenge\": \"$CHALLENGE\"
+  }"
+```
+
+1Claw stores the challenge and copies it into the receipt unchanged.
+
+## 2. Wait for the decision
+
+Poll the status, or long-poll it so the answer arrives as soon as the person decides:
+
+```bash
+curl -s "https://api.1claw.co/v1/approvals/$APPROVAL_ID/status?wait=30" \
+  -H "Authorization: Bearer $AGENT_TOKEN"
+```
+
+`wait` holds the request for up to 30 seconds and answers early once the approval is no longer `pending`. Loop on it for longer waits. It works from a laptop or any machine that cannot receive incoming calls.
+
+The agent status response has these fields:
+
+| Field | Meaning |
+|---|---|
+| `status` | `pending`, `approved`, `rejected`, `expired` (a pending approval past `expires_at`) or `cancelled` |
+| `expires_at` | When an undecided approval expires |
+| `risk_tier` | The tier actually enforced, 1 to 3 |
+| `decided_by` | The deciding person's user id. Stable per person, never an email |
+| `decided_at` | When it was decided (RFC 3339) |
+| `challenge` | Your challenge, as sent |
+| `auth_method` | The check actually done when the decision was made (see below) |
+| `receipt` | The signed receipt, once approved or rejected |
+| `receipt_kid` | The id of the key that signed it |
+
+People reading the full approval with `GET /v1/approvals/{id}` get the same receipt fields, and `wait` works there too.
+
+## 3. Verify the receipt
+
+The receipt is a compact JWS. Its header is `{"alg":"EdDSA","kid":"…","typ":"1claw-approval-receipt+jwt"}` and its payload is:
+
+```json
+{
+  "v": 1,
+  "approval_id": "…",
+  "org_id": "…",
+  "agent_id": "…",
+  "action": "whisper.decide",
+  "target_type": "decision",
+  "target_id": "D-Klk4Dw",
+  "challenge": "<your challenge, or null>",
+  "summary_sha256": "<hex sha256 of what the person was shown>",
+  "decision": "approved",
+  "decided_by": "<user id>",
+  "decided_at": "2026-12-16T17:23:00Z",
+  "auth_method": "passkey",
+  "risk_tier": 2,
+  "iat": 1797441780
+}
+```
+
+With the TypeScript SDK (`@1claw/sdk` 0.64.0 or later):
+
+```typescript
+import { verifyApprovalReceipt } from "@1claw/sdk";
+
+const keys = await fetch("https://api.1claw.co/.well-known/approval-receipt-keys.json").then((r) => r.json());
+const payload = await verifyApprovalReceipt(status.receipt, keys, {
+  challenge: CHALLENGE,
+  approvalId: APPROVAL_ID,
+});
+// payload.decision is "approved" or "rejected"
+```
+
+`verifyApprovalReceipt` throws unless the key is in the set and matches its fingerprint, the signature is valid, `typ` is `1claw-approval-receipt+jwt`, and the challenge and approval id match the ones you pass.
+
+To verify by hand: find the key whose `kid` equals the header's `kid`, then check the Ed25519 signature over `<header>.<payload>` (the first two parts of the receipt, as sent).
+
+### What `auth_method` means
+
+| Value | The decision was made |
+|---|---|
+| `session` | in the dashboard or API while signed in, with no step-up required (risk tier 1, or any rejection) |
+| `password`, `passkey`, `totp` | with that step-up check, done just before deciding (approving at risk tier 2 or 3; tier 3 refuses a password) |
+| `email_link` | from the one-time link in the approval email (approving at risk tier 1 only; a rejection at any tier) |
+| `sms_reply` | by text reply (tier 1 only; see [SMS approvals](/docs/agents/sms-approvals)) |
+| `platform_app` | in a connected platform's app, acting for the person |
+
+A passkey reports that the person was verified. It cannot say whether that was a face, a fingerprint or a PIN, so there is no `biometric` value.
+
+### What `summary_sha256` covers
+
+The lowercase hex sha256 of this JSON, with keys sorted at every level and no whitespace:
+
+```json
+{"human_summary": <string or null>, "payload": <payload>, "summary": <summary>}
+```
+
+Read `summary`, `payload` and `human_summary` from the approval to recompute it (the SDK exports `approvalSummarySha256`). Use strings or integers for amounts: decimal numbers can be written more than one way.
+
+## Signing keys
+
+The keys are published at:
+
+```
+https://api.1claw.co/.well-known/approval-receipt-keys.json
+```
+
+- Each key's `kid` is its [RFC 7638](https://www.rfc-editor.org/rfc/rfc7638) thumbprint (SHA-256, base64url), so a key can be checked against its id.
+- A retired key stays in the list with its `retired_at` date, for good. Receipts kept in your records will still verify years from now.
+- These keys only sign receipts. They never sign access tokens, and the token keys at `/.well-known/jwks.json` never sign receipts.
+
+To pin the keys rather than fetch them, ship these fingerprints:
+
+| kid (RFC 7638 thumbprint) | Public key (`x`) | In use since | Retired |
+|---|---|---|---|
+| `iKmk-RvdPi6yLY43tgVPPCWVJmENctolui2Ui8UUe5o` | `By_sWO6SXGY8ZFAK3gEjzsR3tABJC9xQtdoJa5ozPLg` | 2026-12-16 | |
+
+A new key is added to this table before it signs its first receipt.
+
+
+---
+
 ## Human-in-the-loop approvals
 
 ---
@@ -35167,6 +35434,10 @@ await client.approvals.decide(approvalId, "rejected", { reason: "Not this order"
 </TabItem>
 </Tabs>
 
+### Waiting for the decision and proving it
+
+An agent can long-poll instead of polling every few seconds: `GET /v1/approvals/{id}/status?wait=30` answers as soon as the approval is decided, or after 30 seconds. Once an approval is approved or rejected, the response also carries a **signed receipt** that anyone can verify offline. Send a `challenge` with the request to tie the receipt to one exact statement. See [Signed approval receipts](/docs/treasury/approval-receipts).
+
 ### Auto-execution on approval
 
 Some approvals do something when approved: 1Claw applies the policy change,
@@ -35316,6 +35587,7 @@ curl -X POST https://api.1claw.co/v1/webhooks \
 
 ## Further reading
 
+- [Signed approval receipts](/docs/treasury/approval-receipts) to prove a decision offline
 - [Safe integration](/docs/treasury/safe-multisig) for multisig treasury proposals
 - [Transaction guardrails](/docs/agents/intents/guardrails#transaction-guardrails) for programmatic limits
 - [Agent self-enrollment](/docs/agents/self-enrollment) for the self-onboarding flow

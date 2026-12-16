@@ -183,7 +183,7 @@ Long-form detail lives in linked files so this index stays short:
 <!-- AUTO-GENERATED-DOC-INDEX:START -->
 ## Documentation index
 
-Complete index of 191 doc pages on 1claw.co/docs. Full content: https://1claw.co/docs/llms-full.txt
+Complete index of 193 doc pages on 1claw.co/docs. Full content: https://1claw.co/docs/llms-full.txt
 
 ### Introduction (1)
 
@@ -274,7 +274,7 @@ Complete index of 191 doc pages on 1claw.co/docs. Full content: https://1claw.co
 - [Request pipeline](https://1claw.co/docs/reference/request-pipeline)
 - [Shroud supported models](https://1claw.co/docs/reference/shroud-supported-models)
 
-### Integrations (28)
+### Integrations (29)
 
 - [Agent discovery & machine-readable metadata](https://1claw.co/docs/integrations/agent-discovery)
 - [Agent frameworks (Eliza, GOAT, LangChain, CrewAI)](https://1claw.co/docs/integrations/agent-frameworks)
@@ -282,6 +282,7 @@ Complete index of 191 doc pages on 1claw.co/docs. Full content: https://1claw.co
 - [Vercel AI SDK and OpenAI Agents SDK](https://1claw.co/docs/integrations/ai-sdk-integration)
 - [Base MCP, Secured](https://1claw.co/docs/integrations/base-mcp-secure)
 - [Setup 1Claw with Claude Code](https://1claw.co/docs/integrations/claude-code)
+- [Sign in to websites from Claude](https://1claw.co/docs/integrations/claude-sign-in)
 - [CLI](https://1claw.co/docs/integrations/cli)
 - [Coinbase Wallet and Smart Wallet](https://1claw.co/docs/integrations/coinbase-smart-wallet)
 - [CrewAI integration](https://1claw.co/docs/integrations/crewai)
@@ -305,9 +306,10 @@ Complete index of 191 doc pages on 1claw.co/docs. Full content: https://1claw.co
 - [wagmi + RainbowKit integration](https://1claw.co/docs/integrations/wagmi-rainbowkit)
 - [Web3Auth integration](https://1claw.co/docs/integrations/web3auth)
 
-### Treasury Policy (11)
+### Treasury Policy (12)
 
 - [Account Abstraction (ERC-4337)](https://1claw.co/docs/treasury/account-abstraction)
+- [Signed approval receipts](https://1claw.co/docs/treasury/approval-receipts)
 - [Human-in-the-loop approvals](https://1claw.co/docs/treasury/approvals)
 - [Embedded Wallets — 2-Minute Quickstart](https://1claw.co/docs/treasury/embedded-wallets)
 - [Treasury Wallets](https://1claw.co/docs/treasury/overview)

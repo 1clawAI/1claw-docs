@@ -218,6 +218,10 @@ await client.approvals.decide(approvalId, "rejected", { reason: "Not this order"
 </TabItem>
 </Tabs>
 
+### Waiting for the decision and proving it
+
+An agent can long-poll instead of polling every few seconds: `GET /v1/approvals/{id}/status?wait=30` answers as soon as the approval is decided, or after 30 seconds. Once an approval is approved or rejected, the response also carries a **signed receipt** that anyone can verify offline. Send a `challenge` with the request to tie the receipt to one exact statement. See [Signed approval receipts](/docs/treasury/approval-receipts).
+
 ### Auto-execution on approval
 
 Some approvals do something when approved: 1Claw applies the policy change,
@@ -367,6 +371,7 @@ curl -X POST https://api.1claw.co/v1/webhooks \
 
 ## Further reading
 
+- [Signed approval receipts](/docs/treasury/approval-receipts) to prove a decision offline
 - [Safe integration](/docs/treasury/safe-multisig) for multisig treasury proposals
 - [Transaction guardrails](/docs/agents/intents/guardrails#transaction-guardrails) for programmatic limits
 - [Agent self-enrollment](/docs/agents/self-enrollment) for the self-onboarding flow
