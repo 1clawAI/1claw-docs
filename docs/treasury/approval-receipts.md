@@ -81,7 +81,7 @@ The receipt is a compact JWS. Its header is `{"alg":"EdDSA","kid":"…","typ":"1
 }
 ```
 
-With the TypeScript SDK (`@1claw/sdk` 0.64.0 or later):
+With the TypeScript SDK (`@1claw/sdk` 0.63.25 or later):
 
 ```typescript
 import { verifyApprovalReceipt } from "@1claw/sdk";
