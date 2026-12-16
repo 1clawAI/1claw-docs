@@ -346,6 +346,7 @@ const sidebars: SidebarsConfig = {
                         "integrations/scaffold-agent",
                         "integrations/base-mcp-secure",
                         "integrations/claude-code",
+                        "integrations/claude-sign-in",
                         "integrations/agent-templates",
                         "integrations/ecosystem",
                         "integrations/muse",
