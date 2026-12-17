@@ -62,7 +62,7 @@ Set `ONECLAW_LOCAL_ONLY=true` to start the server with only the `inspect_content
 
 ## Toolsets — what a session actually sees
 
-The server ships 165 tools, but a session is only offered the **toolsets its agent is entitled to**. A vault-only agent sees 28 tools; an agent with intents and execution enabled sees 55. The MCP configuration is unchanged — the shaping comes from the agent's own flags in the dashboard.
+The server ships 169 tools, but a session is only offered the **toolsets its agent is entitled to**. A vault-only agent sees 28 tools; an agent with intents and execution enabled sees 55. The MCP configuration is unchanged — the shaping comes from the agent's own flags in the dashboard.
 
 | Toolset | Offered when | What's in it |
 | --- | --- | --- |
@@ -74,6 +74,7 @@ The server ships 165 tools, but a session is only offered the **toolsets its age
 | `cards` | agent has **Cards** enabled | cards and gift cards |
 | `memory` | agent has **Memory** enabled | memory tools + `get_peer_context` |
 | `channels` | agent has **Shroud** enabled | Telegram / WhatsApp / Discord channels |
+| `relays` | agent is on an [agent relay](/docs/treasury/agent-relays) | `list_relays`, `send_relay_message`, `read_relay_inbox`, `ack_relay_message` |
 | `directory` | agent is **discoverable** | agent directory + job board |
 | `treasury`, `delegation`, `chat`, `automations`, `runtimes`, `notification` | opt-in only | no per-agent flag exists for these — request them explicitly |
 | `admin` | never on an agent session | human-only endpoints (policies, sub-orgs, approval votes, Safe migration) |

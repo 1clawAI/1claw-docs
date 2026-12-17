@@ -361,7 +361,7 @@ Partner-key secret engine for short-lived Bankr wallet API keys. Store the long-
 
 ## MCP Tools Reference
 
-The server ships 165 tools grouped into **toolsets**, and a session is only offered the toolsets its agent is entitled to. If a tool below is missing from `tools/list`, the agent is not entitled to its toolset — do not retry it by name; the server refuses hidden tools.
+The server ships 169 tools grouped into **toolsets**, and a session is only offered the toolsets its agent is entitled to. If a tool below is missing from `tools/list`, the agent is not entitled to its toolset — do not retry it by name; the server refuses hidden tools.
 
 | Toolset | Offered when |
 | --- | --- |
@@ -369,6 +369,7 @@ The server ships 165 tools grouped into **toolsets**, and a session is only offe
 | `intents` | agent has `intents_api_enabled` |
 | `execute` | agent has `execution_intents_enabled` |
 | `cards` / `memory` / `channels` / `directory` | `cards_enabled` / `memory_enabled` / `shroud_enabled` / `discoverable` |
+| `relays` | an owner has put the agent on an agent relay (from the token exchange), else opt-in |
 | `treasury` / `delegation` | the agent signs for a treasury / has an active delegation (from the token exchange), else opt-in |
 | `chat`, `automations`, `runtimes`, `notification` | opt-in via `ONECLAW_MCP_TOOLSETS` (stdio) or `X-1Claw-Toolsets` (hosted): comma list or `all` |
 | `admin`, `platform` | never on an agent session |
