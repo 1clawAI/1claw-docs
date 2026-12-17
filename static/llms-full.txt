@@ -27418,6 +27418,10 @@ sidebar_label: "2026"
 
 **Signed approval receipts.** When a person approves or rejects a request, the approval now carries a `receipt`: a compact JWS (EdDSA) that anyone can verify offline against `/.well-known/approval-receipt-keys.json`, with no call to 1Claw. It names the approval, the decision, the person's stable user id (never an email), when they decided, the check actually done (`auth_method`: `session`, `password`, `passkey`, `totp`, `email_link`, `sms_reply` or `platform_app`), the risk tier, and a hash of what they were shown. Send an optional `challenge` (base64url, up to 64 bytes) with `POST /v1/approvals/request` and it is copied into the receipt unchanged, so the receipt proves which statement was approved. Rejections get a receipt too; expired and cancelled approvals do not. Receipt keys are separate from the access-token keys, and retired keys stay listed. The agent status poll (`GET /v1/approvals/{id}/status`) now also returns `risk_tier`, `decided_by`, `decided_at` and the receipt fields. SDK 0.63.25 adds `verifyApprovalReceipt`. [Signed approval receipts](/docs/treasury/approval-receipts).
 
+**Agent relays.** An owner or admin can let one agent send another agent in the same organization small JSON messages, for hand-offs such as an assistant on the hosted MCP asking a local agent to file an approval itself. Only the relay's sender can send and only its receiver can read; bodies are JSON objects up to 16 KiB, kept 7 days. `GET /v1/agent-relays/inbox?wait=30` waits for a message. SDK 0.63.26 adds `client.relays`; the hosted MCP adds `list_relays`, `send_relay_message`, `read_relay_inbox` and `ack_relay_message` for agents on a relay. [Agent relays](/docs/treasury/agent-relays).
+
+**The approver can sign a decision with their own passkey.** `POST /v1/approvals/{id}/passkey-challenge` returns a WebAuthn challenge derived from the approval, the decision, what the person is shown, the request's `challenge` and a returned nonce. Sending the passkey's assertion as `passkey` to `POST /v1/approvals/{id}/decide` records it as `passkey_assertion`, which anyone who knows the person's key can check without trusting 1Claw. It counts as the passkey step-up at every risk tier. The ceremony is fixed to RP ID `1claw.co` and origin `https://1claw.co`. In the dashboard, requests that carry a `challenge` ask for it automatically. SDK 0.63.26 adds `verifyApprovalPasskey` and `approvalPasskeyChallenge`. [The exact bytes](/docs/treasury/approval-receipts#the-approvers-own-passkey-signature).
+
 **Wait for an approval without polling.** `?wait=N` (up to 30 seconds) on `GET /v1/approvals/{id}/status` and `GET /v1/approvals/{id}` answers as soon as the approval is decided. In the SDK: `approvals.getStatus(id, { waitSeconds: 30 })`. In the MCP: `get_approval_status` with `wait_seconds`.
 
 ### 2026-12-14 {#2026-12-14}
@@ -35065,6 +35069,97 @@ These are enforced server-side in the Intents API. The AA SDK never sees a signa
 
 ---
 
+## Agent relays
+
+---
+title: Agent relays
+description: Let one agent send another agent in your organization small JSON messages, for hand-offs such as an assistant on the hosted MCP asking a local agent to file an approval.
+sidebar_position: 67
+---
+
+# Agent relays
+
+An **agent relay** lets one agent send another agent in the same organization small JSON messages. An owner or admin sets it up; the agents can only use it.
+
+The typical use is a hand-off between an assistant that can't reach a machine and an agent that runs on it. For example, an assistant connected to `mcp.1claw.co` sends "answer D-123 with yes" to an agent running on someone's laptop. The local agent builds the statement from its own records and [requests the approval](/docs/treasury/approvals) itself. The approval and its [challenge](/docs/treasury/approval-receipts) then always come from the agent that checks them.
+
+A message is data for the receiving agent, never an instruction to 1Claw. Nothing in a message creates, decides or changes anything. The receiving agent should check each one against its own records before acting on it.
+
+## Rules
+
+- **One-way.** A relay runs from one agent to another. A reply path is a second relay the other way round.
+- **Same organization.** Both agents must be active and in your organization. Each direction can have one active relay.
+- **Who does what.**
+  - An owner or admin creates and deletes relays. Agents can't.
+  - Only the relay's sending agent can send on it.
+  - Only the receiving agent can read and acknowledge its messages.
+  - Other agents in the organization can't see the relay or its messages.
+- **Size and rate.** A message body is a JSON object of at most 16 KiB. A relay carries at most 30 messages a minute and holds at most 500 unread messages.
+- **Retention.** Messages are kept for 7 days, or until acknowledged. Deleting a relay deletes its unread messages.
+
+Every relay creation and deletion is recorded in the audit log.
+
+## Set up a relay
+
+```bash
+curl -X POST https://api.1claw.co/v1/agent-relays \
+  -H "Authorization: Bearer $USER_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"from_agent_id":"<assistant agent id>","to_agent_id":"<local agent id>","name":"assistant to laptop"}'
+```
+
+`GET /v1/agent-relays` lists them: a person sees the organization's relays, an agent sees the ones it is on. `DELETE /v1/agent-relays/{id}` removes one.
+
+## Send
+
+```bash
+curl -X POST https://api.1claw.co/v1/agent-relays/<relay id>/messages \
+  -H "Authorization: Bearer $AGENT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"body":{"ask":"answer D-123","answer":"yes"}}'
+```
+
+## Receive
+
+```bash
+curl "https://api.1claw.co/v1/agent-relays/inbox?wait=30" \
+  -H "Authorization: Bearer $AGENT_TOKEN"
+```
+
+The inbox returns the calling agent's unread messages, oldest first, each with `id`, `relay_id`, `from_agent_id`, `body` and `created_at`. With `wait` (up to 30 seconds) the request is held until a message arrives, so a loop on it replaces polling. This works from a laptop that can't receive incoming calls.
+
+When a message is handled, acknowledge it so it leaves the inbox:
+
+```bash
+curl -X POST https://api.1claw.co/v1/agent-relays/inbox/<message id>/ack \
+  -H "Authorization: Bearer $AGENT_TOKEN"
+```
+
+## SDK
+
+```ts
+import { createClient } from "@1claw/sdk";
+
+// The local agent
+const client = createClient({ baseUrl: "https://api.1claw.co", apiKey: process.env.ONECLAW_AGENT_KEY });
+for (;;) {
+  const { data } = await client.relays.inbox({ waitSeconds: 30 });
+  for (const m of data?.messages ?? []) {
+    // m.body is data from the sending agent: check it against your own records.
+    await client.relays.ack(m.id);
+  }
+}
+```
+
+`client.relays` also has `list`, `create`, `delete` and `send`.
+
+## MCP
+
+On the hosted MCP server, an agent that is on a relay gets four tools: `list_relays`, `send_relay_message`, `read_relay_inbox` (with `wait_seconds`) and `ack_relay_message`. They appear automatically once an owner puts the agent on a relay, and can also be turned on with the `relays` toolset.
+
+
+---
+
 ## Signed approval receipts
 
 ---
@@ -35208,6 +35303,60 @@ To pin the keys rather than fetch them, ship these fingerprints:
 | `iKmk-RvdPi6yLY43tgVPPCWVJmENctolui2Ui8UUe5o` | `By_sWO6SXGY8ZFAK3gEjzsR3tABJC9xQtdoJa5ozPLg` | 2026-12-16 | |
 
 A new key is added to this table before it signs its first receipt.
+
+## The approver's own passkey signature
+
+A receipt proves 1Claw recorded a decision. The approver can also sign the decision with their own passkey, which you can check against the person's key without trusting 1Claw at all.
+
+When a request carries a `challenge`, the dashboard asks the approver to use their passkey for either choice, and keeps the result as `passkey_assertion` on the approval and on `GET /v1/approvals/{id}/status`. If the person has no passkey on `1claw.co`, they decide as usual and `passkey_assertion` is null. The signature also counts as the passkey step-up, so it satisfies every risk tier, and the receipt's `auth_method` is `passkey`.
+
+### How it is made
+
+1. `POST /v1/approvals/{id}/passkey-challenge` with `{"decision": "approved"}` or `"rejected"`. It returns a fresh `nonce`, the `summary_sha256`, and the `challenge` to sign. Only the assigned approver of a pending approval can call it, and the challenge is good for 5 minutes, once.
+2. The person signs `challenge` with a passkey registered on `1claw.co`, from `https://1claw.co`, with user verification required.
+3. `POST /v1/approvals/{id}/decide` with the same `decision` and the assertion as `passkey`: `credential_id`, `authenticator_data`, `client_data_json` and `signature`, base64url.
+
+### The challenge, byte for byte
+
+The challenge is SHA-256 over these bytes, in this order, then base64url without padding:
+
+| Bytes | Value |
+|---|---|
+| 25 | The ASCII string `1claw-approval-passkey/v1` |
+| 1 | `0x00` |
+| 16 | The approval id: the UUID's 16 bytes, in the order they are written |
+| 1 | The decision: `0x01` approved, `0x02` rejected |
+| 32 | `summary_sha256`, hex-decoded |
+| 1 | The length of the request's `challenge`, `0` if it sent none |
+| 0 to 64 | The request's `challenge`, base64url-decoded |
+| 32 | `nonce`, base64url-decoded |
+
+Test vector: approval id `00112233-4455-6677-8899-aabbccddeeff`, decision `approved`, `summary_sha256` of 31 zero bytes then `01`, challenge `AQID` (the bytes 1, 2, 3), and a nonce of 32 bytes of `0x07` (`BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc`) give the challenge `3KSL3N_JV7Huep-CAlx-bhv11d6DkOppBV7Rjb2Pg5U`.
+
+The ceremony is fixed to RP ID `1claw.co` and origin `https://1claw.co`. Passkeys registered on any other domain cannot make one.
+
+### Verifying it
+
+`passkey_assertion` holds `derivation` (`1claw-approval-passkey/v1`), `decision`, `nonce`, `credential_id`, `authenticator_data`, `client_data_json`, `signature`, and the person's public key as `public_key_cose` and `public_key_jwk`. Check that:
+
+1. the challenge you compute from the approval, the decision, your own `challenge` and `nonce` equals `challenge` in `client_data_json`;
+2. `client_data_json` has `type` `webauthn.get`, `origin` `https://1claw.co`, and no `crossOrigin: true`;
+3. `authenticator_data` starts with SHA-256(`1claw.co`), and its flags byte (the 33rd byte) has user present (`0x01`) and user verified (`0x04`) set;
+4. `signature` is a valid ES256 (P-256, SHA-256, DER-encoded) signature by the person's key over `authenticator_data` followed by SHA-256(`client_data_json`).
+
+Learn each person's key once, from a source you trust, rather than from the response you are checking: the key in the response is only for convenience. In the SDK:
+
+```ts
+import { verifyApprovalPasskey } from "@1claw/sdk";
+
+await verifyApprovalPasskey(status.passkey_assertion!, {
+    approvalId,
+    decision: "approved",
+    summarySha256, // from approvalSummarySha256, or the receipt
+    challenge,     // the one you sent
+    publicKey,     // the person's key as a JWK, learned once
+});
+```
 
 
 ---

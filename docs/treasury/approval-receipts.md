@@ -139,3 +139,57 @@ To pin the keys rather than fetch them, ship these fingerprints:
 | `iKmk-RvdPi6yLY43tgVPPCWVJmENctolui2Ui8UUe5o` | `By_sWO6SXGY8ZFAK3gEjzsR3tABJC9xQtdoJa5ozPLg` | 2026-12-16 | |
 
 A new key is added to this table before it signs its first receipt.
+
+## The approver's own passkey signature
+
+A receipt proves 1Claw recorded a decision. The approver can also sign the decision with their own passkey, which you can check against the person's key without trusting 1Claw at all.
+
+When a request carries a `challenge`, the dashboard asks the approver to use their passkey for either choice, and keeps the result as `passkey_assertion` on the approval and on `GET /v1/approvals/{id}/status`. If the person has no passkey on `1claw.co`, they decide as usual and `passkey_assertion` is null. The signature also counts as the passkey step-up, so it satisfies every risk tier, and the receipt's `auth_method` is `passkey`.
+
+### How it is made
+
+1. `POST /v1/approvals/{id}/passkey-challenge` with `{"decision": "approved"}` or `"rejected"`. It returns a fresh `nonce`, the `summary_sha256`, and the `challenge` to sign. Only the assigned approver of a pending approval can call it, and the challenge is good for 5 minutes, once.
+2. The person signs `challenge` with a passkey registered on `1claw.co`, from `https://1claw.co`, with user verification required.
+3. `POST /v1/approvals/{id}/decide` with the same `decision` and the assertion as `passkey`: `credential_id`, `authenticator_data`, `client_data_json` and `signature`, base64url.
+
+### The challenge, byte for byte
+
+The challenge is SHA-256 over these bytes, in this order, then base64url without padding:
+
+| Bytes | Value |
+|---|---|
+| 25 | The ASCII string `1claw-approval-passkey/v1` |
+| 1 | `0x00` |
+| 16 | The approval id: the UUID's 16 bytes, in the order they are written |
+| 1 | The decision: `0x01` approved, `0x02` rejected |
+| 32 | `summary_sha256`, hex-decoded |
+| 1 | The length of the request's `challenge`, `0` if it sent none |
+| 0 to 64 | The request's `challenge`, base64url-decoded |
+| 32 | `nonce`, base64url-decoded |
+
+Test vector: approval id `00112233-4455-6677-8899-aabbccddeeff`, decision `approved`, `summary_sha256` of 31 zero bytes then `01`, challenge `AQID` (the bytes 1, 2, 3), and a nonce of 32 bytes of `0x07` (`BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc`) give the challenge `3KSL3N_JV7Huep-CAlx-bhv11d6DkOppBV7Rjb2Pg5U`.
+
+The ceremony is fixed to RP ID `1claw.co` and origin `https://1claw.co`. Passkeys registered on any other domain cannot make one.
+
+### Verifying it
+
+`passkey_assertion` holds `derivation` (`1claw-approval-passkey/v1`), `decision`, `nonce`, `credential_id`, `authenticator_data`, `client_data_json`, `signature`, and the person's public key as `public_key_cose` and `public_key_jwk`. Check that:
+
+1. the challenge you compute from the approval, the decision, your own `challenge` and `nonce` equals `challenge` in `client_data_json`;
+2. `client_data_json` has `type` `webauthn.get`, `origin` `https://1claw.co`, and no `crossOrigin: true`;
+3. `authenticator_data` starts with SHA-256(`1claw.co`), and its flags byte (the 33rd byte) has user present (`0x01`) and user verified (`0x04`) set;
+4. `signature` is a valid ES256 (P-256, SHA-256, DER-encoded) signature by the person's key over `authenticator_data` followed by SHA-256(`client_data_json`).
+
+Learn each person's key once, from a source you trust, rather than from the response you are checking: the key in the response is only for convenience. In the SDK:
+
+```ts
+import { verifyApprovalPasskey } from "@1claw/sdk";
+
+await verifyApprovalPasskey(status.passkey_assertion!, {
+    approvalId,
+    decision: "approved",
+    summarySha256, // from approvalSummarySha256, or the receipt
+    challenge,     // the one you sent
+    publicKey,     // the person's key as a JWK, learned once
+});
+```

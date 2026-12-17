@@ -183,7 +183,7 @@ Long-form detail lives in linked files so this index stays short:
 <!-- AUTO-GENERATED-DOC-INDEX:START -->
 ## Documentation index
 
-Complete index of 193 doc pages on 1claw.co/docs. Full content: https://1claw.co/docs/llms-full.txt
+Complete index of 194 doc pages on 1claw.co/docs. Full content: https://1claw.co/docs/llms-full.txt
 
 ### Introduction (1)
 
@@ -306,9 +306,10 @@ Complete index of 193 doc pages on 1claw.co/docs. Full content: https://1claw.co
 - [wagmi + RainbowKit integration](https://1claw.co/docs/integrations/wagmi-rainbowkit)
 - [Web3Auth integration](https://1claw.co/docs/integrations/web3auth)
 
-### Treasury Policy (12)
+### Treasury Policy (13)
 
 - [Account Abstraction (ERC-4337)](https://1claw.co/docs/treasury/account-abstraction)
+- [Agent relays](https://1claw.co/docs/treasury/agent-relays)
 - [Signed approval receipts](https://1claw.co/docs/treasury/approval-receipts)
 - [Human-in-the-loop approvals](https://1claw.co/docs/treasury/approvals)
 - [Embedded Wallets — 2-Minute Quickstart](https://1claw.co/docs/treasury/embedded-wallets)
