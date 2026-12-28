@@ -392,6 +392,8 @@ const sidebars: SidebarsConfig = {
                 "security/compliance",
             ],
         },
+        "scan/overview",
+        "redclaw/overview",
         {
             type: "category",
             label: "Reference",
