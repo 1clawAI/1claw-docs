@@ -6,6 +6,44 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/for-ai",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.1claw.co"
+        }
+      ],
+      "destination": "https://1claw.co/for-ai",
+      "permanent": true
+    },
+    {
+      "source": "/for-ai",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.docs.1claw.co"
+        }
+      ],
+      "destination": "https://1claw.co/for-ai",
+      "permanent": true
+    },
+    {
+      "source": "/for-ai",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.1claw.xyz"
+        }
+      ],
+      "destination": "https://1claw.co/for-ai",
+      "permanent": true
+    },
+    {
+      "source": "/docs/for-ai",
+      "destination": "https://1claw.co/for-ai",
+      "permanent": true
+    },
+    {
       "source": "/",
       "has": [
         {
