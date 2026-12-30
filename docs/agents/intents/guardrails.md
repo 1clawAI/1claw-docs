@@ -147,7 +147,7 @@ request server-side, from the payload that was stored when the `202` was
 issued. Poll for the outcome instead:
 
 - `GET /v1/approvals/{approval_id}` — or `/status` for just the state
-- `GET /v1/transactions/{transaction_id}` for a transaction
+- `GET /v1/agents/{agent_id}/transactions/{transaction_id}` for a transaction
 
 **Changed 2026-10-12.** There used to be `resume_tx_id` and
 `resume_after_approval_id` request fields, and you were told to resubmit with

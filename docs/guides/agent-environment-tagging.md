@@ -145,7 +145,8 @@ await client.agents.update(agentId, {
 });
 
 // Omit environment when env_auto_resolve is true on the agent JWT
-const { vars } = await client.envVars.resolve(vaultId);
+const { data } = await client.envVars.resolve(vaultId);
+// data.vars
 ```
 
 ## Typical workflow

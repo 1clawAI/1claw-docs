@@ -126,7 +126,8 @@ await client.envVars.create(vaultId, {
   sensitive: true,
 });
 
-const { vars, sources } = await client.envVars.resolve(vaultId, "production");
+const { data } = await client.envVars.resolve(vaultId, "production");
+// data.vars, data.sources
 ```
 
 See [JavaScript SDK — Environment Variables](/docs/sdks/javascript#environment-variables) for the full API surface.

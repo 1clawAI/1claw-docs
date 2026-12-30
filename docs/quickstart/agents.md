@@ -125,6 +125,7 @@ const client = createClient({
 from oneclaw import create_client
 
 client = create_client(api_key="ocv_your_agent_key")
+client.agents.me()  # the first request exchanges the key for a JWT
 print(client.resolved_agent_id)
 ```
 

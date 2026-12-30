@@ -259,10 +259,12 @@ Supported chains: `ethereum`, `bitcoin`, `solana`, `xrp`, `cardano`, `tron`. Ava
 
 ```bash
 1claw treasury proposal create <treasury-id> \
-  --to 0xRecipient --value 1000000000000000 --chain ethereum
+  --to 0xRecipient --value 1000000000000000 \
+  --nonce 42 --safe-tx-hash 0x...
 1claw treasury proposal list <treasury-id>
 1claw treasury proposal get <treasury-id> <id>
-1claw treasury proposal sign <treasury-id> <id> --signature 0x... --decision approve
+1claw treasury proposal sign <treasury-id> <id> \
+  --signature 0x... --signer-address 0xOwner --decision approve
 1claw treasury proposal execute <treasury-id> <id>
 1claw treasury proposal cancel <treasury-id> <id>
 ```
@@ -909,21 +911,23 @@ In a standalone Cloud Run deploy there is no host daemon, so the container uses 
 ## Cedar policies (Team+)
 
 ```bash
-1claw cedar-policy create --policy-text '<cedar policy>' --description "deny-prod-writes"
+1claw cedar-policy create --name deny-prod-writes --policy-text '<cedar policy>'
 1claw cedar-policy list
 1claw cedar-policy get <id>
 1claw cedar-policy delete <id>
-1claw cedar-policy test --principal 'agent:...' --action read --resource 'secrets/prod/*'
+1claw cedar-policy test --principal-type agent --principal-id <agent-id> \
+  --action read --resource-path prod/db-url --vault-id <vault-id>
 ```
 
 ## OPA policies (Business+)
 
 ```bash
-1claw opa-policy create --rego '<rego policy>' --description "require-mfa"
+1claw opa-policy create --name require-mfa --rego '<rego policy>'
 1claw opa-policy list
 1claw opa-policy get <id>
 1claw opa-policy delete <id>
-1claw opa-policy test --input '{"principal_type":"agent"}'
+1claw opa-policy test --principal-type agent --principal-id <agent-id> \
+  --action read --resource-path prod/db-url --vault-id <vault-id>
 ```
 
 ## Sub-organizations (Pro+)
@@ -935,8 +939,8 @@ In a standalone Cloud Run deploy there is no host daemon, so the container uses 
 1claw sub-org archive <id>
 1claw sub-org grant <id> --permission admin
 1claw sub-org revoke <id> admin
-1claw sub-org add-user <id> --user-id <user-id>
-1claw sub-org wallets <id> --chains ethereum,solana
+1claw sub-org add-user <id> --email dev@example.com --role member
+1claw sub-org wallets <id>                         # All supported chains
 ```
 
 ## Portfolio

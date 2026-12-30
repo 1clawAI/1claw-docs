@@ -24,7 +24,7 @@ Run the **[Python SDK example](https://github.com/1clawAI/1claw-examples/tree/ma
 pip install oneclaw
 ```
 
-Requires Python 3.10+.
+Requires Python 3.9+.
 
 ## Quick start
 
@@ -64,7 +64,8 @@ from oneclaw import create_client
 # Agent keys (ocv_) auto-exchange for JWTs and refresh before expiry
 client = create_client(api_key="ocv_your_agent_key")
 
-# Agent ID is auto-discovered from the token exchange
+# The first request exchanges the key and sets the agent ID; until then it is None
+client.agents.me()
 print(client.resolved_agent_id)
 
 vault_id = "your-vault-id"
@@ -100,7 +101,7 @@ The client does not read credentials from environment variables; pass them to `c
 | `client.agents` | `create`, `list`, `get`, `update`, `delete`, `enroll`, `submit_transaction`, `sign_intent` |
 | `client.policies` | `create`, `list`, `delete` |
 | `client.signing_keys` | `create`, `list`, `rotate`, `deactivate`, `balance` |
-| `client.sharing` | `create`, `list_outbound`, `list_inbound`, `get`, `accept`, `decline`, `delete`, `access` |
+| `client.sharing` | `create`, `list_outbound`, `list_inbound`, `accept`, `decline`, `revoke`, `access` |
 | `client.audit` | `list`, `verify` |
 | `client.billing` | `subscription`, `subscribe`, `portal`, `credit_balance`, `credit_transactions`, `credit_topup` |
 | `client.bindings` | `create`, `list`, `execute`, `test` (Execution Intents) |
@@ -124,7 +125,7 @@ else:
 from oneclaw import create_client
 
 client = create_client(api_key="ocv_...")
-agent_id = client.resolved_agent_id
+agent_id = client.agents.me().data["id"]
 
 resp = client.agents.submit_transaction(
     agent_id,

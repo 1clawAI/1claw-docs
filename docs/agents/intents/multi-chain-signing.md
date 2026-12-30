@@ -85,7 +85,7 @@ Repeat for each chain the agent needs (`bitcoin`, `solana`, `xrp`, `cardano`, `t
 | Rotate | `POST /v1/agents/{id}/signing-keys/{chain}/rotate` | `client.signingKeys.rotate(agentId, chain)` |
 | Deactivate | `DELETE /v1/agents/{id}/signing-keys/{chain}` | `client.signingKeys.deactivate(agentId, chain)` |
 | Export | `POST /v1/agents/{id}/signing-keys/{chain}/export` | `client.signingKeys.export(agentId, chain, password)` (sent as `X-Auth-Confirm`) |
-| Import (BYOK) | `POST /v1/agents/{id}/signing-keys/{chain}/import` | `client.signingKeys.importKey(agentId, chain, { private_key, format })` |
+| Import (BYOK) | `POST /v1/agents/{id}/signing-keys/{chain}/import` | `client.signingKeys.importKey(agentId, chain, { private_key, format }, password)` |
 
 Only human users can provision, rotate, export, and import keys — agents receive 403.
 
@@ -105,7 +105,7 @@ Bring your own key: import an existing private key for a chain instead of genera
 const { data: key } = await client.signingKeys.importKey(agentId, "ethereum", {
   private_key: "0xabc123...",
   format: "hex",
-});
+}, "your-account-password");
 console.log(key.address);
 ```
 
