@@ -49,6 +49,13 @@ const config: Config = {
                     customCss: "./src/css/custom.css",
                 },
                 sitemap: {
+                    // Emit a real <lastmod> per page, derived from git last-commit
+                    // date (showLastUpdateTime is enabled above, so the metadata is
+                    // already collected). This is read from the PRESET sitemap
+                    // options — themeConfig.sitemap is NOT read by the plugin.
+                    // NB: requires full git history at build time; a shallow
+                    // (depth=1) CI clone blanks the dates.
+                    lastmod: "date",
                     changefreq: "weekly",
                     priority: 0.5,
                     // Routes carry the /docs/ baseUrl.
@@ -234,13 +241,9 @@ const config: Config = {
             { name: "twitter:card", content: "summary_large_image" },
             { name: "twitter:image", content: "https://1claw.co/docs/img/og-docs.png" },
         ],
-        // Sitemap is configured in the preset above; themeConfig.sitemap is also read by the plugin.
-        sitemap: {
-            changefreq: "weekly",
-            priority: 0.5,
-            ignorePatterns: ["/tags/**", "/search"],
-            lastmod: "date",
-        },
+        // Sitemap is configured in the preset above. themeConfig.sitemap is NOT
+        // read by @docusaurus/plugin-sitemap, so a block here is dead config —
+        // removed to avoid the impression that lastmod/ignorePatterns live here.
     } satisfies Preset.ThemeConfig,
     themes: [
         "@docusaurus/theme-mermaid",
