@@ -57,6 +57,9 @@ exact line on GitHub instead.
 
 - **Dashboard** — the Code Scan workspace: repositories, findings, verdicts, runs.
 - **Pull requests** — a comment on the change, with the new findings and reasons.
+  Turn on **Suggest fixes** for a repository (off by default) and a dependency
+  finding with a known safe version arrives as a one-click GitHub suggestion you
+  can commit from the pull request.
 - **Your coding agent** — over MCP at `scan.1claw.co/mcp` (`list_repos`,
   `list_findings`, `get_finding`, `scan_repo`, `set_verdict`).
 
