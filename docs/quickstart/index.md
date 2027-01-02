@@ -257,7 +257,7 @@ for the self-custody models.
 
 ### 1. Provision a signing key (human)
 
-`POST /v1/agents/{id}/signing-keys/{chain}` — or the dashboard, under the agent's
+`POST /v1/agents/{id}/signing-keys` with `{"chain": "ethereum"}`, or the dashboard, under the agent's
 **Signing keys**. Confirm with:
 
 ```bash

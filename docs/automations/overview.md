@@ -519,7 +519,7 @@ Reads on-chain state before a decision, so a stop-loss or liquidation guardian c
 }
 ```
 
-Step output: `{ "raw": "0x…", "values": [...], "value": values[0], "named": { "answer": "…" } }`. `named` is filled when the org has uploaded the contract's ABI (`POST /v1/contract-abis`), in which case `outputs` can be omitted.
+Step output: `{ "raw": "0x…", "values": [...], "value": values[0], "named": { "answer": "…" } }`. `named` is filled when the org has uploaded the contract's ABI (`POST /v1/org/contract-abis`), in which case `outputs` can be omitted.
 
 ## Presets
 

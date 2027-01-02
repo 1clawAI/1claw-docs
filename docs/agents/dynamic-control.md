@@ -19,7 +19,7 @@ The short version: **a denial is an answer, not an obstacle.** Stop that step, s
 | `403 Forbidden` | Policy does not allow this action | Do not retry and do not look for another route. Report what was refused, with the `detail` text. |
 | `403` on a transaction, naming a chain, recipient, value or daily limit | A guardrail refused it | Do not split the amount, change the recipient or try another chain to get under the limit. Report it. |
 | `403` with `type: "resource_limit_exceeded"` | A plan quota was reached | Report it. A human has to raise the limit or remove something. |
-| `202` with an `approval_id` or `transaction_id` | The action is waiting for a human | **Do not resubmit.** Poll `GET /v1/approvals/{approval_id}` or `GET /v1/transactions/{transaction_id}`. Tell the user it is waiting. |
+| `202` with an `approval_id` or `transaction_id` | The action is waiting for a human | **Do not resubmit.** Poll `GET /v1/approvals/{approval_id}` or `GET /v1/agents/{agent_id}/transactions/{transaction_id}`. Tell the user it is waiting. |
 | `410 Gone` | The secret expired, was deleted or reached its access count | Do not retry. Ask for a new one. |
 | `402 Payment Required` | Over quota | Pay through x402 only if you have been set up to. Otherwise report it. |
 | `409 Conflict` on a transaction | The idempotency key was already used | The earlier request is the one that counts. Look up that transaction; do not send it again under a new key unless you have confirmed the first did not go through. |

@@ -88,14 +88,14 @@ Set `WithAgentID` for an agent key. Without it, the Go client exchanges the key 
 
 | Service        | Description                                      |
 |----------------|--------------------------------------------------|
-| `Auth`         | Token exchange, federation, MFA                  |
+| `Auth`         | Token exchange, login, human factor auth         |
 | `Vaults`       | Create, list, get, delete vaults                 |
-| `Secrets`      | CRUD, versioning, rotation, CMEK                 |
+| `Secrets`      | Store, retrieve, list, delete secrets            |
 | `Agents`       | Register, update, list, delete agents            |
 | `Access`       | Access policy management                         |
 | `Sharing`      | Share secrets (links, email, agent-to-human)     |
 | `Chains`       | List supported blockchains                       |
-| `Billing`      | Subscription status, credits, usage              |
+| `Billing`      | Subscription status, credit balance              |
 | `Audit`        | Query audit events                               |
 | `Platform`     | Platform API (apps, templates, bootstrap)        |
 | `SigningKeys`  | Multi-chain signing key lifecycle                |
@@ -105,7 +105,7 @@ The Go SDK does not wrap the Intents API transaction routes. Call `POST /v1/agen
 
 ## Error handling
 
-Methods return a typed `*oneclaw.APIError` (or `*oneclaw.AuthError` for 401/403) when the API responds with 4xx/5xx:
+Methods return a typed `*oneclaw.APIError` when the API responds with 4xx/5xx, or a `*oneclaw.AuthError` when the token exchange is refused:
 
 ```go
 secret, err := client.Secrets.Get(ctx, vaultID, "missing/path")
