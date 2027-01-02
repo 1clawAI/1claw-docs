@@ -1,19 +1,19 @@
 ---
-title: 1Claw Scan
+title: BlueClaw
 description: Find vulnerable dependencies, insecure code, committed secrets and risky workflows in the GitHub repositories your agents run. Claude reviews each finding and a person decides. Beta.
 sidebar_position: 1
 ---
 
-# 1Claw Scan (beta)
+# BlueClaw (beta)
 
-1Claw Scan reads your GitHub repositories for security problems — vulnerable
+BlueClaw reads your GitHub repositories for security problems — vulnerable
 dependencies, insecure code, committed secrets and risky workflows — and has
 Claude review each finding so you can start with the ones that are real. Because
 repositories in 1Claw are linked to the agents that run them, each finding shows
 **which agent it puts at risk**.
 
 :::info Beta
-1Claw Scan is in beta. [Start free](https://1claw.co/login) or read the
+BlueClaw is in beta. [Start free](https://1claw.co/login) or read the
 [product overview](https://1claw.co/scan).
 :::
 
@@ -55,7 +55,7 @@ exact line on GitHub instead.
 
 ## Where results show up
 
-- **Dashboard** — the Code Scan workspace: repositories, findings, verdicts, runs.
+- **Dashboard** — the BlueClaw workspace: repositories, findings, verdicts, runs.
 - **Pull requests** — a comment on the change, with the new findings and reasons.
   Turn on **Suggest fixes** for a repository (off by default) and a dependency
   finding with a known safe version arrives as a one-click GitHub suggestion you
@@ -68,8 +68,8 @@ separate app you opt into.
 
 ## Getting started
 
-1. [Start free](https://1claw.co/login) and open **Code Scan**.
-2. **Connect GitHub** and install the 1Claw Scan app on your organization, picking
+1. [Start free](https://1claw.co/login) and open **BlueClaw**.
+2. **Connect GitHub** and install the BlueClaw app on your organization, picking
    the repositories to scan.
 3. Scan on demand, on push, or on a schedule. Findings appear in the dashboard, on
    the pull request, and over MCP.

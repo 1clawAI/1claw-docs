@@ -57,7 +57,7 @@ Product pages, one per capability:
 - Secrets vault: https://1claw.co/vault
 - Transaction signing: https://1claw.co/intents
 - LLM traffic inspection (Shroud): https://1claw.co/shroud
-- Code, dependency, secret and workflow scanning for the repos agents run (1Claw Scan, beta): https://1claw.co/scan
+- Code, dependency, secret and workflow scanning for the repos agents run (BlueClaw, beta): https://1claw.co/scan
 - Red-team testing for AI agents — prompt injection, data exfiltration, tool misuse, with evidence (RedClaw, beta): https://1claw.co/redclaw
 - Security architecture: https://1claw.co/security
 - For enterprise security review: https://1claw.co/enterprise
@@ -166,9 +166,9 @@ https://1claw.co/.well-known/ai-catalog.json under `comparisons`.
 
 <!-- END GENERATED COMPARISONS -->
 
-## 1Claw Scan and RedClaw (security products, beta)
+## BlueClaw and RedClaw (security products, beta)
 
-- **1Claw Scan** (https://1claw.co/scan): finds security problems in connected GitHub repositories — vulnerable dependencies, insecure code (~12 languages), committed secrets (tested against the issuer), and risky GitHub Actions / Dockerfile / IaC. Claude reviews each finding with a verdict and reason; a person confirms or dismisses. Reachability downranks an unreachable CVE. Private repos can be scanned in a hardware enclave (AMD SEV); Scan stores findings, not code. Results in the dashboard, on the PR, and over MCP at scan.1claw.co/mcp. A GitHub App you install on your org.
+- **BlueClaw** (https://1claw.co/scan): finds security problems in connected GitHub repositories — vulnerable dependencies, insecure code (~12 languages), committed secrets (tested against the issuer), and risky GitHub Actions / Dockerfile / IaC. Claude reviews each finding with a verdict and reason; a person confirms or dismisses. Reachability downranks an unreachable CVE. Private repos can be scanned in a hardware enclave (AMD SEV); Scan stores findings, not code. Results in the dashboard, on the PR, and over MCP at scan.1claw.co/mcp. A GitHub App you install on your org.
 - **RedClaw** (https://1claw.co/redclaw): an AI-native red-team engine that attacks an AI agent you own — prompt injection, data exfiltration, tool misuse, memory poisoning, agent-to-agent, transaction abuse — plus SAST and DAST. Every run is bound to a signed, deny-by-default scope; out-of-scope requests are refused and a kill switch stops the run. A finding needs proof (a canary that came back out or a replayed exploit); evidence is a hash-chained trace. Open source under AGPL-3.0 (https://github.com/1clawAI/redclaw), runs fully locally by default; hosted beta, by invitation. Tests only systems you own or are authorized to test.
 
 ## Product reference

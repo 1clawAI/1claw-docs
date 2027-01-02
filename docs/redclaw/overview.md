@@ -91,5 +91,5 @@ Start a run from the dashboard against agents you already manage in 1Claw, and
 keep the findings beside their policies. The hosted service is in beta, by
 invitation — [request access](https://1claw.co/redclaw).
 
-See also: [1Claw Scan](../scan/overview.md) for static code, dependency and secret
+See also: [BlueClaw](../scan/overview.md) for static code, dependency and secret
 scanning of the repositories your agents run.
